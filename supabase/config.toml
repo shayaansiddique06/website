@@ -1,0 +1,7 @@
+# Settings the Supabase CLI reads when this folder is deployed.
+project_id = "yolo-waitlist"
+
+# The waitlist endpoint is public: the page calls it without a login.
+# The function checks the caller's origin itself.
+[functions.waitlist]
+verify_jwt = false

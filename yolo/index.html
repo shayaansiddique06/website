@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- The policy below names the one script on this page by its hash. If you edit that script, put its new
+       sha256 here, or the browser will skip it; the form still works without it, as a plain form post. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Zgr1TDOHiRs5ydz4vlUgIkyf4Np+LWaB4M0136KU+7s='; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f2f2ed">
+  <title>YOLO, with Undo. A Mac menu-bar app for coding agents</title>
+  <meta name="description" content="A Mac menu-bar app that approves your coding agent’s eligible routine actions and shows what it touched, with Undo for edits. Join the waitlist.">
+  <link rel="canonical" href="https://www.millenniumresearch.ai/yolo/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="YOLO">
+  <meta property="og:url" content="https://www.millenniumresearch.ai/yolo/">
+  <meta property="og:title" content="YOLO, with Undo. A Mac menu-bar app for coding agents">
+  <meta property="og:description" content="A Mac menu-bar app that approves your coding agent’s eligible routine actions and shows what it touched, with Undo for edits. Join the waitlist.">
+  <meta property="og:image" content="https://www.millenniumresearch.ai/yolo/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="YOLO, with Undo. A Mac menu-bar app that approves your coding agent’s eligible routine actions, then shows what it touched. Beside the words, an illustration of the YOLO menu with example data.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="/yolo/favicon.png">
+  <link rel="preload" href="/yolo/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script>(function () {
+  if (!window.fetch || !window.URLSearchParams || !document.documentElement.classList) return;
+  var d = document, root = d.documentElement;
+  root.classList.add("js");
+
+  var ENDPOINT = "https://dhwpmfcxmvignksdsssk.supabase.co/functions/v1/waitlist";
+  var STATES = { "joined": 1, "check-email": 1, "slow-down": 1, "try-again": 1 };
+
+  // Tags from the link, cut to length: no control characters, and never half of a character pair.
+  function clip(v, n) {
+    return (v || "").replace(/[\u0000-\u001f\u007f]/g, "").slice(0, n).replace(/[\ud800-\udbff]$/, "");
+  }
+  function refHost() {
+    try {
+      var h = new URL(d.referrer).hostname;
+      return h && h !== location.hostname ? h.slice(0, 120) : "";
+    } catch (e) { return ""; }
+  }
+  // Where the visitor came from, kept with the signup: the linking site's hostname and any utm tags.
+  var q = new URLSearchParams(location.search);
+  var meta = {
+    source: "yolo",
+    ref_host: refHost(),
+    utm_source: clip(q.get("utm_source"), 80),
+    utm_medium: clip(q.get("utm_medium"), 80),
+    utm_campaign: clip(q.get("utm_campaign"), 120)
+  };
+
+  d.addEventListener("DOMContentLoaded", function () {
+    // These anchors are how a plain form post reports back when scripts are off. With scripts on
+    // they mean nothing, so a copied link shows the page as usual.
+    if (STATES[location.hash.slice(1)] && history.replaceState) {
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+    function text(id) { var el = d.getElementById(id); return el ? el.textContent : ""; }
+    var MSG = { invalid: text("check-email"), rate: text("slow-down"), failed: text("try-again") };
+
+    function done(form, email) {
+      [].forEach.call(d.querySelectorAll("[data-email]"), function (el) {
+        var b = d.createElement("b");
+        b.textContent = email;
+        el.textContent = "";
+        el.appendChild(b);
+      });
+      root.setAttribute("data-joined", "");
+      var box = form.parentNode.querySelector(".state--done");
+      if (box) box.focus();
+    }
+
+    [].forEach.call(d.querySelectorAll("[data-copy]"), function (button) {
+      button.addEventListener("click", function () {
+        var url = button.getAttribute("data-copy");
+        // No clipboard access: put the link on the page as text that one click selects.
+        function show() {
+          var link = d.createElement("span");
+          link.className = "copyable";
+          link.tabIndex = -1;
+          link.textContent = url;
+          button.parentNode.replaceChild(link, button);
+          link.focus();
+        }
+        if (!navigator.clipboard) { show(); return; }
+        navigator.clipboard.writeText(url).then(
+          function () { button.textContent = button.getAttribute("data-copied"); },
+          show
+        );
+      });
+    });
+
+    // Choosing a caption with the mouse must not move the page. Left alone, the click would put
+    // focus on the caption's hidden control, and a browser scrolls to whatever takes focus.
+    [].forEach.call(d.querySelectorAll(".demo label[for]"), function (label) {
+      label.addEventListener("click", function (e) {
+        var radio = d.getElementById(label.htmlFor);
+        if (radio) { e.preventDefault(); radio.checked = true; }
+      });
+    });
+    // When the keyboard lands on one of those controls, bring what shows its focus ring into view:
+    // the whole caption, or the picture for the control that plays everything.
+    [].forEach.call(d.querySelectorAll(".demo input[name=demo]"), function (radio) {
+      radio.addEventListener("focus", function () {
+        var shown = radio.id === "demo-auto" ? d.querySelector(".stage") : radio.nextElementSibling;
+        if (shown && shown.scrollIntoView) shown.scrollIntoView({ block: "nearest" });
+      });
+    });
+    // Rest the loop while the illustration is off screen.
+    var demo = d.querySelector(".demo");
+    if (demo && window.IntersectionObserver) {
+      new IntersectionObserver(function (entries) {
+        demo.classList.toggle("is-away", !entries[entries.length - 1].isIntersecting);
+      }).observe(demo);
+    }
+
+    [].forEach.call(d.querySelectorAll("form.join"), function (form) {
+      var input = form.elements.email;
+      var button = form.querySelector("button");
+      var err = form.querySelector(".join__err");
+      var busy = false;
+      form.noValidate = true;
+
+      function fail(message, field) {
+        err.textContent = message;
+        err.hidden = false;
+        if (field) { input.setAttribute("aria-invalid", "true"); input.focus(); }
+      }
+      function clear() {
+        err.hidden = true;
+        err.textContent = "";
+        input.removeAttribute("aria-invalid");
+      }
+      input.addEventListener("input", function () { if (!err.hidden) clear(); });
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (busy) return;
+        clear();
+        // Addresses pasted from chat apps can carry characters nobody can see.
+        var email = input.value.replace(/^[\s\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]+|[\s\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]+$/g, "");
+        if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { fail(MSG.invalid, true); return; }
+
+        busy = true;
+        button.setAttribute("aria-busy", "true");
+        var label = button.textContent;
+        button.style.minWidth = button.offsetWidth + "px";
+        button.textContent = button.getAttribute("data-busy") || label;
+        var ctl = window.AbortController ? new AbortController() : null;
+        var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
+        var body = { email: email, comment: form.elements.comment.value };
+        for (var k in meta) body[k] = meta[k];
+
+        fetch(ENDPOINT, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(body),
+          credentials: "omit",
+          signal: ctl ? ctl.signal : undefined
+        }).then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (data) {
+            if (res.ok && data.ok) return done(form, email);
+            if (res.status === 422) return fail(MSG.invalid, true);
+            if (res.status === 429) return fail(MSG.rate);
+            fail(MSG.failed);
+          });
+        }).catch(function () {
+          fail(MSG.failed);
+        }).then(function () {
+          clearTimeout(timer);
+          busy = false;
+          button.removeAttribute("aria-busy");
+          button.textContent = label;
+          button.style.minWidth = "";
+        });
+      });
+    });
+  });
+})();</script>
+  <style>
+@font-face { font-family: "IBM Plex Sans"; src: url("/yolo/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("/yolo/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); font-style: normal; font-weight: 500; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/yolo/fonts/ibm-plex-mono-latin-300-normal.woff2") format("woff2"); font-style: normal; font-weight: 300; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/yolo/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+
+/* ---------- tokens ---------- */
+:root {
+  color-scheme: light;
+
+  /* three brand colours, and the neutrals between them */
+  --paper: #f2f2ed;
+  --sheet: #fafaf7;
+  --ink: #090a09;
+  --ink-2: #55554f;
+  --ink-3: #6b6a64;
+  --rule: #d9d8d0;
+  --field: #7d7c75;
+  --night: #121312;
+  --night-2: #1a1b19;
+  --night-rule: #30312e;
+  --night-field: #6f706a;
+  --fog: #a9a8a2;
+  --peach: #d6a28c;
+
+  /* 8-point spacing */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
+  --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px; --s10: 128px;
+
+  --r-s: 6px;
+  --r-l: 14px;
+
+  --nav: 72px;
+  --gutter: 32px;
+  --gap: 24px;
+  --section: var(--s9);
+
+  --sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+
+  /* the demo's clock: one loop */
+  --loop: 20s;
+}
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: var(--s5); }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+h1, h2, h3 { font-weight: 400; text-wrap: balance; }
+p, dd, li, summary, .dstep span { text-wrap: pretty; }
+.dstep b { text-wrap: balance; }
+a { color: inherit; text-decoration: none; }
+code { font-family: var(--mono); font-size: .8125rem; }
+svg { display: block; }
+button, input, textarea { font: inherit; color: inherit; }
+::selection { background: var(--peach); color: var(--ink); }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
+
+.wrap { width: min(1184px, 100% - 2 * var(--gutter)); margin-inline: auto; }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
+.vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+.skip { position: absolute; left: var(--s4); top: var(--s4); z-index: 10; padding: var(--s3) var(--s4); background: var(--ink); color: var(--paper); border-radius: var(--r-s); }
+.skip:not(:focus) { width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.h2 { font-size: clamp(2rem, 3.1vw, 2.75rem); line-height: 1.08; letter-spacing: -.03em; }
+
+/* ---------- nav ---------- */
+.nav { height: var(--nav); }
+.nav .wrap { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--s5); }
+.brand { display: inline-flex; align-items: center; gap: 10px; }
+.brand__tile { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px; background: var(--ink); color: var(--paper); }
+.brand__tile svg { width: 19px; height: 19px; }
+.brand__word { font: 300 1.5rem/1 var(--mono); letter-spacing: -.07em; padding-bottom: 2px; }
+.nav__links { display: flex; align-items: center; gap: var(--s6); font-size: .9375rem; color: var(--ink-2); }
+.nav__links a { display: inline-flex; align-items: center; gap: 6px; padding-block: var(--s2); }
+.nav__links a svg { width: 10px; height: 10px; }
+.link {
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 5px) / 0 1px no-repeat;
+  transition: background-size .28s var(--ease), color .18s;
+}
+.link:hover { color: var(--ink); background-size: 100% 1px; }
+.ulink { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.ulink:hover { color: var(--ink); }
+.copyable { user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; }
+.copyable:focus { outline: none; }
+
+/* ---------- button ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s3);
+  height: 52px; padding: 0 var(--s5);
+  border: 0; border-radius: var(--r-s);
+  background: var(--ink); color: var(--paper);
+  font-weight: 500; font-size: 1rem; white-space: nowrap; cursor: pointer;
+  transition: background-color .18s, transform .12s;
+}
+.btn:hover { background: #2c2d2a; }
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: var(--r-s); }
+.btn[aria-busy="true"] { cursor: progress; opacity: .7; }
+.btn--peach { background: var(--peach); color: var(--ink); }
+.btn--peach:hover { background: var(--paper); }
+.btn--peach:focus-visible { outline-color: var(--paper); }
+
+/* ---------- hero ---------- */
+.hero { padding: var(--s6) 0 var(--section); }
+.hook { display: block; font-size: clamp(3rem, 8.2vw, 7.375rem); line-height: .94; letter-spacing: -.045em; margin-left: -.04em; }
+.value { display: block; margin-top: var(--s5); max-width: 23em; font-size: clamp(1.375rem, 2.55vw, 2.25rem); line-height: 1.18; letter-spacing: -.025em; color: var(--ink-2); text-wrap: balance; }
+.hero__cta { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: var(--s5) var(--s7); margin-top: var(--s6); }
+/* a row of plain facts; a dot sits before each one and is clipped away at the start of a line */
+.facts { overflow: hidden; font-size: .875rem; line-height: 1.5; color: var(--ink-3); }
+.facts ul { display: flex; flex-wrap: wrap; justify-content: flex-end; }
+.facts li { position: relative; padding-left: 21px; white-space: nowrap; }
+.facts li::before { content: "·"; position: absolute; left: 8px; }
+.facts li:first-child { padding-left: 0; }
+.facts li:first-child::before { content: none; }
+
+/* ---------- the signup ---------- */
+.signup { flex: 0 1 520px; min-width: 0; }
+.join__row { display: flex; gap: var(--s2); }
+.join__input {
+  flex: 1 1 auto; min-width: 0; width: 100%; height: 52px; padding: 0 var(--s4);
+  border: 1px solid var(--field); border-radius: var(--r-s);
+  background: var(--sheet); color: var(--ink);
+  font: 400 1rem/1.2 var(--sans);
+  -webkit-appearance: none; appearance: none;
+  transition: border-color .18s;
+}
+.join__input::placeholder { color: var(--ink-3); opacity: 1; }
+.join__input:hover { border-color: var(--ink-2); }
+.join__input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: var(--r-s); border-color: var(--ink); }
+.join__input[aria-invalid="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.join__note { margin-top: var(--s3); font-size: .875rem; line-height: 1.5; color: var(--ink-3); }
+.join__err, .state--err { margin-top: var(--s3); font-size: .9375rem; line-height: 1.45; font-weight: 500; color: var(--ink); }
+.join__err::before, .state--err::before { content: "!"; display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: var(--s2); border-radius: 50%; background: var(--peach); color: var(--ink); font: 500 .75rem/1 var(--sans); vertical-align: 1px; }
+.state--err { margin: 0 0 var(--s3); }
+.hp { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+
+.state { display: none; }
+.state--done { align-items: flex-start; gap: var(--s4); }
+.state--done:focus { outline: none; }
+.state__tick { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: var(--r-s); background: var(--ink); color: var(--paper); }
+.state__tick svg { width: 30px; height: 30px; }
+.state__title { font-size: 1.375rem; line-height: 1.25; letter-spacing: -.02em; font-weight: 500; }
+.state__body { margin-top: 2px; max-width: 26em; font-size: 1rem; line-height: 1.5; color: var(--ink-2); }
+.state__body b { font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.state__more { margin-top: var(--s3); font-size: .875rem; line-height: 1.5; color: var(--ink-3); }
+.state__more button { padding: 0; border: 0; background: none; cursor: pointer; }
+html:not(.js) .js-only { display: none; }
+
+/* with scripts: the page sets data-joined once the address is saved */
+html[data-joined] .state--done { display: flex; }
+html[data-joined] .join { display: none; }
+/* without scripts: the form post comes back to one of these anchors */
+html:not(.js) .state:target { display: block; }
+html:not(.js) .state--done:target { display: flex; }
+html:not(.js) #joined:target ~ .join { display: none; }
+html:not(.js) body:has(#joined:target) .state--done { display: flex; }
+html:not(.js) body:has(#joined:target) .join { display: none; }
+
+/* ---------- the demo ---------- */
+.demo { position: relative; margin-top: var(--s7); }
+/* the demo's controls are radios: each sits inside its own caption, so choosing one never moves the page */
+.demo__r, .demo__auto { opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.demo__r { position: sticky; top: 28px; display: block; margin: 0 0 -1px; }
+.demo__auto { position: fixed; top: 0; left: 0; }
+
+.stage { position: relative; overflow: hidden; border-radius: var(--r-l); background: var(--peach); }
+
+/* the Mac menu bar */
+.menubar { position: relative; display: flex; align-items: center; justify-content: space-between; height: 28px; padding: 0 16px 0 18px; background: rgba(250, 250, 247, .32); font-size: .8125rem; color: var(--ink); }
+.mb-left { display: flex; align-items: center; gap: 18px; }
+.mb-left b { font-weight: 500; }
+.mb-left span { opacity: .82; }
+.mb-right { display: flex; align-items: center; gap: 14px; }
+.mb-right > svg { height: 14px; opacity: .8; }
+.mb-wifi { width: 16px; } .mb-batt { width: 26px; } .mb-cc { width: 16px; }
+.mb-clock { display: grid; justify-items: end; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* four times of day share one place; at rest the clock shows the last one */
+.ck { grid-area: 1 / 1; font-style: normal; opacity: 0; }
+.ck-4 { opacity: 1; }
+.mb-yolo { --peach: currentColor; display: grid; place-items: center; width: 30px; height: 22px; border-radius: 5px; background: rgba(9, 10, 9, .14); }
+.mb-yolo svg { width: 16px; height: 16px; }
+
+.desk { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 320px; column-gap: var(--s5); align-items: start; padding: 28px 43px 40px 40px; }
+.desk__side { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
+
+/* the worker: a coding agent's window */
+.win { border-radius: 12px; overflow: hidden; background: var(--night-2); color: var(--fog); font-size: .8125rem; box-shadow: 0 0 0 1px rgba(9, 10, 9, .6), 0 32px 64px -24px rgba(64, 30, 14, .7), 0 10px 22px -10px rgba(64, 30, 14, .4); }
+.win__bar { position: relative; display: flex; align-items: center; height: 40px; padding: 0 14px; border-bottom: 1px solid #2a2b28; }
+.win__dots { display: flex; gap: 8px; }
+.win__dots i { width: 12px; height: 12px; border-radius: 50%; }
+.win__dots i:nth-child(1) { background: #ed6a5e; } .win__dots i:nth-child(2) { background: #f4bf4f; } .win__dots i:nth-child(3) { background: #61c554; }
+.win__title { position: absolute; left: 50%; transform: translateX(-50%); font-weight: 500; color: #c9c8c2; white-space: nowrap; }
+.win__role { margin-left: auto; padding: 3px 8px; border-radius: 999px; border: 1px solid #3d3e3a; font-size: .6875rem; line-height: 1.2; color: #b9b8b1; }
+.win__body { display: grid; grid-template-columns: 184px minmax(0, 1fr); height: 528px; }
+.win__side { padding: 14px 10px; border-right: 1px solid #2a2b28; background: #161715; }
+.side__label { padding: 4px 10px 8px; font-size: .75rem; color: #8d8c85; }
+.side__item { display: flex; align-items: center; height: 32px; padding: 0 10px; border-radius: var(--r-s); color: #b9b8b1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.side__item.is-active { background: #272826; color: var(--paper); }
+.win__main { display: flex; flex-direction: column; min-width: 0; }
+.chat { flex: 1; display: flex; flex-direction: column; padding: 18px 20px 0; min-width: 0; }
+.msg { align-self: flex-end; max-width: 82%; margin-bottom: 14px; padding: 9px 13px; border-radius: 12px 12px 4px 12px; background: #2a2b28; color: var(--paper); font-size: .875rem; line-height: 1.4; }
+.msg small { display: block; margin-top: 2px; font-size: .75rem; color: var(--fog); }
+.tool { display: flex; align-items: center; gap: 10px; height: 36px; font: 400 .8125rem/1 var(--mono); color: #dddcd6; white-space: nowrap; min-width: 0; }
+.tool b { flex: none; width: 36px; font-weight: 400; color: #8d8c85; }
+.tool > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tool .note { flex: none; margin-left: auto; color: #8d8c85; }
+.tool .wait { flex: none; margin-left: auto; padding: 3px 7px; border-radius: 4px; border: 1px solid #6f706a; color: var(--paper); font: 500 .75rem/1.2 var(--sans); }
+.tool .hit { flex: none; margin-left: auto; padding: 4px 8px; border-radius: 4px; background: var(--peach); color: var(--ink); font: 500 .75rem/1.2 var(--sans); }
+.ask { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); height: 44px; margin: 2px 0 10px 46px; padding: 0 6px 0 12px; border: 1px solid #33342f; border-radius: 8px; color: #dddcd6; }
+.ask__btns { display: flex; gap: 6px; }
+.ask__btns i { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: var(--r-s); border: 1px solid #3d3e3a; font-style: normal; font-weight: 500; color: #c9c8c2; }
+.ask__btns i + i { border-color: var(--paper); background: var(--paper); color: var(--ink); }
+.ask__done { position: absolute; inset: 0; display: flex; align-items: center; gap: var(--s2); padding: 0 12px; border-radius: 7px; background: var(--night-2); color: var(--paper); font-weight: 500; }
+.ask__done svg { width: 15px; height: 15px; }
+.turn { display: flex; align-items: center; gap: var(--s3); height: 36px; font-size: .75rem; color: #8d8c85; white-space: nowrap; }
+.turn::before, .turn::after { content: ""; flex: 1; height: 1px; background: #2a2b28; }
+.composer { display: flex; align-items: center; gap: 10px; height: 44px; margin: 12px 20px 18px; padding: 0 7px 0 14px; border: 1px solid #33342f; border-radius: 10px; color: #8d8c85; }
+.composer span { flex: 1; }
+.composer em { padding: 4px 10px; border-radius: 999px; border: 1px solid #33342f; font-style: normal; font-size: .75rem; color: #c9c8c2; white-space: nowrap; }
+.composer i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #33342f; color: #c9c8c2; }
+.composer i svg { width: 12px; height: 12px; transform: rotate(-90deg); }
+
+/* YOLO's popover, hanging from the shield */
+.pop { position: relative; margin-top: -18px; border-radius: 12px; background: var(--sheet); color: var(--ink); font-size: .875rem; line-height: 1.4; box-shadow: 0 0 0 1px rgba(9, 10, 9, .14), 0 30px 60px -22px rgba(64, 30, 14, .75), 0 8px 18px -8px rgba(64, 30, 14, .35); }
+.pop::before { content: ""; position: absolute; top: -5px; left: calc(50% - 6px); width: 12px; height: 12px; background: var(--sheet); transform: rotate(45deg); border-radius: 2px 0 0 0; box-shadow: -1px -1px 0 rgba(9, 10, 9, .1); }
+.pop__head { position: relative; display: flex; align-items: center; gap: var(--s2); height: 46px; padding: 0 var(--s4); border-bottom: 1px solid var(--rule); }
+.pop__head svg { width: 16px; height: 16px; }
+.pop__name { font: 400 .9375rem/1 var(--mono); letter-spacing: -.04em; }
+.pop__mode { margin-left: auto; color: var(--ink-3); font-size: .8125rem; }
+.sw { flex: none; position: relative; width: 30px; height: 18px; border-radius: 9px; background: var(--ink); }
+.sw::after { content: ""; position: absolute; top: 2px; right: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--sheet); }
+.pop__body { position: relative; padding: var(--s4) var(--s4) var(--s3); }
+.pop__title { font-size: 1rem; font-weight: 500; letter-spacing: -.01em; }
+.pop__sub { margin-top: 2px; color: var(--ink-3); font-size: .8125rem; }
+.pop__rows { position: relative; margin: var(--s3) calc(-1 * var(--s2)) 0; height: 136px; }
+.pop__rows li, .pop__files li { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 var(--s2); border-radius: var(--r-s); }
+.pop__rows li > svg { flex: none; width: 14px; height: 14px; }
+.pop__rows code, .pop__files code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .78125rem; }
+.pop__rows .st { flex: none; color: var(--ink-3); font-size: .8125rem; white-space: nowrap; }
+.pop__rows .st.is-wait { color: var(--ink); font-weight: 500; }
+.pop__rows .is-blocked { background: rgba(214, 162, 140, .3); }
+.pop__rows .pop__idle { position: absolute; top: 0; left: 0; color: var(--ink-3); font-size: .8125rem; opacity: 0; }
+.tag { flex: none; padding: 3px 7px; border-radius: 4px; background: var(--peach); color: var(--ink); font-size: .75rem; font-weight: 500; line-height: 1.2; white-space: nowrap; }
+.pop__files { margin: 0 calc(-1 * var(--s2)); padding-top: var(--s2); border-top: 1px solid var(--rule); }
+.pop__files .pop__label { height: 28px; padding-top: 2px; color: var(--ink-3); font-size: .8125rem; }
+.pop__files .delta { flex: none; font: 400 .75rem/1 var(--mono); color: var(--ink-3); }
+.undo { flex: none; padding: 4px 9px; border-radius: 5px; border: 1px solid #bdbcb4; background: var(--sheet); font-size: .75rem; font-weight: 500; line-height: 1.2; }
+.pop__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); height: 46px; padding: 0 var(--s4); border-top: 1px solid var(--rule); font-size: .8125rem; }
+.pop__foot b { font-weight: 500; }
+
+/* the planner: a separate chat that decides the next step */
+.plan { border-radius: 12px; overflow: hidden; background: var(--night-2); color: var(--fog); font-size: .8125rem; box-shadow: 0 0 0 1px rgba(9, 10, 9, .6), 0 24px 48px -22px rgba(64, 30, 14, .7), 0 8px 18px -10px rgba(64, 30, 14, .4); }
+.plan .win__bar { height: 34px; padding: 0 12px; }
+.plan .win__dots i { width: 9px; height: 9px; }
+.plan .win__dots { gap: 6px; }
+.plan__body { display: flex; flex-direction: column; gap: var(--s2); min-height: 116px; padding: 12px; }
+.plan__in, .plan__out { max-width: 92%; padding: 8px 11px; font-size: .8125rem; line-height: 1.4; }
+.plan__in { align-self: flex-end; border-radius: 10px 10px 4px 10px; background: #2a2b28; color: var(--paper); }
+.plan__in small, .plan__out small { display: block; margin-bottom: 2px; font-size: .6875rem; color: var(--fog); }
+.plan__out { align-self: flex-start; padding-left: 0; color: #dddcd6; }
+.plan__box { display: none; align-items: center; gap: 10px; height: 40px; margin: 0 12px 12px; padding: 0 6px 0 12px; border: 1px solid #33342f; border-radius: 10px; color: #8d8c85; }
+.plan__box span { flex: 1; }
+.plan__box i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #33342f; color: #c9c8c2; }
+.plan__box i svg { width: 11px; height: 11px; transform: rotate(-90deg); }
+
+.demo__note { margin-top: var(--s3); font-size: .8125rem; color: var(--ink-3); text-align: right; }
+
+/* the four things it does, under the stage; each is a control for the demo */
+.demo__steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gap); row-gap: var(--s6); margin-top: var(--s5); }
+.dstep { position: relative; color: var(--ink-3); }
+.dstep::before, .dstep::after { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--rule); pointer-events: none; }
+.dstep::after { background: var(--ink); transform: scaleX(0); transform-origin: 0 50%; }
+.dstep__body { display: block; padding: var(--s4) var(--s4) 0 0; cursor: pointer; transition: color .2s; }
+.dstep i { display: flex; align-items: center; gap: var(--s2); margin-bottom: var(--s1); font-style: normal; font-size: .8125rem; }
+.dstep i em { padding: 1px 6px; border-radius: 4px; border: 1px solid #bdbcb4; font-style: normal; font-size: .6875rem; font-weight: 500; line-height: 1.3; color: var(--ink-2); }
+.dstep b { display: block; font-size: 1.1875rem; line-height: 1.3; letter-spacing: -.015em; font-weight: 500; color: var(--ink-2); transition: color .2s; }
+.dstep span { display: block; margin-top: var(--s1); font-size: .9375rem; line-height: 1.5; }
+.dstep:hover b { color: var(--ink); }
+.dstep__off { display: none; position: absolute; inset: 0; cursor: pointer; }
+
+/* a chosen caption holds the demo on that moment; choosing it again lets the loop run on */
+.demo:has(.demo__r:checked) .stage .ev { opacity: 0; }
+.demo:has(#demo-1:checked) .stage .ev.s1,
+.demo:has(#demo-2:checked) .stage .ev:is(.s1, .s2),
+.demo:has(#demo-3:checked) .stage .ev:is(.s1, .s2, .s3),
+.demo:has(#demo-4:checked) .stage .ev:is(.s1, .s2, .s3, .s4) { opacity: 1; }
+.demo:has(.demo__r:checked) .ck { opacity: 0; }
+.demo:has(#demo-1:checked) .ck-1,
+.demo:has(#demo-2:checked) .ck-2,
+.demo:has(#demo-3:checked) .ck-3,
+.demo:has(#demo-4:checked) .ck-4 { opacity: 1; }
+.demo__r:checked ~ .dstep__off { display: block; }
+.demo__r:checked + .dstep__body { color: var(--ink-2); }
+.demo__r:checked + .dstep__body b { color: var(--ink); }
+.dstep:has(.demo__r:checked)::after { transform: none; }
+.demo__r:focus-visible + .dstep__body { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
+.demo:has(.demo__auto:focus-visible) .stage { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+/* ---------- the plain facts ---------- */
+.specs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gap); row-gap: var(--s5); margin-top: var(--s8); }
+.specs div { padding-top: var(--s4); border-top: 1px solid var(--rule); }
+.specs dt { font-size: .875rem; color: var(--ink-3); }
+.specs dd { margin-top: var(--s1); padding-right: var(--s4); font-size: 1.0625rem; line-height: 1.45; letter-spacing: -.01em; }
+
+/* ---------- the closing card ---------- */
+.close { padding: 0 0 var(--section); }
+.get { row-gap: var(--s7); align-items: end; padding: var(--s8); border-radius: var(--r-l); background: var(--ink); color: var(--paper); }
+.get :focus-visible { outline-color: var(--paper); }
+.get__left { grid-column: 1 / 8; }
+.get h2 { font-size: clamp(3.25rem, 7vw, 6.25rem); line-height: .92; letter-spacing: -.045em; }
+.get h2 span { font: 300 1.02em/1 var(--mono); letter-spacing: -.075em; }
+.get__line { margin-top: var(--s5); max-width: 24em; font-size: 1.1875rem; line-height: 1.45; color: var(--fog); }
+.get .signup { grid-column: 8 / 13; }
+.get .join__input { background: var(--night-2); border-color: var(--night-field); color: var(--paper); }
+.get .join__input::placeholder { color: var(--fog); }
+.get .join__input:hover { border-color: var(--fog); }
+.get .join__input:focus-visible { outline-color: var(--paper); border-color: var(--paper); }
+.get .join__input[aria-invalid="true"] { border-color: var(--peach); box-shadow: inset 0 0 0 1px var(--peach); }
+.get .join__note { color: var(--fog); }
+.get .join__err { color: var(--paper); }
+.get .state__tick { background: var(--paper); color: var(--ink); }
+.get .state__body { color: var(--fog); }
+.get .state__body b { color: var(--paper); }
+.get .state__more { color: var(--fog); }
+.get .ulink:hover { color: var(--paper); }
+
+/* ---------- questions ---------- */
+.faq { padding: 0 0 var(--section); }
+.faq .h2 { grid-column: 1 / 5; }
+.faq__list { grid-column: 5 / 13; border-top: 1px solid var(--rule); }
+.faq details { border-bottom: 1px solid var(--rule); }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: var(--s5); padding: 20px 0; font-size: 1.125rem; font-weight: 500; letter-spacing: -.01em; cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ""; flex: none; width: 12px; height: 12px; background: linear-gradient(var(--ink), var(--ink)) 50% 50% / 100% 1.5px no-repeat, linear-gradient(var(--ink), var(--ink)) 50% 50% / 1.5px 100% no-repeat; transition: transform .25s var(--ease); }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq summary:hover { color: var(--ink-2); }
+.faq details p { max-width: 40em; padding: 0 var(--s7) var(--s5) 0; color: var(--ink-2); }
+.faq details p + p { margin-top: calc(-1 * var(--s3)); }
+.faq details code { font-size: .875rem; color: var(--ink); overflow-wrap: anywhere; }
+
+/* ---------- footer ---------- */
+.footer { background: var(--ink); color: var(--paper); padding: var(--s9) 0 var(--s6); overflow: hidden; }
+.footer :focus-visible { outline-color: var(--paper); }
+.wordmark { display: flex; align-items: center; gap: .085em; font: 300 min((100vw - 2 * var(--gutter)) / 2.79, 424px)/.86 var(--mono); letter-spacing: -.075em; margin-left: -.012em; white-space: nowrap; }
+.wordmark svg { width: .57em; height: .57em; flex: none; }
+.footer__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3) var(--s6); margin-top: var(--s8); padding-top: var(--s5); border-top: 1px solid var(--night-rule); font-size: .875rem; color: var(--fog); }
+.footer__row a { display: inline-flex; align-items: center; gap: 6px; padding-block: var(--s2); }
+.footer__row a svg { width: 10px; height: 10px; }
+.footer__row .link:hover { color: var(--paper); }
+
+/* ---------- small laptop ---------- */
+@media (max-width: 1099px) {
+  .win__body { grid-template-columns: minmax(0, 1fr); }
+  .win__side { display: none; }
+  .mb-left span:nth-child(n + 5) { display: none; }
+}
+@media (max-width: 1023px) {
+  .demo__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .specs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* one column from here down: twelve columns' worth of gaps is wider than a small phone */
+  .get, .faq .grid { grid-template-columns: minmax(0, 1fr); }
+  .get { padding: var(--s7); }
+  .get__left, .get .signup, .faq .h2, .faq__list { grid-column: auto; }
+  .get .signup { max-width: 520px; }
+  .faq .h2 { margin-bottom: var(--s6); }
+}
+
+/* ---------- narrow: the demo stacks ---------- */
+@media (max-width: 859px) {
+  .desk { grid-template-columns: minmax(0, 1fr); row-gap: var(--s4); padding: 28px 12px 16px; }
+  .desk__side { order: -1; align-items: flex-end; }
+  .pop { width: min(320px, 100%); margin-top: -18px; }
+  .pop::before { left: auto; right: calc(var(--shield-x) - 12px - 6px); }
+  .stage { --shield-x: 131px; }
+  .mb-left span, .mb-wifi, .mb-cc, .composer, .plan { display: none; }
+  .menubar { padding-left: 14px; }
+  .win__body { height: auto; }
+  .chat { padding: 14px 14px 10px; }
+  .ask { margin-left: 0; }
+  .brand { padding-block: var(--s2); }
+}
+/* on a phone the demo is one tall column: drop two rows that say nothing new */
+@media (max-width: 639px) {
+  .pop__foot, .tool--first { display: none; }
+}
+/* between phone and laptop the planner keeps its place, beside the popover */
+@media (min-width: 640px) and (max-width: 859px) {
+  .desk__side { flex-direction: row-reverse; align-items: stretch; justify-content: flex-start; }
+  .pop { flex: none; width: 320px; }
+  .plan { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; margin-top: 10px; }
+  .plan__body { flex: 1; }
+  .plan__box { display: flex; }
+}
+@media (max-width: 1023px) {
+  /* left-aligned from here down, so a wrapped line can lose its leading dot */
+  .facts ul { justify-content: flex-start; margin-left: -21px; }
+  .facts li, .facts li:first-child { padding-left: 21px; }
+  .facts li:first-child::before { content: "·"; }
+}
+
+/* ---------- phone ---------- */
+@media (max-width: 719px) {
+  :root { --gutter: 20px; --section: var(--s8); --nav: 64px; }
+  body { font-size: 1rem; }
+  .nav__links { font-size: .875rem; }
+  .nav__links a { padding-block: var(--s3); }
+  .hero { padding-top: var(--s5); }
+  .hook { font-size: clamp(2.5rem, 11.6vw, 4.5rem); }
+  .hero__cta { display: block; margin-top: var(--s5); }
+  .signup { flex-basis: auto; }
+  .join__row { flex-direction: column; }
+  .join .btn { width: 100%; }
+  .facts { margin-top: var(--s4); }
+  .demo { margin-top: var(--s6); }
+  .demo__steps { grid-template-columns: minmax(0, 1fr); row-gap: var(--s5); }
+  .dstep__body { padding-right: 0; }
+  .demo__note { text-align: left; }
+  .specs { grid-template-columns: minmax(0, 1fr); margin-top: var(--s7); }
+  .get { padding: var(--s6) var(--s5); }
+  .get__line { font-size: 1.0625rem; }
+  .faq summary { font-size: 1.0625rem; padding: var(--s4) 0; }
+  .faq details p { padding-right: 0; }
+  .footer { padding-top: var(--s8); }
+  .footer__row { margin-top: var(--s7); }
+  .footer__row a { padding-block: var(--s3); }
+}
+@media (max-width: 359px) {
+  .ask__btns i:first-child { display: none; }
+}
+
+/* ---------- motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  /* the demo plays one session on a loop until a caption is chosen */
+  .demo:has(.demo__auto:checked) .stage .ev { animation: var(--at) var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .pop__idle { animation: idle var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .mb-yolo { animation: shield var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .ck-1 { animation: ck-1 var(--loop) step-end infinite; }
+  .demo:has(.demo__auto:checked) .ck-2 { animation: ck-2 var(--loop) step-end infinite; }
+  .demo:has(.demo__auto:checked) .ck-3 { animation: ck-3 var(--loop) step-end infinite; }
+  .demo:has(.demo__auto:checked) .ck-4 { animation: ck-4 var(--loop) step-end infinite; }
+  .demo:has(.demo__auto:checked) .dstep--1 { animation: step-1 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .dstep--2 { animation: step-2 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .dstep--3 { animation: step-3 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .dstep--4 { animation: step-4 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .dstep--1::after { animation: bar-1 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .dstep--2::after { animation: bar-2 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .dstep--3::after { animation: bar-3 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .dstep--4::after { animation: bar-4 var(--loop) linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+/* the loop rests while the illustration is off screen */
+.demo.is-away *, .demo.is-away *::before, .demo.is-away *::after { animation-play-state: paused !important; }
+/* each event: hidden until its moment, then held until the loop resets */
+@keyframes at-04 { 0%, 4% { opacity: 0; transform: translateY(6px); } 6.5%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes at-10 { 0%, 10% { opacity: 0; transform: translateY(6px); } 12.5%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes at-20 { 0%, 20% { opacity: 0; transform: translateY(6px); } 22.5%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes at-26 { 0%, 26% { opacity: 0; transform: translateY(6px); } 28.5%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes at-36 { 0%, 36% { opacity: 0; transform: translateY(6px); } 38.5%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes at-41 { 0%, 41% { opacity: 0; transform: translateY(6px); } 43.5%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes at-46 { 0%, 46% { opacity: 0; transform: translateY(6px); } 48.5%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes at-51 { 0%, 51% { opacity: 0; transform: translateY(6px); } 53.5%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes at-55 { 0%, 55% { opacity: 0; transform: translateY(6px); } 57.5%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes at-60 { 0%, 60% { opacity: 0; transform: translateY(6px); } 62.5%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes at-66 { 0%, 66% { opacity: 0; transform: translateY(6px); } 68.5%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes at-69 { 0%, 69% { opacity: 0; transform: translateY(6px); } 71.5%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes at-71 { 0%, 71% { opacity: 0; transform: translateY(6px); } 73.5%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes at-76 { 0%, 76% { opacity: 0; transform: translateY(6px); } 78.5%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes at-78 { 0%, 78% { opacity: 0; transform: translateY(6px); } 80.5%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes at-81 { 0%, 81% { opacity: 0; transform: translateY(6px); } 83.5%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes ck-1 { 0% { opacity: 1; } 20%, 100% { opacity: 0; } }
+@keyframes ck-2 { 0% { opacity: 0; } 20% { opacity: 1; } 36%, 100% { opacity: 0; } }
+@keyframes ck-3 { 0% { opacity: 0; } 36% { opacity: 1; } 72%, 100% { opacity: 0; } }
+@keyframes ck-4 { 0% { opacity: 0; } 72%, 100% { opacity: 1; } }
+@keyframes idle { 0%, 9% { opacity: 1; } 11%, 97% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes shield {
+  0%, 9.5%, 15%, 25.500%, 31%, 54.500%, 60%, 100% { background-color: rgba(9, 10, 9, .14); color: var(--ink); }
+  11%, 27%, 56% { background-color: var(--ink); color: var(--paper); }
+}
+@keyframes step-1 { 0%, 3.900% { color: var(--ink-3); } 4%, 20% { color: var(--ink); } 20.100%, 100% { color: var(--ink-3); } }
+@keyframes step-2 { 0%, 19.900% { color: var(--ink-3); } 20%, 36% { color: var(--ink); } 36.100%, 100% { color: var(--ink-3); } }
+@keyframes step-3 { 0%, 35.900% { color: var(--ink-3); } 36%, 72% { color: var(--ink); } 72.100%, 100% { color: var(--ink-3); } }
+@keyframes step-4 { 0%, 71.900% { color: var(--ink-3); } 72%, 95% { color: var(--ink); } 95.100%, 100% { color: var(--ink-3); } }
+@keyframes bar-1 { 0%, 4% { transform: scaleX(0); opacity: 1; } 20%, 95% { transform: scaleX(1); opacity: 1; } 98%, 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes bar-2 { 0%, 20% { transform: scaleX(0); opacity: 1; } 36%, 95% { transform: scaleX(1); opacity: 1; } 98%, 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes bar-3 { 0%, 36% { transform: scaleX(0); opacity: 1; } 72%, 95% { transform: scaleX(1); opacity: 1; } 98%, 100% { transform: scaleX(1); opacity: 0; } }
+@keyframes bar-4 { 0%, 72% { transform: scaleX(0); opacity: 1; } 95% { transform: scaleX(1); opacity: 1; } 98%, 100% { transform: scaleX(1); opacity: 0; } }
+@media (forced-colors: active) {
+  .btn, .tag, .sw, .tool .hit, .undo, .join__input { border: 1px solid ButtonText; }
+}
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="mark" viewBox="0 0 512 512">
+        <path d="M368.2 90.4 250 44.4 55.5 121v115c-1.3 107.6 89.1 177.5 194.8 225.4 104.7-44.8 186.9-122.4 188.4-211.3" fill="none" stroke="currentColor" stroke-width="36.5" stroke-linejoin="round"/>
+        <path d="M176 218 147 247l90 89.5L481 142.4 455.6 110 240 281z" style="fill:var(--peach)"/>
+      </symbol>
+      <symbol id="i-out" viewBox="0 0 10 10"><path d="M2 8 8 2M3.5 2H8v4.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-check" viewBox="0 0 10 10"><path d="M2 5.3 4.2 7.5 8.2 2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 10 10"><path d="M3 1.5v7M7 1.5v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+      <symbol id="i-next" viewBox="0 0 14 14"><path d="M2.5 7h8.5M7.5 3.5 11 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-block" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3.2 10.8 10.8 3.2" stroke="currentColor" stroke-width="1.3"/></symbol>
+    </defs>
+  </svg>
+
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="/yolo/" aria-label="YOLO">
+        <span class="brand__tile"><svg aria-hidden="true"><use href="#mark"/></svg></span>
+        <span class="brand__word" aria-hidden="true">yolo</span>
+      </a>
+      <nav class="nav__links" aria-label="Site">
+        <a class="link" href="https://www.millenniumresearch.ai/">Millennium Research <svg aria-hidden="true"><use href="#i-out"/></svg></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap">
+        <h1 id="hero-title">
+          <span class="hook">YOLO, with Undo.</span>
+          <span class="value">A Mac menu-bar app that approves your coding agent’s eligible routine actions while you’re away, then shows what it touched, with Undo for edits.</span>
+        </h1>
+
+        <div class="hero__cta">
+          <div class="signup" data-signup>
+            <div class="state state--done" id="joined" role="status" tabindex="-1">
+              <span class="state__tick" aria-hidden="true"><svg><use href="#mark"/></svg></span>
+              <div>
+                <p class="state__title">You’re on the list.</p>
+                <p class="state__body">We’ll send one email to <span data-email>your address</span> when YOLO opens up. A short confirmation goes out once per address and can take a while to arrive.</p>
+                <p class="state__more"><a class="ulink" href="/yolo/">Add another address</a><span class="js-only"> · <button class="ulink" type="button" data-copy="https://www.millenniumresearch.ai/yolo/?utm_source=share" data-copied="Link copied">Copy the link for a friend</button></span></p>
+              </div>
+            </div>
+            <p class="state state--err" id="check-email">That doesn’t look like an email address. Check it and try again.</p>
+            <p class="state state--err" id="slow-down">Too many attempts right now. Try again later.</p>
+            <p class="state state--err" id="try-again">Something went wrong. Try again in a moment.</p>
+            <form class="join" method="post" action="https://dhwpmfcxmvignksdsssk.supabase.co/functions/v1/waitlist">
+              <label class="vh" for="email-1">Email address</label>
+              <div class="join__row">
+                <input class="join__input" id="email-1" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Email address" required aria-describedby="note-1">
+                <button class="btn" type="submit" data-busy="Joining…">Join the waitlist</button>
+              </div>
+              <div class="hp" aria-hidden="true"><label>Leave this empty <textarea name="comment" tabindex="-1" autocomplete="off" rows="1"></textarea></label></div>
+              <p class="join__err" role="alert" hidden></p>
+              <p class="join__note" id="note-1">One confirmation, one email when YOLO opens up. Nothing else.</p>
+            </form>
+          </div>
+          <div class="facts">
+            <ul>
+              <li>Apple silicon Macs, macOS 14 or later</li>
+              <li>Private build today</li>
+              <li>Free plan</li>
+              <li>Pro planned at $15/month</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="demo" role="group" aria-label="What YOLO does, as an illustration">
+
+          <div class="stage" role="img" aria-label="An illustration of one session while the developer is away. A coding agent asks to run npm test and YOLO approves it. The agent asks to read .env and YOLO blocks it. The turn finishes, YOLO sends the result to a planning chat and delivers the next prompt it writes. The agent then asks to force-push, and YOLO leaves that for the developer. Two hours later the developer is back: YOLO lists the two files the agent edited, each with an Undo button.">
+            <div class="menubar" aria-hidden="true">
+              <div class="mb-left"><b>Claude</b><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span></div>
+              <div class="mb-right">
+                <span class="mb-yolo"><svg><use href="#mark"/></svg></span>
+                <svg class="mb-wifi" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.5 5.2a9.3 9.3 0 0 1 13 0M3.9 7.8a5.9 5.9 0 0 1 8.2 0M6.2 10.3a2.6 2.6 0 0 1 3.6 0"/></svg>
+                <svg class="mb-batt" viewBox="0 0 26 14" fill="none"><rect x=".750" y="2.25" width="21.5" height="9.5" rx="2.75" stroke="currentColor" stroke-width="1.1" opacity=".55"/><rect x="2.5" y="4" width="14" height="6" rx="1.3" fill="currentColor"/><path d="M24 5.3v3.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".55"/></svg>
+                <svg class="mb-cc" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.15" y="1.65" width="13.7" height="4.2" rx="2.1"/><rect x="1.15" y="8.15" width="13.7" height="4.2" rx="2.1"/><circle cx="11.8" cy="3.75" r=".900" fill="currentColor"/><circle cx="4.2" cy="10.25" r=".900" fill="currentColor"/></svg>
+                <span class="mb-clock"><i class="ck ck-1">Tue 2:07 PM</i><i class="ck ck-2">Tue 2:19 PM</i><i class="ck ck-3">Tue 2:48 PM</i><i class="ck ck-4">Tue 4:31 PM</i></span>
+              </div>
+            </div>
+
+            <div class="desk" aria-hidden="true">
+              <div class="win">
+                <div class="win__bar"><span class="win__dots"><i></i><i></i><i></i></span><span class="win__title">Claude</span><span class="win__role">Worker</span></div>
+                <div class="win__body">
+                  <div class="win__side">
+                    <p class="side__label">Code</p>
+                    <p class="side__item is-active">payments-api</p>
+                    <p class="side__item">docs-site</p>
+                    <p class="side__item">mobile-app</p>
+                  </div>
+                  <div class="win__main">
+                    <div class="chat">
+                      <p class="msg">Add retries to the payment webhook</p>
+                      <p class="tool tool--first"><b>Read</b><span>src/webhooks/payments.ts</span></p>
+                      <p class="tool ev s1" style="--at:at-04"><b>Run</b><span>npm test</span></p>
+                      <p class="ask ev s1" style="--at:at-04">
+                        <span>Allow this command?</span>
+                        <span class="ask__btns"><i>Deny</i><i>Allow</i></span>
+                        <span class="ask__done ev s1" style="--at:at-10"><svg><use href="#mark"/></svg>Allowed by YOLO</span>
+                      </p>
+                      <p class="tool ev s2" style="--at:at-20"><b>Read</b><span>.env</span><span class="hit ev s2" style="--at:at-26">Blocked by YOLO</span></p>
+                      <p class="tool ev s3" style="--at:at-36"><b>Edit</b><span>src/webhooks/payments.ts</span><span class="note">+18 −4</span></p>
+                      <p class="turn ev s3" style="--at:at-41">Turn finished</p>
+                      <p class="msg ev s3" style="--at:at-60">Add tests for the retry path<small>From ChatGPT, delivered by YOLO</small></p>
+                      <p class="tool ev s3" style="--at:at-66"><b>Edit</b><span>tests/payments.test.ts</span><span class="note">+42</span></p>
+                      <p class="tool ev s4" style="--at:at-69"><b>Run</b><span>git push --force</span><span class="wait ev s4" style="--at:at-71">Needs you</span></p>
+                    </div>
+                    <div class="composer"><span>Reply to Claude</span><em>This computer</em><i><svg><use href="#i-next"/></svg></i></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="desk__side">
+                <div class="pop">
+                  <div class="pop__head">
+                    <svg><use href="#mark"/></svg>
+                    <span class="pop__name">yolo</span>
+                    <span class="pop__mode">On</span>
+                    <span class="sw"></span>
+                  </div>
+                  <div class="pop__body">
+                    <p class="pop__title">Working while you’re away</p>
+                    <p class="pop__sub">payments-api</p>
+                    <ul class="pop__rows">
+                      <li class="pop__idle">Watching this session</li>
+                      <li class="ev s1" style="--at:at-10"><svg><use href="#i-check"/></svg><code>Run npm test</code><span class="st">Approved</span></li>
+                      <li class="is-blocked ev s2" style="--at:at-26"><svg><use href="#i-block"/></svg><code>Read .env</code><span class="tag">Blocked</span></li>
+                      <li class="ev s3" style="--at:at-55"><svg><use href="#i-next"/></svg><code>Next prompt</code><span class="st">From ChatGPT</span></li>
+                      <li class="ev s4" style="--at:at-71"><svg><use href="#i-pause"/></svg><code>Run git push --force</code><span class="st is-wait">Needs you</span></li>
+                    </ul>
+                    <ul class="pop__files">
+                      <li class="pop__label ev s4" style="--at:at-76">Files touched</li>
+                      <li class="ev s4" style="--at:at-78"><code>src/webhooks/payments.ts</code><span class="delta">+18 −4</span><span class="undo">Undo</span></li>
+                      <li class="ev s4" style="--at:at-81"><code>tests/payments.test.ts</code><span class="delta">+42</span><span class="undo">Undo</span></li>
+                    </ul>
+                  </div>
+                  <div class="pop__foot">
+                    <span>Planner</span>
+                    <b>ChatGPT</b>
+                  </div>
+                </div>
+
+                <div class="plan">
+                  <div class="win__bar"><span class="win__dots"><i></i><i></i><i></i></span><span class="win__title">ChatGPT in Chrome</span><span class="win__role">Planner</span></div>
+                  <div class="plan__body">
+                    <p class="plan__in ev s3" style="--at:at-46"><small>Result from Claude, sent by YOLO</small>Retries added to the payment webhook.</p>
+                    <p class="plan__out ev s3" style="--at:at-51">Next: add tests for the retry path.</p>
+                  </div>
+                  <p class="plan__box"><span>Ask anything</span><i><svg><use href="#i-next"/></svg></i></p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="demo__note">An illustration with example data, not a screen recording.</p>
+
+          <div class="demo__steps">
+            <input class="demo__auto" type="radio" name="demo" id="demo-auto" checked aria-label="Play the whole illustration">
+            <div class="dstep dstep--1">
+              <input class="demo__r" type="radio" name="demo" id="demo-1" aria-label="Hold the illustration on an approval">
+              <label class="dstep__body" for="demo-1"><i>Approvals</i><b>Stop babysitting every approval.</b><span>YOLO approves Claude Code’s eligible project edits, commands and pushes. Force pushes, deploys, sudo and more can still need you.</span></label>
+              <label class="dstep__off" for="demo-auto"></label>
+            </div>
+            <div class="dstep dstep--2">
+              <input class="demo__r" type="radio" name="demo" id="demo-2" aria-label="Hold the illustration on a blocked credential read">
+              <label class="dstep__body" for="demo-2"><i>Credential files</i><b>A leak has no Undo.</b><span>In supported sessions, YOLO blocks access to recognized .env files, SSH private keys, cloud credentials and API-key files.</span></label>
+              <label class="dstep__off" for="demo-auto"></label>
+            </div>
+            <div class="dstep dstep--3">
+              <input class="demo__r" type="radio" name="demo" id="demo-3" aria-label="Hold the illustration on the hand-off to a planning chat">
+              <label class="dstep__body" for="demo-3"><i>Hand-off <em>Pro</em></i><b>Keep a longer loop moving.</b><span>YOLO sends the result to your planning chat and brings back the next prompt. It pauses when the decision is yours.</span></label>
+              <label class="dstep__off" for="demo-auto"></label>
+            </div>
+            <div class="dstep dstep--4">
+              <input class="demo__r" type="radio" name="demo" id="demo-4" aria-label="Hold the illustration on the list of files touched">
+              <label class="dstep__body" for="demo-4"><i>Review and Undo</i><b>See what it did without you.</b><span>YOLO lists the files it saw the agent read or edit. Undo covers edits unchanged since it verified them.</span></label>
+              <label class="dstep__off" for="demo-auto"></label>
+            </div>
+          </div>
+        </div>
+
+        <dl class="specs">
+          <div><dt>Coding agents</dt><dd>Claude Code, Codex, Google Antigravity and GitHub Copilot. Coverage varies by agent.</dd></div>
+          <div><dt>Planning chats, on Pro</dt><dd>ChatGPT, Claude, Grok or GitHub Copilot Ask, in Chrome or Safari.</dd></div>
+          <div><dt>Free</dt><dd>Routine approvals, credential blocking, activity reports, Undo and one managed Codex task. No YOLO account needed.</dd></div>
+          <div><dt>Pro, planned at $15/month</dt><dd>Adds planner hand-offs and multi-step runs.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="close" id="join" aria-labelledby="join-title">
+      <div class="wrap">
+        <div class="get grid">
+          <div class="get__left">
+            <h2 id="join-title">You only live once.</h2>
+            <p class="get__line">Spend less of it clicking Allow.</p>
+          </div>
+          <div class="signup" data-signup>
+            <div class="state state--done" role="status" tabindex="-1">
+              <span class="state__tick" aria-hidden="true"><svg><use href="#mark"/></svg></span>
+              <div>
+                <p class="state__title">You’re on the list.</p>
+                <p class="state__body">We’ll send one email to <span data-email>your address</span> when YOLO opens up. A short confirmation goes out once per address and can take a while to arrive.</p>
+                <p class="state__more"><a class="ulink" href="/yolo/">Add another address</a><span class="js-only"> · <button class="ulink" type="button" data-copy="https://www.millenniumresearch.ai/yolo/?utm_source=share" data-copied="Link copied">Copy the link for a friend</button></span></p>
+              </div>
+            </div>
+            <form class="join" method="post" action="https://dhwpmfcxmvignksdsssk.supabase.co/functions/v1/waitlist">
+              <label class="vh" for="email-2">Email address</label>
+              <div class="join__row">
+                <input class="join__input" id="email-2" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Email address" required aria-describedby="note-2">
+                <button class="btn btn--peach" type="submit" data-busy="Joining…">Join the waitlist</button>
+              </div>
+              <div class="hp" aria-hidden="true"><label>Leave this empty <textarea name="comment" tabindex="-1" autocomplete="off" rows="1"></textarea></label></div>
+              <p class="join__err" role="alert" hidden></p>
+              <p class="join__note" id="note-2">One confirmation, one email when YOLO opens up. Nothing else.</p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq" id="questions" aria-labelledby="faq-title">
+      <div class="wrap grid">
+        <h2 class="h2" id="faq-title">Questions</h2>
+        <div class="faq__list">
+          <details><summary>Is this YOLO mode?</summary><p>No. YOLO approves only eligible routine actions: for Claude Code, that includes project reads, edits, commands and ordinary Git pushes. Force pushes, deployment, publishing, sudo and work outside the project can still require you.</p></details>
+          <details><summary>My agent already auto-approves. Why this?</summary><p>YOLO is one app across Claude Code, Codex, Google Antigravity and GitHub Copilot, though coverage varies by agent. In supported sessions it blocks recognized credential files and reports the files it saw your agent read or edit, with Undo for edits. Pro adds hand-offs to a planning chat.</p></details>
+          <details><summary>What won’t YOLO do?</summary><p>It won’t approve everything or stop every leak: existing Codex chats, GitHub Copilot, and Antigravity’s terminal commands and extensions keep their own permissions. Undo covers edits unchanged since YOLO verified them, and in Codex only tasks started from YOLO. Claude automation shuts off after 12 hours or when YOLO quits.</p></details>
+          <details><summary>What leaves my Mac?</summary><p>Activity records and review snapshots stay on your Mac, and today’s private build has no external reporting destination. A Pro hand-off sends context to the planning chat you chose, under your own account. YOLO needs no separate model API key.</p></details>
+          <details><summary>Why a waitlist, and what happens to my email?</summary><p>YOLO is a private build from Millennium Research, with no public download and no date yet. We store your address and the site or link that brought you here. You get one confirmation and one email when YOLO opens up, each with a link to remove your address.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="wordmark" aria-hidden="true"><svg><use href="#mark"/></svg>yolo</div>
+      <div class="footer__row">
+        <span>YOLO for Mac</span>
+        <span>Private build</span>
+        <a class="link" href="https://www.millenniumresearch.ai/">Millennium Research <svg aria-hidden="true"><use href="#i-out"/></svg></a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

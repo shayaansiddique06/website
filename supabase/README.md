@@ -1,0 +1,191 @@
+# YOLO waitlist backend
+
+The page at `/yolo/` collects email addresses. This folder is everything behind the form:
+one Supabase Edge Function and two SQL files. Nothing here is served by the website.
+
+## What happens when someone joins
+
+1. The page posts the address to the `waitlist` Edge Function (`functions/waitlist/index.ts`).
+2. The function checks where the request came from, the hidden bot field and the address,
+   then calls `public.waitlist_join` in the database.
+3. The database counts the attempt against that network's limits and stores the address in
+   `waitlist.signups`. A second signup with the same address changes nothing.
+4. The page gets the same answer either way, so it cannot be used to find out who is on the list.
+5. After the answer, the function sends a confirmation to the new address and an alert to the
+   owner, both through Resend. Anything that could not be sent is retried by a job that runs
+   every ten minutes.
+
+Every confirmation carries a "Remove this address" link. Following it deletes the row.
+
+## Where things are
+
+| Thing | Where |
+|---|---|
+| The page | `yolo/index.html`, `yolo/leave/index.html` |
+| The endpoint | Supabase project `yolo-waitlist`, Edge Function `waitlist` |
+| The data | Same project, schema `waitlist` (not reachable through the Data API) |
+| Email | Resend, sending domain `millenniumresearch.ai` |
+| Schedule | `pg_cron` jobs `waitlist-flush` (every 10 minutes) and `waitlist-housekeeping` (nightly) |
+
+## Settings
+
+Plain settings are rows in `waitlist.config`. Change one in the Supabase SQL editor; the function
+picks it up within a minute.
+
+```sql
+update waitlist.config set value = '30' where key = 'alert_min_interval_min';
+```
+
+| Key | What it does |
+|---|---|
+| `from` | Sender of every email |
+| `reply_to` | Where replies to the confirmation go. Keep it set: the remove page tells people they can reply |
+| `notify_to` | Who gets the new-signup alerts. Empty: no alerts |
+| `reply_question` | One question asked in the confirmation, answered by replying. Empty: none |
+| `postal_address` | Postal address printed at the foot of the confirmation. Empty: none |
+| `function_url` | Address of the Edge Function, used by the ten-minute job |
+| `extra_origins` | Other origins allowed to post signups, for example a preview deployment |
+| `ip_per_10min`, `ip_per_day` | Signup attempts allowed per network address |
+| `wide_per_10min` | Signup attempts allowed per wider network block (an IPv4 /24, an IPv6 /48) |
+| `max_signups_per_hour` | Stops all signups for the rest of the hour if something floods the form |
+| `max_confirm_per_hour` | Confirmations sent per hour, at most |
+| `alert_min_interval_min` | Signups closer together than this share one alert |
+| `alert_max_per_day` | Alerts per day (UTC), at most. Later signups are in the next day's first alert |
+| `confirm_max_age_days` | An unsent confirmation is given up on after this many days. 0: never |
+
+`reply_to`, `notify_to`, `function_url` and `extra_origins` are set in the live database only.
+They are personal or specific to one deployment, so the SQL files leave them empty.
+
+A retried confirmation is recognised as a repeat by its exact content. Change `from`, `reply_to`,
+`reply_question` or `postal_address`, or deploy new email wording, while one is part-way through
+a retry, and that person can get it twice. This should print 0 first:
+
+```sql
+select count(*) from waitlist.signups where confirm_status = 'pending' and confirm_attempts > 0;
+```
+
+## Secrets
+
+Three secrets live in Supabase Vault and nowhere else:
+
+| Name | What it is |
+|---|---|
+| `waitlist_resend_api_key` | A Resend key that can only send, and only from the sending domain |
+| `waitlist_cron_secret` | What the ten-minute job shows the function to prove it is the job |
+| `waitlist_ip_salt` | Salt for hashing visitor network addresses. Only the hash is stored |
+
+To replace one:
+
+```sql
+select vault.update_secret(
+  (select id from vault.secrets where name = 'waitlist_resend_api_key'),
+  're_...');
+```
+
+## Everyday jobs
+
+```sql
+-- Who joined, newest first
+select email, created_at, utm_source, ref_host, confirm_status
+  from waitlist.signups order by id desc;
+
+-- Is sending paused, and why
+select hold_until, hold_reason, alert_error from waitlist.state;
+
+-- Start sending again now, without waiting for the pause to run out
+update waitlist.state set hold_until = null, hold_reason = null;
+
+-- Remove someone by hand
+delete from waitlist.signups where email_key = lower('person@example.com');
+
+-- Let a preview deployment use the form
+update waitlist.config set value = 'https://example-preview.vercel.app' where key = 'extra_origins';
+```
+
+`confirm_status` is `pending` until the confirmation has gone out, then `sent`. It is `skipped`
+when sending was given up on (twelve failed tries, or `confirm_max_age_days`) and `dead` when the
+mail service refused the address outright. Only `dead` addresses are left out of the launch email.
+
+## Limits worth knowing
+
+- Resend's free plan sends 100 emails a day. If more people than that join in one day, the
+  remaining confirmations wait in the queue and go out on the following days. Owner alerts are
+  capped per day so they cannot use up the allowance. A paid Resend plan removes the daily limit.
+- Sending stops by itself when Resend refuses mail for a reason that affects everyone (an
+  unverified domain, a bad key, an empty quota) and starts again when the reason is gone.
+  Nobody is dropped while it is stopped.
+- The form is limited per network address, per wider network block and, as a last resort, per
+  hour for everyone. The first two need the visitor's address as Supabase's edge reports it. If
+  the function ever logs `no_network_limit`, that address is missing and only the hourly limit
+  is working.
+- Supabase pauses free projects that see very little activity for a week. The ten-minute job
+  counts as activity. If the project is ever paused, restore it in the Supabase dashboard.
+
+## Sending the launch email
+
+1. Put a postal address in `postal_address`. Commercial email needs one.
+2. Export the list:
+
+   ```sql
+   select email, leave_url from waitlist.launch_list where confirm_status <> 'dead';
+   ```
+
+3. Send from the same sender. Each email must carry that person's own `leave_url`.
+   Export again right before each batch, so that nobody who has removed their address since
+   the last export is mailed.
+4. On the free plan, 100 a day is the ceiling. For a longer list, upgrade first, and send in
+   batches over a few hours instead of all at once.
+
+## When the waitlist is over
+
+The addresses were collected to send one launch email. Once that is out and you no longer need
+them, delete them:
+
+```sql
+truncate waitlist.signups, waitlist.rate_limits;
+```
+
+To retire the backend as well, take the form off the page, then delete the Supabase project and
+the `yolo-waitlist` API key in Resend.
+
+## Changing things
+
+The two SQL files in `migrations/` are the whole database side, as it is live. On a new project,
+run them in order. The function has no dependencies. With the Supabase CLI:
+
+```bash
+supabase link --project-ref dhwpmfcxmvignksdsssk
+```
+
+```bash
+supabase functions deploy waitlist
+```
+
+`config.toml` keeps the function public (`verify_jwt = false`). It has to stay that way: the
+page calls it without a login.
+
+The function's tests run against a fake database and a fake mail service, so they send nothing:
+
+```bash
+deno run --allow-net --allow-env --allow-run --allow-read supabase/tests/waitlist.ts supabase/functions/waitlist/index.ts
+```
+
+They do not run the SQL. Try a change to the SQL on a Supabase branch or a local stack before
+applying it to the live project.
+
+The second SQL file changes one default for the whole project: a function created from then on
+cannot be called by the public API roles (`anon`, `authenticated`) until you grant it. Keep it
+that way for anything named `waitlist_*`. `waitlist_runtime` returns the secrets.
+
+If the page moves to another address, update `SITE`, `PAGE` and `ALLOWED_ORIGINS` at the top of
+the function, the link in the `waitlist.launch_list` view, and the page's own canonical and
+share-image addresses. If the Supabase project changes, update the endpoint in both pages: the
+form's `action`, the script, and the Content-Security-Policy tag.
+
+Each page carries one script, and the Content-Security-Policy tag in its `<head>` names that
+script by a hash. Edit the script and the hash has to change with it, or browsers skip the script
+and the form falls back to a plain page reload. This prints the new value for a page:
+
+```bash
+python3 -c "import re,base64,hashlib,sys;s=re.search(r'<script>(.*?)</script>',open(sys.argv[1],encoding='utf-8').read(),re.S).group(1);print('sha256-'+base64.b64encode(hashlib.sha256(s.encode()).digest()).decode())" yolo/index.html
+```
