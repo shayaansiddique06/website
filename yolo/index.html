@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- The policy below names the one script on this page by its hash. If you edit that script, put its new
        sha256 here, or the browser will skip it; the form still works without it, as a plain form post. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Zgr1TDOHiRs5ydz4vlUgIkyf4Np+LWaB4M0136KU+7s='; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QeGnZ8cgr48G0oy7bMSwwRcqye4DV6/nPKHN1ukKspI='; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f2f2ed">
   <title>YOLO, with Undo. A Mac menu-bar app for coding agents</title>
@@ -67,6 +67,10 @@
         el.textContent = "";
         el.appendChild(b);
       });
+      // Both forms turn into the same message. Only the one that was used should be announced.
+      [].forEach.call(d.querySelectorAll(".state--done"), function (el) {
+        if (el.parentNode !== form.parentNode) el.removeAttribute("role");
+      });
       root.setAttribute("data-joined", "");
       var box = form.parentNode.querySelector(".state--done");
       if (box) box.focus();
@@ -101,10 +105,10 @@
       });
     });
     // When the keyboard lands on one of those controls, bring what shows its focus ring into view:
-    // the whole caption, or the picture for the control that plays everything.
+    // the caption, the pause control, or the picture for the control that plays everything.
     [].forEach.call(d.querySelectorAll(".demo input[name=demo]"), function (radio) {
       radio.addEventListener("focus", function () {
-        var shown = radio.id === "demo-auto" ? d.querySelector(".stage") : radio.nextElementSibling;
+        var shown = radio.id === "demo-auto" ? d.querySelector(".stage") : radio.parentNode;
         if (shown && shown.scrollIntoView) shown.scrollIntoView({ block: "nearest" });
       });
     });
@@ -301,8 +305,8 @@ button, input, textarea { font: inherit; color: inherit; }
 /* a row of plain facts; a dot sits before each one and is clipped away at the start of a line */
 .facts { overflow: hidden; font-size: .875rem; line-height: 1.5; color: var(--ink-3); }
 .facts ul { display: flex; flex-wrap: wrap; justify-content: flex-end; }
-.facts li { position: relative; padding-left: 21px; white-space: nowrap; }
-.facts li::before { content: "·"; position: absolute; left: 8px; }
+.facts li { position: relative; padding-left: 21px; }
+.facts li::before { content: "·"; content: "·" / ""; position: absolute; left: 8px; }
 .facts li:first-child { padding-left: 0; }
 .facts li:first-child::before { content: none; }
 
@@ -323,7 +327,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .join__input[aria-invalid="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .join__note { margin-top: var(--s3); font-size: .875rem; line-height: 1.5; color: var(--ink-3); }
 .join__err, .state--err { margin-top: var(--s3); font-size: .9375rem; line-height: 1.45; font-weight: 500; color: var(--ink); }
-.join__err::before, .state--err::before { content: "!"; display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: var(--s2); border-radius: 50%; background: var(--peach); color: var(--ink); font: 500 .75rem/1 var(--sans); vertical-align: 1px; }
+.join__err::before, .state--err::before { content: "!"; content: "!" / ""; display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: var(--s2); border-radius: 50%; background: var(--peach); color: var(--ink); font: 500 .75rem/1 var(--sans); vertical-align: 1px; }
 .state--err { margin: 0 0 var(--s3); }
 .hp { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 
@@ -336,7 +340,8 @@ button, input, textarea { font: inherit; color: inherit; }
 .state__body { margin-top: 2px; max-width: 26em; font-size: 1rem; line-height: 1.5; color: var(--ink-2); }
 .state__body b { font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
 .state__more { margin-top: var(--s3); font-size: .875rem; line-height: 1.5; color: var(--ink-3); }
-.state__more button { padding: 0; border: 0; background: none; cursor: pointer; }
+.state__more a, .state__more button, .state__more .copyable { display: inline-block; padding: 6px 0; }
+.state__more button { border: 0; background: none; cursor: pointer; }
 html:not(.js) .js-only { display: none; }
 
 /* with scripts: the page sets data-joined once the address is saved */
@@ -352,7 +357,8 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 /* ---------- the demo ---------- */
 .demo { position: relative; margin-top: var(--s7); }
 /* the demo's controls are radios: each sits inside its own caption, so choosing one never moves the page */
-.demo__r, .demo__auto { opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.demo__r, .demo__auto, .demo__p { opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.demo__p { position: absolute; top: 0; left: 0; }
 .demo__r { position: sticky; top: 28px; display: block; margin: 0 0 -1px; }
 .demo__auto { position: fixed; top: 0; left: 0; }
 
@@ -384,7 +390,7 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 .win__dots i:nth-child(1) { background: #ed6a5e; } .win__dots i:nth-child(2) { background: #f4bf4f; } .win__dots i:nth-child(3) { background: #61c554; }
 .win__title { position: absolute; left: 50%; transform: translateX(-50%); font-weight: 500; color: #c9c8c2; white-space: nowrap; }
 .win__role { margin-left: auto; padding: 3px 8px; border-radius: 999px; border: 1px solid #3d3e3a; font-size: .6875rem; line-height: 1.2; color: #b9b8b1; }
-.win__body { display: grid; grid-template-columns: 184px minmax(0, 1fr); height: 528px; }
+.win__body { display: grid; grid-template-columns: 184px minmax(0, 1fr); min-height: 528px; }
 .win__side { padding: 14px 10px; border-right: 1px solid #2a2b28; background: #161715; }
 .side__label { padding: 4px 10px 8px; font-size: .75rem; color: #8d8c85; }
 .side__item { display: flex; align-items: center; height: 32px; padding: 0 10px; border-radius: var(--r-s); color: #b9b8b1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -456,7 +462,18 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 .plan__box i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #33342f; color: #c9c8c2; }
 .plan__box i svg { width: 11px; height: 11px; transform: rotate(-90deg); }
 
-.demo__note { margin-top: var(--s3); font-size: .8125rem; color: var(--ink-3); text-align: right; }
+.demo__under { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4); margin-top: var(--s3); font-size: .8125rem; color: var(--ink-3); }
+.demo__note { margin-left: auto; text-align: right; }
+.dpause { position: relative; flex: none; }
+.dpause label { display: inline-block; margin: -6px 0; padding: 6px 0; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.dpause label:hover { color: var(--ink); }
+.dpause__off { display: none !important; }
+.demo__p:checked ~ .dpause__on { display: none; }
+.demo__p:checked ~ .dpause__off { display: inline-block !important; }
+.demo__p:focus-visible ~ label { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
+/* a held caption is already still */
+.demo:has(.demo__r:checked) .dpause { visibility: hidden; }
+@supports not selector(:has(*)) { .dpause { display: none; } }
 
 /* the four things it does, under the stage; each is a control for the demo */
 .demo__steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gap); row-gap: var(--s6); margin-top: var(--s5); }
@@ -465,7 +482,6 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 .dstep::after { background: var(--ink); transform: scaleX(0); transform-origin: 0 50%; }
 .dstep__body { display: block; padding: var(--s4) var(--s4) 0 0; cursor: pointer; transition: color .2s; }
 .dstep i { display: flex; align-items: center; gap: var(--s2); margin-bottom: var(--s1); font-style: normal; font-size: .8125rem; }
-.dstep i em { padding: 1px 6px; border-radius: 4px; border: 1px solid #bdbcb4; font-style: normal; font-size: .6875rem; font-weight: 500; line-height: 1.3; color: var(--ink-2); }
 .dstep b { display: block; font-size: 1.1875rem; line-height: 1.3; letter-spacing: -.015em; font-weight: 500; color: var(--ink-2); transition: color .2s; }
 .dstep span { display: block; margin-top: var(--s1); font-size: .9375rem; line-height: 1.5; }
 .dstep:hover b { color: var(--ink); }
@@ -488,10 +504,13 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 .dstep:has(.demo__r:checked)::after { transform: none; }
 .demo__r:focus-visible + .dstep__body { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
 .demo:has(.demo__auto:focus-visible) .stage { outline: 2px solid var(--ink); outline-offset: 4px; }
+html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the whole illustration"; position: fixed; left: var(--s4); top: var(--s4); z-index: 10; padding: var(--s3) var(--s4); border-radius: var(--r-s); background: var(--ink); color: var(--paper); }
 
 /* ---------- the plain facts ---------- */
 .specs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gap); row-gap: var(--s5); margin-top: var(--s8); }
 .specs div { padding-top: var(--s4); border-top: 1px solid var(--rule); }
+/* three rows on the captions' four columns: the longest takes two, so every edge still lines up */
+.specs div:last-child { grid-column: span 2; }
 .specs dt { font-size: .875rem; color: var(--ink-3); }
 .specs dd { margin-top: var(--s1); padding-right: var(--s4); font-size: 1.0625rem; line-height: 1.45; letter-spacing: -.01em; }
 
@@ -567,7 +586,7 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
   .stage { --shield-x: 131px; }
   .mb-left span, .mb-wifi, .mb-cc, .composer, .plan { display: none; }
   .menubar { padding-left: 14px; }
-  .win__body { height: auto; }
+  .win__body { min-height: 0; }
   .chat { padding: 14px 14px 10px; }
   .ask { margin-left: 0; }
   .brand { padding-block: var(--s2); }
@@ -588,7 +607,7 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
   /* left-aligned from here down, so a wrapped line can lose its leading dot */
   .facts ul { justify-content: flex-start; margin-left: -21px; }
   .facts li, .facts li:first-child { padding-left: 21px; }
-  .facts li:first-child::before { content: "·"; }
+  .facts li:first-child::before { content: "·"; content: "·" / ""; }
 }
 
 /* ---------- phone ---------- */
@@ -607,8 +626,9 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
   .demo { margin-top: var(--s6); }
   .demo__steps { grid-template-columns: minmax(0, 1fr); row-gap: var(--s5); }
   .dstep__body { padding-right: 0; }
-  .demo__note { text-align: left; }
+  .demo__note { order: -1; margin-left: 0; text-align: left; }
   .specs { grid-template-columns: minmax(0, 1fr); margin-top: var(--s7); }
+  .specs div:last-child { grid-column: auto; }
   .get { padding: var(--s6) var(--s5); }
   .get__line { font-size: 1.0625rem; }
   .faq summary { font-size: 1.0625rem; padding: var(--s4) 0; }
@@ -624,27 +644,29 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 /* ---------- motion ---------- */
 @media (prefers-reduced-motion: no-preference) {
   /* the demo plays one session on a loop until a caption is chosen */
-  .demo:has(.demo__auto:checked) .stage .ev { animation: var(--at) var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked) .pop__idle { animation: idle var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked) .mb-yolo { animation: shield var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked) .ck-1 { animation: ck-1 var(--loop) step-end infinite; }
-  .demo:has(.demo__auto:checked) .ck-2 { animation: ck-2 var(--loop) step-end infinite; }
-  .demo:has(.demo__auto:checked) .ck-3 { animation: ck-3 var(--loop) step-end infinite; }
-  .demo:has(.demo__auto:checked) .ck-4 { animation: ck-4 var(--loop) step-end infinite; }
-  .demo:has(.demo__auto:checked) .dstep--1 { animation: step-1 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked) .dstep--2 { animation: step-2 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked) .dstep--3 { animation: step-3 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked) .dstep--4 { animation: step-4 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked) .dstep--1::after { animation: bar-1 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked) .dstep--2::after { animation: bar-2 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked) .dstep--3::after { animation: bar-3 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked) .dstep--4::after { animation: bar-4 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked, .demo__p:checked) .stage .ev { animation: var(--at) var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked, .demo__p:checked) .pop__idle { animation: idle var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked, .demo__p:checked) .mb-yolo { animation: shield var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked, .demo__p:checked) .ck-1 { animation: ck-1 var(--loop) step-end infinite; }
+  .demo:has(.demo__auto:checked, .demo__p:checked) .ck-2 { animation: ck-2 var(--loop) step-end infinite; }
+  .demo:has(.demo__auto:checked, .demo__p:checked) .ck-3 { animation: ck-3 var(--loop) step-end infinite; }
+  .demo:has(.demo__auto:checked, .demo__p:checked) .ck-4 { animation: ck-4 var(--loop) step-end infinite; }
+  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--1 { animation: step-1 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--2 { animation: step-2 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--3 { animation: step-3 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--4 { animation: step-4 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--1::after { animation: bar-1 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--2::after { animation: bar-2 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--3::after { animation: bar-3 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--4::after { animation: bar-4 var(--loop) linear infinite; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
+  .dpause { display: none; }
 }
-/* the loop rests while the illustration is off screen */
-.demo.is-away *, .demo.is-away *::before, .demo.is-away *::after { animation-play-state: paused !important; }
+/* the loop rests while the illustration is off screen, and when the visitor pauses it */
+.demo.is-away *, .demo.is-away *::before, .demo.is-away *::after,
+.demo:has(.demo__p:checked) *, .demo:has(.demo__p:checked) *::before, .demo:has(.demo__p:checked) *::after { animation-play-state: paused !important; }
 /* each event: hidden until its moment, then held until the loop resets */
 @keyframes at-04 { 0%, 4% { opacity: 0; transform: translateY(6px); } 6.5%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
 @keyframes at-10 { 0%, 10% { opacity: 0; transform: translateY(6px); } 12.5%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
@@ -681,6 +703,8 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 @keyframes bar-4 { 0%, 72% { transform: scaleX(0); opacity: 1; } 95% { transform: scaleX(1); opacity: 1; } 98%, 100% { transform: scaleX(1); opacity: 0; } }
 @media (forced-colors: active) {
   .btn, .tag, .sw, .tool .hit, .undo, .join__input { border: 1px solid ButtonText; }
+  .faq summary::after { forced-color-adjust: none; background-image: linear-gradient(CanvasText, CanvasText), linear-gradient(CanvasText, CanvasText); }
+  .dstep::after { background: Highlight; }
 }
   </style>
 </head>
@@ -717,14 +741,14 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
       <div class="wrap">
-        <h1 id="hero-title">
-          <span class="hook">YOLO, with Undo.</span>
+        <h1>
+          <span class="hook" id="hero-title">YOLO, with Undo.</span>
           <span class="value">A Mac menu-bar app that approves your coding agent’s eligible routine actions while you’re away, then shows what it touched, with Undo for edits.</span>
         </h1>
 
         <div class="hero__cta">
           <div class="signup" data-signup>
-            <div class="state state--done" id="joined" role="status" tabindex="-1">
+            <div class="state state--done" id="joined" role="status" aria-atomic="false" tabindex="-1">
               <span class="state__tick" aria-hidden="true"><svg><use href="#mark"/></svg></span>
               <div>
                 <p class="state__title">You’re on the list.</p>
@@ -738,11 +762,11 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
             <form class="join" method="post" action="https://dhwpmfcxmvignksdsssk.supabase.co/functions/v1/waitlist">
               <label class="vh" for="email-1">Email address</label>
               <div class="join__row">
-                <input class="join__input" id="email-1" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Email address" required aria-describedby="note-1">
+                <input class="join__input" id="email-1" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Email address" required aria-describedby="err-1 note-1">
                 <button class="btn" type="submit" data-busy="Joining…">Join the waitlist</button>
               </div>
               <div class="hp" aria-hidden="true"><label>Leave this empty <textarea name="comment" tabindex="-1" autocomplete="off" rows="1"></textarea></label></div>
-              <p class="join__err" role="alert" hidden></p>
+              <p class="join__err" id="err-1" role="alert" hidden></p>
               <p class="join__note" id="note-1">One confirmation, one email when YOLO opens up. Nothing else.</p>
             </form>
           </div>
@@ -751,7 +775,6 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
               <li>Apple silicon Macs, macOS 14 or later</li>
               <li>Private build today</li>
               <li>Free plan</li>
-              <li>Pro planned at $15/month</li>
             </ul>
           </div>
         </div>
@@ -844,27 +867,34 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
             </div>
           </div>
 
-          <p class="demo__note">An illustration with example data, not a screen recording.</p>
+          <div class="demo__under">
+            <div class="dpause">
+              <input class="demo__p" type="radio" name="demo" id="demo-pause" aria-label="Pause the illustration">
+              <label class="dpause__on" for="demo-pause">Pause</label>
+              <label class="dpause__off" for="demo-auto">Play</label>
+            </div>
+            <p class="demo__note">An illustration with example data, not a screen recording.</p>
+          </div>
 
           <div class="demo__steps">
             <input class="demo__auto" type="radio" name="demo" id="demo-auto" checked aria-label="Play the whole illustration">
             <div class="dstep dstep--1">
-              <input class="demo__r" type="radio" name="demo" id="demo-1" aria-label="Hold the illustration on an approval">
+              <input class="demo__r" type="radio" name="demo" id="demo-1" aria-label="Approvals: hold the illustration on an approval">
               <label class="dstep__body" for="demo-1"><i>Approvals</i><b>Stop babysitting every approval.</b><span>YOLO approves Claude Code’s eligible project edits, commands and pushes. Force pushes, deploys, sudo and more can still need you.</span></label>
               <label class="dstep__off" for="demo-auto"></label>
             </div>
             <div class="dstep dstep--2">
-              <input class="demo__r" type="radio" name="demo" id="demo-2" aria-label="Hold the illustration on a blocked credential read">
+              <input class="demo__r" type="radio" name="demo" id="demo-2" aria-label="Credential files: hold the illustration on a blocked credential read">
               <label class="dstep__body" for="demo-2"><i>Credential files</i><b>A leak has no Undo.</b><span>In supported sessions, YOLO blocks access to recognized .env files, SSH private keys, cloud credentials and API-key files.</span></label>
               <label class="dstep__off" for="demo-auto"></label>
             </div>
             <div class="dstep dstep--3">
-              <input class="demo__r" type="radio" name="demo" id="demo-3" aria-label="Hold the illustration on the hand-off to a planning chat">
-              <label class="dstep__body" for="demo-3"><i>Hand-off <em>Pro</em></i><b>Keep a longer loop moving.</b><span>YOLO sends the result to your planning chat and brings back the next prompt. It pauses when the decision is yours.</span></label>
+              <input class="demo__r" type="radio" name="demo" id="demo-3" aria-label="Hand-off: hold the illustration on the hand-off to a planning chat">
+              <label class="dstep__body" for="demo-3"><i>Hand-off</i><b>Keep a longer loop moving.</b><span>YOLO sends the result to your planning chat and brings back the next prompt. It pauses when the decision is yours.</span></label>
               <label class="dstep__off" for="demo-auto"></label>
             </div>
             <div class="dstep dstep--4">
-              <input class="demo__r" type="radio" name="demo" id="demo-4" aria-label="Hold the illustration on the list of files touched">
+              <input class="demo__r" type="radio" name="demo" id="demo-4" aria-label="Review and Undo: hold the illustration on the list of files touched">
               <label class="dstep__body" for="demo-4"><i>Review and Undo</i><b>See what it did without you.</b><span>YOLO lists the files it saw the agent read or edit. Undo covers edits unchanged since it verified them.</span></label>
               <label class="dstep__off" for="demo-auto"></label>
             </div>
@@ -873,9 +903,8 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 
         <dl class="specs">
           <div><dt>Coding agents</dt><dd>Claude Code, Codex, Google Antigravity and GitHub Copilot. Coverage varies by agent.</dd></div>
-          <div><dt>Planning chats, on Pro</dt><dd>ChatGPT, Claude, Grok or GitHub Copilot Ask, in Chrome or Safari.</dd></div>
-          <div><dt>Free</dt><dd>Routine approvals, credential blocking, activity reports, Undo and one managed Codex task. No YOLO account needed.</dd></div>
-          <div><dt>Pro, planned at $15/month</dt><dd>Adds planner hand-offs and multi-step runs.</dd></div>
+          <div><dt>Planning chats</dt><dd>ChatGPT, Claude, Grok or GitHub Copilot Ask, in Chrome or Safari.</dd></div>
+          <div><dt>Free plan</dt><dd>Routine approvals, credential blocking, activity reports, Undo and one managed Codex task. No YOLO account needed.</dd></div>
         </dl>
       </div>
     </section>
@@ -888,7 +917,7 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
             <p class="get__line">Spend less of it clicking Allow.</p>
           </div>
           <div class="signup" data-signup>
-            <div class="state state--done" role="status" tabindex="-1">
+            <div class="state state--done" role="status" aria-atomic="false" tabindex="-1">
               <span class="state__tick" aria-hidden="true"><svg><use href="#mark"/></svg></span>
               <div>
                 <p class="state__title">You’re on the list.</p>
@@ -899,11 +928,11 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
             <form class="join" method="post" action="https://dhwpmfcxmvignksdsssk.supabase.co/functions/v1/waitlist">
               <label class="vh" for="email-2">Email address</label>
               <div class="join__row">
-                <input class="join__input" id="email-2" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Email address" required aria-describedby="note-2">
+                <input class="join__input" id="email-2" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Email address" required aria-describedby="err-2 note-2">
                 <button class="btn btn--peach" type="submit" data-busy="Joining…">Join the waitlist</button>
               </div>
               <div class="hp" aria-hidden="true"><label>Leave this empty <textarea name="comment" tabindex="-1" autocomplete="off" rows="1"></textarea></label></div>
-              <p class="join__err" role="alert" hidden></p>
+              <p class="join__err" id="err-2" role="alert" hidden></p>
               <p class="join__note" id="note-2">One confirmation, one email when YOLO opens up. Nothing else.</p>
             </form>
           </div>
@@ -916,9 +945,9 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
         <h2 class="h2" id="faq-title">Questions</h2>
         <div class="faq__list">
           <details><summary>Is this YOLO mode?</summary><p>No. YOLO approves only eligible routine actions: for Claude Code, that includes project reads, edits, commands and ordinary Git pushes. Force pushes, deployment, publishing, sudo and work outside the project can still require you.</p></details>
-          <details><summary>My agent already auto-approves. Why this?</summary><p>YOLO is one app across Claude Code, Codex, Google Antigravity and GitHub Copilot, though coverage varies by agent. In supported sessions it blocks recognized credential files and reports the files it saw your agent read or edit, with Undo for edits. Pro adds hand-offs to a planning chat.</p></details>
+          <details><summary>My agent already auto-approves. Why this?</summary><p>YOLO is one app across Claude Code, Codex, Google Antigravity and GitHub Copilot, though coverage varies by agent. In supported sessions it blocks recognized credential files and reports the files it saw your agent read or edit, with Undo for edits. It can also carry results to a planning chat and bring back the next prompt.</p></details>
           <details><summary>What won’t YOLO do?</summary><p>It won’t approve everything or stop every leak: existing Codex chats, GitHub Copilot, and Antigravity’s terminal commands and extensions keep their own permissions. Undo covers edits unchanged since YOLO verified them, and in Codex only tasks started from YOLO. Claude automation shuts off after 12 hours or when YOLO quits.</p></details>
-          <details><summary>What leaves my Mac?</summary><p>Activity records and review snapshots stay on your Mac, and today’s private build has no external reporting destination. A Pro hand-off sends context to the planning chat you chose, under your own account. YOLO needs no separate model API key.</p></details>
+          <details><summary>What leaves my Mac?</summary><p>Activity records and review snapshots stay on your Mac, and today’s private build has no external reporting destination. A hand-off sends context to the planning chat you chose, under your own account. YOLO needs no separate model API key.</p></details>
           <details><summary>Why a waitlist, and what happens to my email?</summary><p>YOLO is a private build from Millennium Research, with no public download and no date yet. We store your address and the site or link that brought you here. You get one confirmation and one email when YOLO opens up, each with a link to remove your address.</p></details>
         </div>
       </div>
