@@ -339,10 +339,15 @@ function functionUrl(): string {
   return `${Deno.env.get("SUPABASE_URL")}/functions/v1/waitlist`;
 }
 
+// Older Outlook for Windows ignores max-width, so the text column gets a fixed-width table of its
+// own there. Every other mail app skips these lines.
+const msoOpen = (width: number): string =>
+  `<!--[if mso]><table role="presentation" width="${width}" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->`;
+const MSO_CLOSE = "<!--[if mso]></td></tr></table><![endif]-->";
+
 // The words of the confirmation email, in one place.
 const MAIL = {
   subject: "You're on the YOLO waitlist",
-  preview: "One more email when YOLO opens up. Nothing before that.",
   heading: "You're on the list.",
   next: "You'll get one more email from us when YOLO opens up. Nothing before that.",
   what: "YOLO is a Mac menu-bar app that approves your coding agent's eligible routine actions while you're away, " +
@@ -389,13 +394,13 @@ function confirmationEmail(rt: Runtime, to: string, token: string): Message {
 <title>${esc(MAIL.subject)}</title>
 </head>
 <body style="margin-top:0;margin-right:0;margin-bottom:0;margin-left:0;padding-top:0;padding-right:0;padding-bottom:0;padding-left:0;background-color:#f2f2ed;">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(MAIL.preview)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f2f2ed" style="background-color:#f2f2ed;">
 <tr><td align="center" style="padding-top:40px;padding-right:20px;padding-bottom:40px;padding-left:20px;">
+${msoOpen(520)}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
 <tr><td style="padding-bottom:28px;font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,'Courier New',monospace;font-size:24px;line-height:24px;letter-spacing:-1.5px;color:#090a09;">yolo</td></tr>
 <tr><td>
-<p style="${flat}margin-bottom:16px;${sans}font-size:26px;line-height:32px;letter-spacing:-0.5px;color:#090a09;">${esc(MAIL.heading)}</p>
+<h1 style="${flat}margin-bottom:16px;${sans}font-size:26px;line-height:32px;font-weight:normal;letter-spacing:-0.5px;color:#090a09;">${esc(MAIL.heading)}</h1>
 <p ${p}>${esc(MAIL.next)}</p>
 <p ${p}>${esc(MAIL.what)}</p>
 ${reply ? `<p ${p}>${esc(reply)}</p>` : ""}
@@ -406,6 +411,7 @@ ${reply ? `<p ${p}>${esc(reply)}</p>` : ""}
 ${rt.postalAddress ? `<p ${small}>${esc(rt.postalAddress)}</p>` : ""}
 </td></tr>
 </table>
+${MSO_CLOSE}
 </td></tr>
 </table>
 </body>
@@ -438,10 +444,33 @@ type AlertClaim = {
   }[];
 };
 
+// What the alert may print about where a signup came from. The page sends short campaign tags and
+// the host name of the linking site, but anyone can post other text in their place, and whatever
+// is printed here reaches the owner from their own sender. So a value is shown only when it has
+// the shape the page sends. Anything else is named as unusual; the value itself is in the table.
+const TAG = /^[A-Za-z0-9][A-Za-z0-9_.+-]{0,39}$/;
+const HOST = /^(?=.{4,80}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,24}|xn--[a-z0-9-]{0,58}[a-z0-9])$/i;
+const UNUSUAL = "(unusual value, see the table)";
+
+function shown(v: string | null, shape: RegExp): string {
+  return !v ? "" : shape.test(v) ? v : UNUSUAL;
+}
+
+// Long values are cut for display, by character.
+function short(v: string, max: number): string {
+  const chars = Array.from(v);
+  return chars.length > max ? chars.slice(0, max).join("") + "..." : v;
+}
+
 function alertEmail(rt: Runtime, a: AlertClaim): Message {
-  const where = (s: AlertClaim["signups"][number]) =>
-    [s.utm_source && `utm ${s.utm_source}${s.utm_campaign ? "/" + s.utm_campaign : ""}`, s.ref_host && `from ${s.ref_host}`]
+  const where = (s: AlertClaim["signups"][number]) => {
+    const source = shown(s.utm_source, TAG);
+    // A campaign is only printed next to a source that was printed.
+    const campaign = source && source !== UNUSUAL ? shown(s.utm_campaign, TAG) : "";
+    const host = shown(s.ref_host, HOST);
+    return [source && `utm ${source}${campaign ? "/" + campaign : ""}`, host && `from ${host}`]
       .filter(Boolean).join(", ") || "direct";
+  };
   const when = (iso: string) => iso.replace("T", " ").slice(0, 16) + " UTC";
   const more = a.count > a.signups.length ? `And ${a.count - a.signups.length} more. ` : "";
   const foot = `${more}The full list is in Supabase, table waitlist.signups.` +
@@ -449,14 +478,18 @@ function alertEmail(rt: Runtime, a: AlertClaim): Message {
   const text = [
     `${a.count} new on the YOLO waitlist. ${a.total} in total.`,
     "",
-    ...a.signups.map((s) => `${when(s.created_at)}  ${s.email}  (${where(s)})`),
+    ...a.signups.map((s) => `${when(s.created_at)}  ${short(s.email, 80)}  (${where(s)})`),
     "",
     foot,
   ].join("\n");
 
-  const cell = 'style="padding-top:8px;padding-right:12px;padding-bottom:8px;padding-left:0;border-bottom-width:1px;border-bottom-style:solid;border-bottom-color:#d9d8d0;font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',Helvetica,Arial,sans-serif;font-size:14px;line-height:20px;color:#090a09;"';
+  // One cell for each signup: the address, and under it where it came from and when. An address
+  // may break anywhere, so a long one cannot push the rest off a phone's screen.
+  const sans = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;";
+  const cell = `style="padding-top:8px;padding-right:0;padding-bottom:8px;padding-left:0;border-bottom-width:1px;border-bottom-style:solid;border-bottom-color:#d9d8d0;${sans}font-size:14px;line-height:20px;color:#090a09;word-break:break-all;"`;
+  const sub = 'style="font-size:13px;color:#6b6a64;word-break:normal;word-wrap:break-word;"';
   const rows = a.signups.map((s) =>
-    `<tr><td ${cell}>${esc(s.email)}</td><td ${cell}>${esc(where(s))}</td><td ${cell}>${esc(when(s.created_at))}</td></tr>`
+    `<tr><td ${cell}>${esc(short(s.email, 80))}<br><span ${sub}>${esc(where(s))}, ${esc(when(s.created_at))}</span></td></tr>`
   ).join("\n");
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -464,13 +497,15 @@ function alertEmail(rt: Runtime, a: AlertClaim): Message {
 <body style="margin-top:0;margin-right:0;margin-bottom:0;margin-left:0;background-color:#f2f2ed;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f2f2ed" style="background-color:#f2f2ed;">
 <tr><td align="center" style="padding-top:32px;padding-right:20px;padding-bottom:32px;padding-left:20px;">
+${msoOpen(600)}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">
-<tr><td style="padding-bottom:16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:20px;line-height:28px;color:#090a09;">${a.count} new on the YOLO waitlist. ${a.total} in total.</td></tr>
-<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td style="padding-bottom:16px;${sans}font-size:20px;line-height:28px;color:#090a09;">${a.count} new on the YOLO waitlist. ${a.total} in total.</td></tr>
+<tr><td><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="table-layout:fixed;">
 ${rows}
 </table></td></tr>
-<tr><td style="padding-top:16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:20px;color:#6b6a64;">${esc(foot)}</td></tr>
+<tr><td style="padding-top:16px;${sans}font-size:13px;line-height:20px;color:#6b6a64;">${esc(foot)}</td></tr>
 </table>
+${MSO_CLOSE}
 </td></tr>
 </table>
 </body>
@@ -605,7 +640,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     else if (raw) body = JSON.parse(raw);
     if (typeof body !== "object" || body === null || Array.isArray(body)) body = {};
   } catch {
-    return isForm ? back("try-again") : json({ ok: false, error: "bad_request" }, 400);
+    return isForm && !oneClick ? back("try-again") : json({ ok: false, error: "bad_request" }, 400);
   }
 
   const action = oneClick ? "leave" : clip(body.action, 20) || "join";
@@ -680,6 +715,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return isForm ? back("joined") : json({ ok: true }, 200);
   } catch (e) {
     console.error(JSON.stringify({ event: "error", action, error: String(e).slice(0, 300) }));
-    return isForm ? back("try-again") : json({ ok: false, error: "server_error" }, 500);
+    // Only a person's own form post is sent back to the page. A mail app that posts the
+    // unsubscribe link must be told plainly that it failed, so that it tries again: a redirect
+    // would read as "done" while the address is still on the list.
+    return isForm && action === "join" ? back("try-again") : json({ ok: false, error: "server_error" }, 500);
   }
 });

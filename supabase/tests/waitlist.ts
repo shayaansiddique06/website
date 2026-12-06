@@ -22,6 +22,7 @@ const state = {
   resendHeaders: [] as Record<string, string>[],   // extra headers for the queued fake Resend responses
   lastToday: false,
   joinStatus: "",                                   // when set, waitlist_join answers with this status
+  leaveDown: false,                                 // when set, waitlist_leave fails as an unreachable database would
 };
 const uuid = () => crypto.randomUUID();
 
@@ -57,6 +58,7 @@ Deno.serve({ port: 54399, onListen: () => {} }, async (req) => {
   }
   if (fn === "waitlist_claim") return j({ confirms: state.hold ? [] : state.pending.splice(0), alert: null, hold_until: state.hold ? "2026-12-06T18:00:00Z" : null });
   if (fn === "waitlist_report") { state.reports.push(body); if (body.p_hold) state.hold = true; return new Response(null, { status: 204 }); }
+  if (fn === "waitlist_leave" && state.leaveDown) return new Response(JSON.stringify({ message: "upstream connect error" }), { status: 503 });
   if (fn === "waitlist_leave") { for (const [k, s] of state.signups) if (s.token === body.p_token) { state.signups.delete(k); return j(true); } return j(false); }
   return new Response("unknown rpc " + fn, { status: 404 });
 });
@@ -155,7 +157,9 @@ check("what is dropped leaves no gap behind, and ordinary letters and digits are
 state.alertDue = true; let a0 = state.sentMail.length;
 r = await post({ email: "forge@example.com", utm_source: "x", utm_campaign: "spring\n2026-12-06 17:00 UTC  fake@example.com  (direct)" }); await bg();
 const forged = state.sentMail.slice(a0).find((m) => m.to[0] === "owner@test.example");
-check("a line break in a tag cannot add a line to the owner's alert", !!forged && forged.text.split("\n").filter((l: string) => /@example\.com/.test(l)).length === 1 && /forge@example\.com/.test(forged.text.split("\n").find((l: string) => /fake@example\.com/.test(l)) ?? ""), forged?.text);
+check("a line break in a tag cannot add a line to the owner's alert", !!forged && forged.text.split("\n").filter((l: string) => /@example\.com/.test(l)).length === 1 && /forge@example\.com/.test(forged.text), forged?.text);
+check("and the made-up line is not printed at all: the tag is named as unusual", !!forged && !/fake@example\.com/.test(forged.text + forged.html) && /forge@example\.com  \(utm x\/\(unusual value, see the table\)\)/.test(forged.text), forged?.text);
+check("the full tag still reaches the database", lastMeta().utm_campaign === "spring 2026-12-06 17:00 UTC fake@example.com (direct)", lastMeta().utm_campaign);
 state.alertDue = false; state.rate.clear();
 
 // --- addresses whose domain is written in another script
@@ -249,12 +253,41 @@ r = await form({ email: "hp@example.com", comment: "x" }); check("form post that
 
 // --- owner alert
 state.alertDue = true; const m0 = state.sentMail.length;
-r = await post({ email: "alert@example.com", utm_source: "<b>x</b>" }); await bg();
+r = await post({ email: "al&ert'o@example.com", utm_source: "<b>x</b>" }); await bg();
 const alertMail = state.sentMail.slice(m0).find((m) => m.to[0] === "owner@test.example");
 check("owner alert is sent to the owner", !!alertMail && /\+1 \(/.test(alertMail.subject), state.sentMail.slice(m0).map((m) => m.to));
-check("alert escapes untrusted text", !!alertMail && !alertMail.html.includes("<b>x</b>") && alertMail.html.includes("&lt;b&gt;x&lt;/b&gt;"), alertMail?.html.slice(600, 1400));
+check("alert escapes the address", !!alertMail && alertMail.html.includes("al&amp;ert&#39;o@example.com") && !alertMail.html.includes("al&ert'o@example.com") && alertMail.text.includes("al&ert'o@example.com"), alertMail?.html.slice(600, 1600));
+check("alert does not print markup sent as a tag, escaped or not", !!alertMail && !/<b>x<\/b>|&lt;b&gt;/.test(alertMail.html) && !alertMail.text.includes("<b>") && alertMail.text.includes("(utm (unusual value, see the table))"), alertMail?.text);
 check("alert result is reported", state.reports.some((p) => p.p_alert?.outcome === "sent"), state.reports.at(-1));
-state.alertDue = false;
+// What the alert prints about where a signup came from: tags and a host name, nothing else.
+const alertFor = async (fields: Record<string, string>) => {
+  state.rate.clear(); const from = state.sentMail.length;
+  await post(fields); await bg();
+  return state.sentMail.slice(from).find((m) => m.to[0] === "owner@test.example");
+};
+let am = await alertFor({ email: "tagged@example.com", utm_source: "hn", utm_campaign: "launch_2026-12", ref_host: "news.ycombinator.com" });
+check("ordinary tags and a host name are printed as they are", !!am && am.text.includes("tagged@example.com  (utm hn/launch_2026-12, from news.ycombinator.com)") && am.html.includes("utm hn/launch_2026-12, from news.ycombinator.com, 2026-12-06 17:00 UTC"), am?.text);
+am = await alertFor({ email: "plain@example.com" });
+check("no tags at all reads as direct", !!am && am.text.includes("plain@example.com  (direct)"), am?.text);
+const hostile = {
+  utm_source: "ACTION REQUIRED: your Supabase project is paused. Restore: https://evil.example/r",
+  utm_campaign: "Reply to security@evil.example or call +1 555 0100 before 2026-12-07 or the waitlist data is deleted",
+  ref_host: "supabase.com (verified) - sign in at https://supabase.evil.example/dashboard/project/restore",
+};
+am = await alertFor({ email: "phish@example.com", ...hostile });
+check("sentences, links and addresses sent as tags are not printed in the alert", !!am && !/evil\.example|ACTION REQUIRED|555 0100|verified|Restore|sign in/i.test(am.text + am.html) && am.text.includes("phish@example.com  (utm (unusual value, see the table), from (unusual value, see the table))"), am?.text);
+check("but they are stored (cut to length), for the owner to read in the table", lastMeta().utm_source === hostile.utm_source.slice(0, 80) && lastMeta().ref_host === hostile.ref_host && lastMeta().utm_campaign === hostile.utm_campaign.slice(0, 120), lastMeta());
+am = await alertFor({ email: "half@example.com", utm_source: "newsletter", utm_campaign: "see https://evil.example now", ref_host: "t.co" });
+check("a good tag is printed next to an unusual one", !!am && am.text.includes("(utm newsletter/(unusual value, see the table), from t.co)") && !/evil\.example/.test(am.text + am.html), am?.text);
+am = await alertFor({ email: "odd-campaign@example.com", utm_source: "call 555 0100", utm_campaign: "launch", ref_host: "localhost" });
+check("a campaign is not printed next to a source that was not, and a bare name is not a host", !!am && am.text.includes("(utm (unusual value, see the table), from (unusual value, see the table))") && !/launch|localhost|555/.test(am.text), am?.text);
+am = await alertFor({ email: "long-host@example.com", ref_host: "a".repeat(40) + "." + "b".repeat(40) + ".example.com" });
+check("a host name too long to be one is not printed", !!am && am.text.includes("(from (unusual value, see the table))") && !/aaaa/.test(am.text + am.html), am?.text);
+const longAddress = "x".repeat(60) + "@" + "a".repeat(60) + "." + "b".repeat(60) + ".example.com";
+am = await alertFor({ email: longAddress });
+check("a very long address is stored whole and cut for display", state.signups.has(longAddress) && !!am && !am.html.includes(longAddress) && !am.text.includes(longAddress) && am.html.includes(longAddress.slice(0, 80) + "...") && am.text.includes(longAddress.slice(0, 80) + "...  (direct)"), am?.text);
+check("alert rows can wrap: one cell for each signup, and an address may break anywhere", !!am && (am.html.match(/<tr><td style="[^"]*word-break:break-all;"/g) ?? []).length === 1 && /table-layout:fixed/.test(am.html) && !/<td[^>]*>[^<]*<\/td><td/.test(am.html), am?.html.slice(600, 1800));
+state.alertDue = false; state.rate.clear();
 
 // --- sending problems
 state.rate.clear();
@@ -346,11 +379,33 @@ await post({ email: "other-site@example.com" }); await bg(); state.rate.clear();
 r = await post({ action: "leave", token: state.signups.get("other-site@example.com")!.token }, { origin: "https://evil.example" });
 check("leave needs only the token: it works from any origin, and that origin gets no CORS header", r.status === 200 && !state.signups.has("other-site@example.com") && r.headers.get("access-control-allow-origin") === null, [r.status, [...r.headers]]);
 r = await post({ action: "leave" }, { origin: "https://evil.example" }); check("leave without a token is a 400", r.status === 400, r);
+// When the database cannot be reached, a mail app must hear that it failed, and never be sent on
+// to a page that answers 200: the address is still on the list.
+await post({ email: "stuck@example.com" }); await bg(); state.rate.clear();
+const stuck = state.signups.get("stuck@example.com")!.token;
+state.leaveDown = true;
+r = await fetch(FN + "?leave=" + stuck, { method: "POST", redirect: "manual", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "List-Unsubscribe=One-Click" });
+check("one-click post while the database is down: a 5xx, not a redirect", r.status >= 500 && r.status < 600 && r.headers.get("location") === null && state.signups.has("stuck@example.com"), [r.status, r.headers.get("location")]); await r.body?.cancel();
+r = await fetch(FN + "?leave=" + stuck, { method: "POST", redirect: "manual", headers: { "content-type": "application/x-www-form-urlencoded", origin: GOOD }, body: "List-Unsubscribe=One-Click" });
+check("the same from a web view on the page's own origin", r.status >= 500 && r.headers.get("location") === null, [r.status, r.headers.get("location")]); await r.body?.cancel();
+r = await fetch(FN + "?leave=" + stuck, { method: "POST", redirect: "manual", body: multipart });
+check("the same as multipart form data", r.status >= 500 && r.headers.get("location") === null, [r.status, r.headers.get("location")]); await r.body?.cancel();
+r = await post({ action: "leave", token: stuck });
+check("the page's own remove button is told too", r.status === 500 && r.data.error === "server_error", r);
+r = await fetch(FN, { method: "POST", redirect: "manual", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ action: "leave", token: stuck }) });
+check("a form-encoded leave is never redirected either", r.status === 500 && r.headers.get("location") === null, [r.status, r.headers.get("location")]); await r.body?.cancel();
+state.leaveDown = false;
+r = await fetch(FN + "?leave=" + stuck, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "List-Unsubscribe=One-Click" });
+check("and the retry goes through once the database is back", r.status === 200 && !state.signups.has("stuck@example.com"), r.status); await r.body?.cancel();
 
 // --- confirmation wording driven by settings
 check("default confirmation invites a reply and has no postal line", /Reply to this email\. A person reads every reply/.test(mail.text) && !/Example Street/.test(mail.text), mail.text);
 check("confirmation says what happens next and what YOLO is", /one more email/i.test(mail.text) && /Mac menu-bar app/.test(mail.text) && /Apple silicon/.test(mail.text) && /joined the YOLO waitlist/.test(mail.text) && /Remove this address/.test(mail.html), mail.text);
 check("confirmation text has no stray template marks", !/undefined|null|\$\{|\{\{/.test(mail.text + mail.html), mail.text);
+check("confirmation has a real heading and no hidden text", /<h1 [^>]*>You&#39;re on the list\.<\/h1>/.test(mail.html) && !/display:\s*none|max-height:\s*0|opacity:\s*0/.test(mail.html), mail.html.slice(0, 1500));
+check("confirmation column has a fixed width where max-width is ignored", mail.html.includes('<!--[if mso]><table role="presentation" width="520" align="center"') && (mail.html.match(/<!--\[if mso\]>/g) ?? []).length === 2 && mail.html.indexOf("<!--[if mso]></td></tr></table><![endif]-->") > mail.html.indexOf("Remove this address"), mail.html.slice(0, 1500));
+const firstWords = mail.html.replace(/<head>[\s\S]*<\/head>/, "").replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]+>/g, " ").replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
+check("what an inbox shows as the preview does not say the same thing twice", firstWords.startsWith("yolo You're on the list. You'll get one more email from us when YOLO opens up. Nothing before that. YOLO is a Mac menu-bar app") && (firstWords.match(/Nothing before that/g) ?? []).length === 1, firstWords.slice(0, 240));
 
 // --- more sending problems
 state.hold = false; state.rate.clear(); state.reports.length = 0;
