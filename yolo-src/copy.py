@@ -1,7 +1,8 @@
 # Every word on the page, the remove page and the share image.
 # Each product claim here is taken from the owner's description of the app (work/yolo-facts.md).
-HOOK = "f*ck full access."
-VALUE = "You only live once. Spend less of it babysitting agents."
+HOOK_LINES = ("f*ck", "full access.")
+HOOK = " ".join(HOOK_LINES)
+VALUE = "Let your agent run the tests. Keep your keys off limits."
 REQUIREMENTS = "Apple silicon · macOS 14 or later"
 SUCCESS_HEADING = "You’re on the list."
 SUCCESS_BODY = "We’ll send one email to <span data-email>your address</span> when YOLO opens up."
@@ -13,19 +14,19 @@ STAGE_LABEL = "An illustration of one session while the developer is away. A cod
 DEMO_OVERVIEW = "Whole session"
 STEPS = [
   # (label, bold line, sentence, radio aria-label)
-  ("Approvals", "Let routine work through.", "Connect Claude Code to approve project reads, edits, tests and ordinary pushes. We’re adding a way to approve a force push or a purchase from a text on your phone.", "Approvals: show a routine command being approved"),
-  ("Key protection", "Keep your keys out of the chat.", "YOLO blocks recognized .env files, SSH keys and cloud credentials in supported sessions.", "Key protection: show a blocked credential read"),
-  ("Chat handoff", "Send the next prompt back to the same chat.", "Claude finishes the fix. ChatGPT suggests a test. YOLO brings it back to the same Claude chat. Pair ChatGPT, Claude, Grok or Copilot in Chrome or Safari, or give YOLO your own steps.", "Chat handoff: follow a result out and the next prompt back"),
-  ("Review and Undo", "See what changed while you were away.", "Review the files YOLO saw your agent read or edit. Undo a verified edit while the file still matches what the agent left behind.", "Review and Undo: show the two edited files"),
+  ("Approvals", "Run the project tests.", "With routine approvals on, YOLO lets Claude run npm test in this project.", "Approvals: show a routine command being approved"),
+  ("Key protection", "Block the credential read.", "Claude asks to open .env. YOLO blocks it and records the request. In supported sessions it also protects SSH keys and cloud credentials.", "Key protection: show a blocked credential read"),
+  ("Chat handoff", "Keep the work in one chat.", "The planner suggests a retry test. YOLO returns that prompt to the Claude chat you paired. You choose which chats can exchange replies.", "Chat handoff: follow a result out and the next prompt back"),
+  ("Review and Undo", "Review what changed.", "Inspect the two files Claude edited. Undo an edit if the file still matches the version YOLO recorded.", "Review and Undo: show the two edited files"),
 ]
-SPENDING_TITLE = "Set a budget before you step away."
-SCANNER_TITLE = "Catch a risky skill before you install it."
-UNDO_TITLE = "Keep the fix. Undo the test change."
-CLOSING_HEADING = "You only live once."
-CLOSING_LINE = "Spend less of it clicking Allow."
+SPENDING_TITLE = "Pause new turns at your limit."
+SCANNER_TITLE = "Spot hidden instructions in a skill."
+UNDO_TITLE = "Take back a file edit."
+CLOSING_HEADING = "Keep control of your code."
+CLOSING_LINE = "Join the YOLO for Mac waitlist."
 META_TITLE = f"YOLO for Mac · {HOOK}"
-META_DESCRIPTION = "Let your coding agent work while you’re away. Review its edits, protect your keys, check GitHub skills and set a budget in YOLO for Mac. Join the waitlist."
-OG_ALT = f"{HOOK} {VALUE} An example session in the YOLO menu."
+META_DESCRIPTION = "YOLO for Mac protects credentials in supported coding sessions, approves routine project work and pauses risky requests for you. Join the waitlist."
+OG_ALT = "YOLO for Mac. An example permission check blocks a request to read a private SSH key."
 
 # ---- the remove-me page
 LEAVE_TITLE = "Leave the YOLO waitlist"
@@ -38,6 +39,3 @@ LEAVE_DONE = "This address is off the YOLO waitlist.<span data-once> You only ha
 LEAVE_MISSING_HEADING = "This link is incomplete."
 LEAVE_MISSING = "Open the link from your confirmation email again, or reply to that email and we’ll remove you by hand."
 LEAVE_PLAIN = "Removing your address on this page needs JavaScript. You can also reply to the confirmation email and we’ll remove you by hand."
-
-# ---- the share image: the hook, then this line
-OG_LINE = VALUE

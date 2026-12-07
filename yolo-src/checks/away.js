@@ -8,6 +8,7 @@ const check = (name, ok, detail) => { ok ? pass++ : fail++; console.log((ok ? 'o
     const ctx = await b.newContext({ viewport: vp, reducedMotion: 'no-preference' });
     const p = await ctx.newPage();
     await p.goto((process.env.YOLO_BASE || 'http://localhost:8765') + '/yolo/', { waitUntil: 'networkidle' });
+    await p.locator('.stage').scrollIntoViewIfNeeded();
     await p.waitForTimeout(400);
     const st = () => p.locator('.stage').evaluate(stage => {
       const animations = stage.getAnimations({ subtree: true });
@@ -27,7 +28,7 @@ const check = (name, ok, detail) => { ok ? pass++ : fail++; console.log((ok ? 'o
     await p.focus('#demo-auto');
     await p.waitForTimeout(300);
     const f = await p.evaluate(() => { const r = document.querySelector('.stage').getBoundingClientRect(); return { active: document.activeElement.id, visiblePx: Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(0, r.top)), vh: innerHeight }; });
-    console.log(vp.width, 'at top', JSON.stringify(a), '| at footer', JSON.stringify(c), '| back', JSON.stringify(e), '| focus', JSON.stringify(f));
+    console.log(vp.width, 'at illustration', JSON.stringify(a), '| at footer', JSON.stringify(c), '| back', JSON.stringify(e), '| focus', JSON.stringify(f));
     check(`${vp.width}: the loop runs while the picture is in view`, !a.away && a.running > 0 && a.paused === 0, a);
     check(`${vp.width}: it rests at the foot of the page`, c.away && c.paused > 0, c);
     check(`${vp.width}: it runs again on the way back`, !e.away && e.running > 0 && e.paused === 0, e);

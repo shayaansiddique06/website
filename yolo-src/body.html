@@ -11,35 +11,89 @@
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
       <div class="wrap hero__grid">
-        <h1 class="hook" id="hero-title"><span class="hook__t">{{HOOK}}</span><span class="gate gate--l" aria-hidden="true">{{MARK_L}}</span><span class="gate gate--r" aria-hidden="true">{{MARK_R}}</span></h1>
-        <p class="value">{{VALUE}}</p>
+        <div class="hero__intro">
+          <h1 class="hook" id="hero-title"><span class="hook__t">{{HOOK}}</span><span class="hook__marks" aria-hidden="true"><span class="gate gate--l">{{MARK_L}}</span><span class="gate gate--r">{{MARK_R}}</span></span></h1>
+          <p class="value">{{VALUE}}</p>
 
-        <div class="hero__cta">
-          <div class="signup" data-signup>
-            <div class="state state--done" id="joined" role="status" aria-atomic="false" tabindex="-1">
-              <span class="state__tick" aria-hidden="true">{{MARK}}</span>
-              <div>
-                <p class="state__title">{{SUCCESS_HEADING}}</p>
-                <p class="state__body">{{SUCCESS_BODY}}</p>
-                <p class="state__more">{{SUCCESS_MORE}}</p>
+          <div class="hero__cta">
+            <div class="signup" data-signup>
+              <div class="state state--done" id="joined" role="status" aria-atomic="false" tabindex="-1">
+                <span class="state__tick" aria-hidden="true">{{MARK}}</span>
+                <div>
+                  <p class="state__title">{{SUCCESS_HEADING}}</p>
+                  <p class="state__body">{{SUCCESS_BODY}}</p>
+                  <p class="state__more">{{SUCCESS_MORE}}</p>
+                </div>
               </div>
+              <p class="state state--err" id="check-email">{{ERROR_INVALID}}</p>
+              <p class="state state--err" id="slow-down">{{ERROR_RATE}}</p>
+              <p class="state state--err" id="try-again">{{ERROR_FAILED}}</p>
+              <form class="join" method="post" action="{{ENDPOINT}}">
+                <label class="vh" for="email-1">Email address</label>
+                <div class="join__row">
+                  <input class="join__input" id="email-1" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Email address" required aria-describedby="err-1">
+                  <button class="btn" type="submit" data-busy="Joining…">Join the waitlist</button>
+                </div>
+                <div class="hp" aria-hidden="true"><label>Leave this empty <textarea name="comment" tabindex="-1" autocomplete="off" rows="1"></textarea></label></div>
+                <p class="join__err" id="err-1" role="alert" hidden></p>{{FORM_NOTE}}
+              </form>
             </div>
-            <p class="state state--err" id="check-email">{{ERROR_INVALID}}</p>
-            <p class="state state--err" id="slow-down">{{ERROR_RATE}}</p>
-            <p class="state state--err" id="try-again">{{ERROR_FAILED}}</p>
-            <form class="join" method="post" action="{{ENDPOINT}}">
-              <label class="vh" for="email-1">Email address</label>
-              <div class="join__row">
-                <input class="join__input" id="email-1" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Email address" required aria-describedby="err-1">
-                <button class="btn" type="submit" data-busy="Joining…">Join the waitlist</button>
-              </div>
-              <div class="hp" aria-hidden="true"><label>Leave this empty <textarea name="comment" tabindex="-1" autocomplete="off" rows="1"></textarea></label></div>
-              <p class="join__err" id="err-1" role="alert" hidden></p>
-            </form>
+            <p class="facts">{{REQUIREMENTS}}</p>
           </div>
-          <p class="facts">{{REQUIREMENTS}}</p>
         </div>
 
+        <section class="permission-check" aria-labelledby="permission-title">
+          <header class="permission__head">
+            <h2 id="permission-title">Permission check</h2>
+            <span>Claude Code example</span>
+          </header>
+          <svg class="permission__defs" width="0" height="0" aria-hidden="true" focusable="false">
+            <defs>
+              <pattern id="permission-pixels" width="5" height="5" patternUnits="userSpaceOnUse">
+                <rect x=".4" y=".4" width="4.2" height="4.2" rx=".8" fill="currentColor"/>
+              </pattern>
+            </defs>
+          </svg>
+          <div class="permission__readout">
+            <div class="permission__state permission__state--key">
+              <svg class="permission__glyph" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
+                <path fill="url(#permission-pixels)" fill-rule="evenodd" d="M10 64a25 25 0 0 1 32-24L78 4h27v20H94v11H82v11H71L59 58a25 25 0 1 1-49 6Zm15 1a9 9 0 1 0 18 0 9 9 0 0 0-18 0Z"/>
+              </svg>
+              <p class="permission__status" id="decision-key">Blocked</p>
+              <code>~/.ssh/id_ed25519</code>
+              <p class="permission__why" id="reason-key">Claude asked to read your private SSH key. YOLO refused the read.</p>
+            </div>
+            <div class="permission__state permission__state--test">
+              <svg class="permission__glyph" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
+                <path fill="url(#permission-pixels)" d="m10 54 14-14 22 22 49-50 14 14-63 64Z"/>
+              </svg>
+              <p class="permission__status" id="decision-test">Allowed</p>
+              <code>npm test</code>
+              <p class="permission__why" id="reason-test">You enabled routine approvals for this project. Claude can run its tests.</p>
+            </div>
+            <div class="permission__state permission__state--push">
+              <svg class="permission__glyph" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
+                <path fill="url(#permission-pixels)" d="M27 13h20v75H27zm46 0h20v75H73z"/>
+              </svg>
+              <p class="permission__status" id="decision-push">Needs you</p>
+              <code>git push --force</code>
+              <p class="permission__why" id="reason-push">A force push can overwrite shared history. Claude waits for your decision.</p>
+            </div>
+          </div>
+          <fieldset class="permission__choices">
+            <legend class="vh">Choose an example request</legend>
+            <label><input type="radio" name="permission" value="key" aria-describedby="decision-key reason-key" checked><span>SSH key</span></label>
+            <label><input type="radio" name="permission" value="test" aria-describedby="decision-test reason-test"><span>Project test</span></label>
+            <label><input type="radio" name="permission" value="push" aria-describedby="decision-push reason-push"><span>Force push</span></label>
+          </fieldset>
+        </section>
+      </div>
+      <div class="wrap">{{AGENTS}}</div>
+    </section>
+
+    <section class="session" aria-labelledby="session-heading">
+      <div class="wrap">
+        <h2 class="section-title" id="session-heading">Inside a protected session</h2>
         <div class="demo" role="group" aria-label="What YOLO does, as an illustration">
 
           <div class="stage" role="img" aria-label="{{STAGE_LABEL}}">
@@ -92,7 +146,7 @@
                     <span class="sw"></span>
                   </div>
                   <div class="pop__body">
-                    <p class="pop__title">Working while you’re away</p>
+                    <p class="pop__title">Session permissions</p>
                     <p class="pop__sub">payments-api</p>
                     <ul class="pop__rows">
                       <li class="pop__idle">Watching this session</li>
@@ -163,18 +217,8 @@
           </div>
         </div>
 
-{{AGENTS}}
-
         <div class="features" data-rv>
-          <section class="feature rv" aria-labelledby="spending-title">
-            <p class="feature__label">Spending</p>
-            <h2 id="spending-title">{{SPENDING_TITLE}}</h2>
-            <dl class="budget-example" aria-label="Example budget settings">
-              <div><dt>Send a warning</dt><dd>$40</dd></div>
-              <div><dt>Pause new turns</dt><dd>$50</dd></div>
-            </dl>
-          </section>
-          <section class="feature rv" style="--i:1" aria-labelledby="scanner-title">
+          <section class="feature rv" aria-labelledby="scanner-title">
             <p class="feature__label">GitHub Skill Check</p>
             <h2 id="scanner-title">{{SCANNER_TITLE}}</h2>
             <div class="scan-example">
@@ -183,6 +227,14 @@
               <a class="ulink" href="https://arxiv.org/html/2601.10338v1#S4.SS5.SSS2">Read the case study</a>
             </div>
           </section>
+          <section class="feature rv" style="--i:1" aria-labelledby="spending-title">
+            <p class="feature__label">Spending</p>
+            <h2 id="spending-title">{{SPENDING_TITLE}}</h2>
+            <dl class="budget-example" aria-label="Example budget settings">
+              <div><dt>Send a warning</dt><dd>$40</dd></div>
+              <div><dt>Pause new YOLO turns</dt><dd>$50</dd></div>
+            </dl>
+          </section>
           <section class="feature feature--undo rv" style="--i:2" aria-labelledby="undo-title">
             <p class="feature__label">File Undo</p>
             <h2 id="undo-title">{{UNDO_TITLE}}</h2>
@@ -190,6 +242,14 @@
               <div><dt><code>src/webhook.ts</code></dt><dd>Kept</dd></div>
               <div><dt><code>test/webhook.ts</code></dt><dd>Restored</dd></div>
             </dl>
+          </section>
+          <section class="feature rv" style="--i:3" aria-labelledby="phone-title">
+            <p class="feature__label">Phone approvals <span>In development</span></p>
+            <h2 id="phone-title">Approve a sign-in from your phone.</h2>
+            <div class="phone-example">
+              <p>We’re building phone approval for supported logins. 1Password supplies the password privately and the same chat resumes. If the Mac requires Touch ID, the agent waits.</p>
+              <p>Text approvals for force pushes and purchases are also planned.</p>
+            </div>
           </section>
         </div>
       </div>
@@ -217,7 +277,7 @@
                 <button class="btn btn--peach" type="submit" data-busy="Joining…">Join the waitlist</button>
               </div>
               <div class="hp" aria-hidden="true"><label>Leave this empty <textarea name="comment" tabindex="-1" autocomplete="off" rows="1"></textarea></label></div>
-              <p class="join__err" id="err-2" role="alert" hidden></p>
+              <p class="join__err" id="err-2" role="alert" hidden></p>{{FORM_NOTE}}
             </form>
           </div>
         </div>

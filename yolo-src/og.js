@@ -1,56 +1,41 @@
-// Builds the share image from the page's own parts, so the two can never drift apart.
-// usage: node og.js <page url> <out.png> <hook> <line>
+// Draw the share image from the same headline and permission example as the page.
+// usage: node og.js <page url> <out.png>
 const { chromium } = require('playwright');
+
 (async () => {
-  const [url, out, hook, line] = process.argv.slice(2);
-  const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
-  const p = await ctx.newPage();
-  await p.goto(url, { waitUntil: 'networkidle' });
-  await p.evaluate(({ hook, line }) => {
-    const q = (s) => document.querySelector(s);
-    const stage = q('.stage').cloneNode(true);
-    stage.querySelector('.win').remove();
-    stage.querySelector('.plan').remove();
-    stage.querySelector('.pop__foot').remove();
-    stage.querySelector('.mb-left').replaceChildren();
-    stage.removeAttribute('role'); stage.removeAttribute('aria-label');
-    const css = document.createElement('style');
-    css.textContent = `
-      html, body { width: 1200px; height: 630px; overflow: hidden; }
-      body { position: relative; background: var(--bg); }
-      .og-left { position: absolute; left: 72px; top: 64px; bottom: 112px; width: 620px; display: flex; flex-direction: column; justify-content: center; }
-      .og-hook { font: 400 92px/.96 var(--sans); letter-spacing: -.045em; text-wrap: balance; color: var(--ink); }
-      .og-line { margin-top: 28px; max-width: 580px; font-size: 27px; line-height: 1.32; letter-spacing: -.01em; color: var(--ink-2); text-wrap: balance; }
-      .og-foot { position: absolute; left: 72px; bottom: 62px; font: 400 20px/1 var(--mono); letter-spacing: -.03em; color: var(--ink-3); }
-      .og-stage { position: absolute; right: 64px; top: 64px; width: 400px; height: 502px; }
-      .og-stage .stage { zoom: 1.14; width: calc(400px / 1.14); height: calc(502px / 1.14); border-radius: 16px; }
-      .og-stage .desk { display: block; padding: 28px 24px 0; }
-      .og-stage .pop { width: auto; }
-      .og-stage .pop::before { left: var(--og-caret, 50%); right: auto; }
-      .og-note { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font: 400 13px/1 var(--mono); letter-spacing: -.02em; color: var(--ink); opacity: .72; }
-    `;
-    const left = document.createElement('div'); left.className = 'og-left';
-    const h = document.createElement('p'); h.className = 'og-hook'; h.textContent = hook;
-    const l = document.createElement('p'); l.className = 'og-line'; l.textContent = line;
-    left.append(h, l);
-    const foot = document.createElement('p'); foot.className = 'og-foot'; foot.textContent = 'millenniumresearch.ai/yolo';
-    const note = document.createElement('p'); note.className = 'og-note'; note.textContent = 'Illustration';
-    const right = document.createElement('div'); right.className = 'og-stage'; right.append(stage, note);
-    document.body.replaceChildren(q('body > svg'), css, left, foot, right);
-    // hang the popover's pointer under the mark in the menu bar
-    const mark = stage.querySelector('.mb-yolo').getBoundingClientRect();
-    const pop = stage.querySelector('.pop').getBoundingClientRect();
-    const zoom = 1.14;
-    stage.style.setProperty('--og-caret', (((mark.left + mark.width / 2) - pop.left) / zoom - 6) + 'px');
-  }, { hook, line });
-  await p.evaluate(() => document.fonts.ready);
-  await p.waitForTimeout(200);
-  const fit = await p.evaluate(() => {
-    const r = (s) => { const e = document.querySelector(s).getBoundingClientRect(); return [Math.round(e.left), Math.round(e.top), Math.round(e.right), Math.round(e.bottom)]; };
-    return { hook: r('.og-hook'), line: r('.og-line'), foot: r('.og-foot'), stage: r('.og-stage'), pop: r('.og-stage .pop'), note: r('.og-note') };
-  });
-  await p.screenshot({ path: out, clip: { x: 0, y: 0, width: 1200, height: 630 } });
-  console.log(out, JSON.stringify(fit));
-  await b.close();
-})();
+  const [url, output] = process.argv.slice(2);
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });
+    await page.goto(url, { waitUntil: 'networkidle' });
+    await page.evaluate(() => {
+      const styles = document.createElement('style');
+      styles.textContent = [
+        'html, body { width: 1200px; height: 630px; overflow: hidden; }',
+        'body { display: grid; grid-template-columns: 1fr 442px; align-items: center; gap: 60px; padding: 60px; }',
+        '.og-intro .hook { font-size: 100px; }',
+        '.og-intro .value { font-size: 27px; }',
+        '.og-url { margin-top: 32px; font: 400 18px/1.4 var(--mono); color: var(--ink-3); }',
+        '.permission__state { min-height: 330px; justify-content: center; }',
+        '.permission__status { font-size: 57px; }',
+        '.permission__why { max-width: 33ch; font-size: 17px; }'
+      ].join('\n');
+      const intro = document.createElement('div');
+      intro.className = 'og-intro';
+      const headline = document.querySelector('.hook').cloneNode(true);
+      headline.querySelector('.hook__marks').remove();
+      const address = document.createElement('p');
+      address.className = 'og-url';
+      address.textContent = 'millenniumresearch.ai/yolo';
+      intro.append(headline, document.querySelector('.value').cloneNode(true), address);
+      const example = document.querySelector('.permission-check').cloneNode(true);
+      example.querySelector('.permission__choices').remove();
+      document.head.append(styles);
+      document.body.replaceChildren(intro, example);
+    });
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: output });
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

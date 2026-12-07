@@ -5,21 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- The policy below names the one script on this page by its hash. If you edit that script, put its new
        sha256 here, or the browser will skip it; the form still works without it, as a plain form post. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fmsaYwQ7Jl6UHQ55Nvgu7f4L3DeRfxgq9/NOcvDTPBQ='; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wLdGPDR+JcQPJXvgpu5dEz/1wQX5F7UWtALjmsCkAiw='; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0b0a09">
   <title>YOLO</title>
-  <meta name="description" content="Let your coding agent work while you’re away. Review its edits, protect your keys, check GitHub skills and set a budget in YOLO for Mac. Join the waitlist.">
+  <meta name="description" content="YOLO for Mac protects credentials in supported coding sessions, approves routine project work and pauses risky requests for you. Join the waitlist.">
   <link rel="canonical" href="https://www.millenniumresearch.ai/yolo/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="YOLO">
   <meta property="og:url" content="https://www.millenniumresearch.ai/yolo/">
   <meta property="og:title" content="YOLO for Mac · f*ck full access.">
-  <meta property="og:description" content="Let your coding agent work while you’re away. Review its edits, protect your keys, check GitHub skills and set a budget in YOLO for Mac. Join the waitlist.">
+  <meta property="og:description" content="YOLO for Mac protects credentials in supported coding sessions, approves routine project work and pauses risky requests for you. Join the waitlist.">
   <meta property="og:image" content="https://www.millenniumresearch.ai/yolo/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="f*ck full access. You only live once. Spend less of it babysitting agents. An example session in the YOLO menu.">
+  <meta property="og:image:alt" content="YOLO for Mac. An example permission check blocks a request to read a private SSH key.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="/yolo/favicon.png">
   <link rel="preload" href="/yolo/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -37,7 +37,6 @@
   var io = "IntersectionObserver" in window;
   if (io) root.classList.add("rv");
 
-  var ENDPOINT = "https://dhwpmfcxmvignksdsssk.supabase.co/functions/v1/waitlist";
   var STATES = { "joined": 1, "check-email": 1, "slow-down": 1, "try-again": 1 };
 
   // Tags from the link, cut to length: no control characters, and never half of a character pair.
@@ -237,7 +236,7 @@
         var body = { email: email, comment: form.elements.comment.value };
         for (var k in meta) body[k] = meta[k];
 
-        fetch(ENDPOINT, {
+        fetch(form.action, {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify(body),
@@ -402,32 +401,63 @@ button, input, textarea { font: inherit; color: inherit; }
 .btn[aria-busy="true"] { cursor: progress; background: var(--peach-2); }
 
 /* ---------- hero ---------- */
-.hero { padding: var(--s6) 0 var(--section); overflow-x: clip; }
-/* the hook is set to the measure: at this size its ink runs from the page's left edge to its right edge */
-.hero__grid { --hook: max(2.25rem, min(1184px, 100vw - 2 * var(--gutter)) * .145); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
-.hero__grid > * { grid-column: 1 / -1; min-width: 0; }
-.hero h1 { grid-row: 1; }
-/* the hook is as wide as the page allows; the brackets that open it are only there while it loads */
-.hook { position: relative; display: block; width: fit-content; font-family: "IBM Plex Sans", "Plex stand-in", var(--sans); font-size: var(--hook); line-height: .94; letter-spacing: -.045em; margin: 0 -.06em 0 -.03em; }
-.hook__t { display: block; }
-/* two covers the colour of the page, each with one bracket on its inner edge: they start shut over the
-   middle of the hook and slide apart. One transform moves cover and bracket together. */
-.gate { position: absolute; top: -.14em; bottom: -.1em; width: calc(50% + .1em); background: var(--bg); visibility: hidden; pointer-events: none; color: var(--peach); }
-.gate--l { left: -.1em; }
-.gate--r { left: 50%; }
-.gate svg { position: absolute; top: 50%; width: auto; height: .86em; margin-top: -.41em; stroke-width: 1.5; }
-.gate--l svg { right: .055em; }
-.gate--r svg { left: .055em; }
-.value { display: block; margin-top: var(--s6); max-width: 26em; font-size: clamp(1.25rem, 1.62vw, 1.4375rem); line-height: 1.34; letter-spacing: -.015em; color: var(--ink-2); text-wrap: balance; }
+.hero { padding: clamp(24px, 4vw, 64px) 0 0; overflow-x: clip; }
+.hero__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; gap: clamp(32px, 6vw, 92px); }
+.hook { position: relative; isolation: isolate; display: block; width: fit-content; font-family: "IBM Plex Sans", "Plex stand-in", var(--sans); font-size: clamp(5rem, 7.8vw, 7.65rem); line-height: .89; letter-spacing: -.06em; margin-left: -.045em; }
+.hook__t, .hook__line { display: block; }
+.hook__line { white-space: nowrap; }
+/* The reveal clips the letters themselves. Only two transparent brackets travel over them. */
+.hook__marks { position: absolute; inset: 0 -.12em; overflow: hidden; pointer-events: none; }
+.gate { position: absolute; top: 0; bottom: 0; width: 50%; visibility: hidden; color: var(--peach); }
+.gate--l { left: 0; }
+.gate--r { right: 0; }
+.gate svg { position: absolute; top: 50%; width: auto; height: .54em; transform: translateY(-50%); stroke-width: 1.7; }
+.gate--l svg { right: .035em; }
+.gate--r svg { left: .035em; }
+.value { display: block; margin-top: var(--s6); max-width: 30ch; font-size: clamp(1.25rem, 1.8vw, 1.55rem); line-height: 1.4; letter-spacing: -.015em; color: var(--ink-2); text-wrap: balance; }
 .hero__cta { margin-top: var(--s6); }
 .facts { margin-top: var(--s3); font-size: .875rem; line-height: 1.5; color: var(--ink-3); }
-/* wide screens: the sentence on the left, the form on the right, both hanging from the hook */
-@media (min-width: 1024px) {
-  .value { grid-row: 2; grid-column: 1 / 7; max-width: 43ch; }
-  .hero__cta { grid-row: 2; grid-column: 8 / -1; align-self: start; }
-  /* the form hangs one line below the top, so here the hook stays on one line whatever it is set in */
-  .hook__t { white-space: nowrap; }
+
+/* A sample request shown in three states, with native radio controls. */
+.permission-check { --signal: #e9b196; min-width: 0; overflow: hidden; border: 1px solid #484039; border-radius: 16px; background: var(--bg-3); }
+.permission__defs { position: absolute; width: 0; height: 0; color: var(--signal); }
+.permission__head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 15px clamp(14px, 2vw, 25px); border-bottom: 1px solid var(--line-2); }
+.permission__head h2 { color: var(--ink); font-size: 1rem; font-weight: 500; }
+.permission__head > span { color: var(--ink-3); font: 400 .72rem/1.4 var(--mono); }
+.permission__readout { color: var(--signal); background: radial-gradient(ellipse at 50% 27%, transparent 4%, var(--bg-3) 75%), radial-gradient(#39312b .8px, transparent .9px); background-size: auto, 10px 10px; }
+.permission__state { min-height: 315px; padding: 32px 18px 24px; display: none; flex-direction: column; align-items: center; text-align: center; }
+.permission__state--key { display: flex; }
+.permission__glyph { width: 110px; height: 92px; margin-bottom: 15px; }
+.permission__status { color: var(--signal); font: 400 clamp(2.5rem, 4vw, 3.7rem)/1 var(--sans); letter-spacing: -.055em; }
+.permission__state code { margin-top: 9px; font-size: .92rem; color: var(--ink); }
+.permission__why { max-width: 34ch; margin-top: 14px; color: var(--ink-2); font-size: .9375rem; line-height: 1.45; text-wrap: balance; }
+.permission-check:has([value="test"]:checked) { --signal: #bbd0b3; }
+.permission-check:has([value="push"]:checked) { --signal: #e8c68d; }
+.permission-check:has([value="test"]:checked, [value="push"]:checked) .permission__state--key { display: none; }
+.permission-check:has([value="test"]:checked) .permission__state--test,
+.permission-check:has([value="push"]:checked) .permission__state--push { display: flex; }
+.permission__choices { display: flex; gap: 5px; margin: 0 12px 12px; padding: 4px; min-width: 0; border: 1px solid var(--line-2); border-radius: 9px; background: var(--bg); }
+.permission__choices label { position: relative; flex: 1; min-width: 0; cursor: pointer; }
+.permission__choices input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.permission__choices span { display: grid; min-height: 40px; place-items: center; font: 500 .8125rem/1.2 var(--mono); color: var(--ink-2); border-radius: 5px; text-align: center; }
+.permission__choices label:hover span { color: var(--ink); }
+.permission__choices input:checked + span { color: var(--ink); background: var(--bg-5); box-shadow: inset 0 0 0 1px var(--line-3); }
+.permission__choices input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 1px; }
+@media (forced-colors: active) {
+  .permission__choices input:checked + span { outline: 2px solid Highlight; outline-offset: -3px; }
+  .permission__glyph { color: CanvasText; }
 }
+@media (max-width: 820px) {
+  .hero__grid { grid-template-columns: 1fr; gap: 32px; }
+  .hook { font-size: clamp(3.9rem, 14vw, 7rem); }
+  .permission__state { min-height: 275px; padding: 22px 14px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .permission__glyph { animation: permission-in .28s ease-out; }
+  @keyframes permission-in { from { opacity: .45; transform: translateY(3px); } }
+}
+.session { padding: clamp(52px, 7vw, 100px) 0 var(--section); }
+.section-title { font-size: clamp(2rem, 4.6vw, 4rem); line-height: 1.05; letter-spacing: -.05em; }
 /* ---------- the signup ---------- */
 .signup { min-width: 0; max-width: 520px; }
 .join__row { display: flex; gap: var(--s2); }
@@ -473,7 +503,7 @@ html:not(.js) body:has(#joined:target) .state--done { display: flex; }
 html:not(.js) body:has(#joined:target) .join { display: none; }
 
 /* ---------- the demo ---------- */
-.demo { position: relative; margin-top: var(--s7); }
+.demo { position: relative; margin-top: var(--s5); }
 /* the demo's controls are radios: each sits inside its own caption, so choosing one never moves the page */
 .demo__r, .demo__auto { opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
 .demo__r { position: sticky; top: 28px; display: block; margin: 0 0 -1px; }
@@ -708,8 +738,8 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 
 /* Product features and their examples. */
 .features {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--gap); margin-top: var(--s7);
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap); margin-top: clamp(48px, 7vw, 96px);
 }
 .feature {
   display: flex; flex-direction: column; align-items: flex-start;
@@ -717,11 +747,12 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   border-radius: var(--r-l); background: var(--bg-2);
 }
 .feature__label { color: var(--peach); font: 400 .8125rem/1.4 var(--mono); }
+.feature__label span { margin-left: 8px; color: var(--ink-3); }
 .feature h2 {
   margin-block: var(--s4) var(--s5); max-width: 17em;
   font-size: clamp(1.5rem, 3vw, 2.375rem); line-height: 1.08; letter-spacing: -.035em;
 }
-.budget-example, .scan-example, .undo-example {
+.budget-example, .scan-example, .undo-example, .phone-example {
   margin-top: auto; width: 100%; border-top: 1px solid var(--line-2);
   padding-top: var(--s4); font-size: .9375rem;
 }
@@ -733,15 +764,8 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 .scan-example h3 span { display: inline-grid; place-items: center; width: 1.15em; height: 1.15em; border: 1px solid; border-radius: 50%; font-size: .84em; line-height: 1; }
 .scan-example p { margin-block: var(--s2); color: var(--ink-2); }
 .scan-example a { font-size: .875rem; }
-@media (min-width: 721px) and (max-width: 1023px) {
-  .features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .feature--undo {
-    grid-column: 1 / -1; display: grid; grid-template-columns: 3fr 2fr;
-    column-gap: var(--s7);
-  }
-  .feature--undo > :is(h2, p) { grid-column: 1; }
-  .undo-example { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin: 0; }
-}
+.phone-example { color: var(--ink-2); }
+.phone-example p + p { margin-top: var(--s2); }
 @media (max-width: 720px) {
   .features { grid-template-columns: minmax(0, 1fr); gap: var(--s4); margin-top: var(--s5); }
 }
@@ -776,12 +800,8 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   .dstep b { margin-right: calc(-1 * var(--s3)); }
 }
 @media (min-width: 1024px) and (max-width: 1247px) {
-  .hero__cta { grid-column: 7 / -1; }
   /* here every bold line is given two lines, so the sentences still start level */
   .dstep b { min-height: 2.6em; }
-}
-@media (max-width: 600px) {
-  .hero__grid { --hook: clamp(2.25rem, 12vw, 4.5rem); }
 }
 @media (max-width: 1099px) {
   .win__body { grid-template-columns: minmax(0, 1fr); }
@@ -866,13 +886,10 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   /* nothing starts until the hook's typeface has arrived, so the opening never plays on stand-in letters.
      The script lifts this, after a second at the latest. */
   html.js:not(.lit) *, html.js:not(.lit) *::before, html.js:not(.lit) *::after { animation-play-state: paused !important; }
-  @supports (overflow: clip) {
-    html.js .gate--l { animation: gate-on 1.05s linear both, gate-l .65s var(--part) .1s both; }
-    html.js .gate--r { animation: gate-on 1.05s linear both, gate-r .65s var(--part) .1s both; }
-    html.js .gate svg { animation: gate-mark 1.05s linear both; }
-    /* only a wide screen has room for the brackets to rest beside the hook. Anywhere narrower they would stop
-       half off its edges: there they are gone before they arrive */
-    @media (max-width: 1439px) { html.js .gate svg { animation-name: gate-mark-s; } }
+  @supports (clip-path: inset(0)) {
+    html.js .hook__t { animation: headline-reveal .65s var(--part) .1s backwards; }
+    html.js .gate--l { animation: gate-mark .75s linear both, gate-l .65s var(--part) .1s both; }
+    html.js .gate--r { animation: gate-mark .75s linear both, gate-r .65s var(--part) .1s both; }
   }
   html.js .nav__links { animation: fade .6s linear .25s backwards; }
   html.js .value { animation: rise .8s var(--ease) .45s backwards; }
@@ -967,9 +984,12 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 /* the page opening */
 @keyframes land { from { opacity: 0; transform: scale(.6); } }
 @keyframes joining { to { background-color: var(--peach); } }
-@keyframes gate-on { 0%, 99.9% { visibility: visible; } 100% { visibility: hidden; } }
-@keyframes gate-mark { 0% { opacity: 0; } 10%, 78% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes gate-mark-s { 0% { opacity: 0; } 10%, 42% { opacity: 1; } 56%, 100% { opacity: 0; } }
+@keyframes headline-reveal { from { clip-path: inset(-.2em 50%); } to { clip-path: inset(-.2em -.12em); } }
+@keyframes gate-mark {
+  0% { opacity: 0; visibility: visible; }
+  13%, 50% { opacity: 1; visibility: visible; }
+  86%, 100% { opacity: 0; visibility: hidden; }
+}
 @keyframes gate-l { to { transform: translateX(-100%); } }
 @keyframes gate-r { to { transform: translateX(100%); } }
 @keyframes shut-l { from { transform: translateX(2.5px); } }
@@ -1073,6 +1093,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 @keyframes bar-3 { 0%, 36% { transform: scaleX(0); opacity: 1; } 72% { transform: scaleX(1); opacity: 1; } 75%, 95% { transform: scaleX(1); opacity: .4; } 98%, 100% { transform: scaleX(1); opacity: 0; } }
 @keyframes bar-4 { 0%, 72% { transform: scaleX(0); opacity: 1; } 95% { transform: scaleX(1); opacity: 1; } 98%, 100% { transform: scaleX(1); opacity: 0; } }
 @media print {
+  html.js .hook__t { animation: none; }
   .gate { display: none; }
   html.rv [data-rv] *, html.rv [data-rv] *::before { opacity: 1 !important; transform: none !important; -webkit-mask: none !important; mask: none !important; }
   .wordmark .wordmark__prefix, .wordmark .wordmark__round { display: none !important; }
@@ -1141,6 +1162,13 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   .agents__heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s2) var(--s3); }
   .agents__set { justify-content: flex-start; }
 }
+@media (prefers-reduced-motion: reduce) {
+  .agents__set:not([aria-hidden]) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+    justify-items: start;
+  }
+}
 @media screen and (prefers-reduced-motion: no-preference) {
   .agents__window {
     overflow: hidden;
@@ -1162,7 +1190,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   }
   .agents__set li { padding-inline: clamp(1.25rem, 3vw, 2.5rem); }
   .agents:hover .agents__track,
-  .hero:has(.demo__r:checked) .agents__track { animation-play-state: paused; }
+  main:has(.demo__r:checked) .agents__track { animation-play-state: paused; }
 }
 @keyframes agents-scroll { to { transform: translateX(-50%); } }
   </style>
@@ -1192,35 +1220,151 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
       <div class="wrap hero__grid">
-        <h1 class="hook" id="hero-title"><span class="hook__t">f*ck full access.</span><span class="gate gate--l" aria-hidden="true"><svg class="mk" viewBox="1.5 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__l" d="M9.5 5.5 3 12l6.5 6.5"/></svg></span><span class="gate gate--r" aria-hidden="true"><svg class="mk" viewBox="13 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__r" d="M14.5 5.5 21 12l-6.5 6.5"/></svg></span></h1>
-        <p class="value">You only live once. Spend less of it babysitting agents.</p>
+        <div class="hero__intro">
+          <h1 class="hook" id="hero-title"><span class="hook__t"><span class="hook__line">f*ck</span> <span class="hook__line">full access.</span></span><span class="hook__marks" aria-hidden="true"><span class="gate gate--l"><svg class="mk" viewBox="1.5 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__l" d="M9.5 5.5 3 12l6.5 6.5"/></svg></span><span class="gate gate--r"><svg class="mk" viewBox="13 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__r" d="M14.5 5.5 21 12l-6.5 6.5"/></svg></span></span></h1>
+          <p class="value">Let your agent run the tests. Keep your keys off limits.</p>
 
-        <div class="hero__cta">
-          <div class="signup" data-signup>
-            <div class="state state--done" id="joined" role="status" aria-atomic="false" tabindex="-1">
-              <span class="state__tick" aria-hidden="true"><svg class="mk" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mk__l" d="M9.5 5.5 3 12l6.5 6.5"/><path class="mk__r" d="M14.5 5.5 21 12l-6.5 6.5"/></svg></span>
-              <div>
-                <p class="state__title">You’re on the list.</p>
-                <p class="state__body">We’ll send one email to <span data-email>your address</span> when YOLO opens up.</p>
-                <p class="state__more"><a class="ulink" href="/yolo/">Add another address</a><span class="js-only"><button class="ulink" type="button" data-copy="https://www.millenniumresearch.ai/yolo/?utm_source=share" data-copied="Link copied">Copy the link for a friend</button></span></p>
+          <div class="hero__cta">
+            <div class="signup" data-signup>
+              <div class="state state--done" id="joined" role="status" aria-atomic="false" tabindex="-1">
+                <span class="state__tick" aria-hidden="true"><svg class="mk" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mk__l" d="M9.5 5.5 3 12l6.5 6.5"/><path class="mk__r" d="M14.5 5.5 21 12l-6.5 6.5"/></svg></span>
+                <div>
+                  <p class="state__title">You’re on the list.</p>
+                  <p class="state__body">We’ll send one email to <span data-email>your address</span> when YOLO opens up.</p>
+                  <p class="state__more"><a class="ulink" href="/yolo/">Add another address</a><span class="js-only"><button class="ulink" type="button" data-copy="https://www.millenniumresearch.ai/yolo/?utm_source=share" data-copied="Link copied">Copy the link for a friend</button></span></p>
+                </div>
               </div>
+              <p class="state state--err" id="check-email">That doesn’t look like an email address. Check it and try again.</p>
+              <p class="state state--err" id="slow-down">Too many attempts right now. Try again later.</p>
+              <p class="state state--err" id="try-again">Something went wrong. Try again in a moment.</p>
+              <form class="join" method="post" action="https://dhwpmfcxmvignksdsssk.supabase.co/functions/v1/waitlist">
+                <label class="vh" for="email-1">Email address</label>
+                <div class="join__row">
+                  <input class="join__input" id="email-1" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Email address" required aria-describedby="err-1">
+                  <button class="btn" type="submit" data-busy="Joining…">Join the waitlist</button>
+                </div>
+                <div class="hp" aria-hidden="true"><label>Leave this empty <textarea name="comment" tabindex="-1" autocomplete="off" rows="1"></textarea></label></div>
+                <p class="join__err" id="err-1" role="alert" hidden></p>
+              </form>
             </div>
-            <p class="state state--err" id="check-email">That doesn’t look like an email address. Check it and try again.</p>
-            <p class="state state--err" id="slow-down">Too many attempts right now. Try again later.</p>
-            <p class="state state--err" id="try-again">Something went wrong. Try again in a moment.</p>
-            <form class="join" method="post" action="https://dhwpmfcxmvignksdsssk.supabase.co/functions/v1/waitlist">
-              <label class="vh" for="email-1">Email address</label>
-              <div class="join__row">
-                <input class="join__input" id="email-1" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Email address" required aria-describedby="err-1">
-                <button class="btn" type="submit" data-busy="Joining…">Join the waitlist</button>
-              </div>
-              <div class="hp" aria-hidden="true"><label>Leave this empty <textarea name="comment" tabindex="-1" autocomplete="off" rows="1"></textarea></label></div>
-              <p class="join__err" id="err-1" role="alert" hidden></p>
-            </form>
+            <p class="facts">Apple silicon · macOS 14 or later</p>
           </div>
-          <p class="facts">Apple silicon · macOS 14 or later</p>
         </div>
 
+        <section class="permission-check" aria-labelledby="permission-title">
+          <header class="permission__head">
+            <h2 id="permission-title">Permission check</h2>
+            <span>Claude Code example</span>
+          </header>
+          <svg class="permission__defs" width="0" height="0" aria-hidden="true" focusable="false">
+            <defs>
+              <pattern id="permission-pixels" width="5" height="5" patternUnits="userSpaceOnUse">
+                <rect x=".4" y=".4" width="4.2" height="4.2" rx=".8" fill="currentColor"/>
+              </pattern>
+            </defs>
+          </svg>
+          <div class="permission__readout">
+            <div class="permission__state permission__state--key">
+              <svg class="permission__glyph" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
+                <path fill="url(#permission-pixels)" fill-rule="evenodd" d="M10 64a25 25 0 0 1 32-24L78 4h27v20H94v11H82v11H71L59 58a25 25 0 1 1-49 6Zm15 1a9 9 0 1 0 18 0 9 9 0 0 0-18 0Z"/>
+              </svg>
+              <p class="permission__status" id="decision-key">Blocked</p>
+              <code>~/.ssh/id_ed25519</code>
+              <p class="permission__why" id="reason-key">Claude asked to read your private SSH key. YOLO refused the read.</p>
+            </div>
+            <div class="permission__state permission__state--test">
+              <svg class="permission__glyph" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
+                <path fill="url(#permission-pixels)" d="m10 54 14-14 22 22 49-50 14 14-63 64Z"/>
+              </svg>
+              <p class="permission__status" id="decision-test">Allowed</p>
+              <code>npm test</code>
+              <p class="permission__why" id="reason-test">You enabled routine approvals for this project. Claude can run its tests.</p>
+            </div>
+            <div class="permission__state permission__state--push">
+              <svg class="permission__glyph" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
+                <path fill="url(#permission-pixels)" d="M27 13h20v75H27zm46 0h20v75H73z"/>
+              </svg>
+              <p class="permission__status" id="decision-push">Needs you</p>
+              <code>git push --force</code>
+              <p class="permission__why" id="reason-push">A force push can overwrite shared history. Claude waits for your decision.</p>
+            </div>
+          </div>
+          <fieldset class="permission__choices">
+            <legend class="vh">Choose an example request</legend>
+            <label><input type="radio" name="permission" value="key" aria-describedby="decision-key reason-key" checked><span>SSH key</span></label>
+            <label><input type="radio" name="permission" value="test" aria-describedby="decision-test reason-test"><span>Project test</span></label>
+            <label><input type="radio" name="permission" value="push" aria-describedby="decision-push reason-push"><span>Force push</span></label>
+          </fieldset>
+        </section>
+      </div>
+      <div class="wrap"><section class="agents" aria-labelledby="agents-label">
+          <div class="agents__heading">
+            <h2 id="agents-label" class="agents__label">Works with</h2>
+            <p class="agents__surfaces">Desktop · CLI · Browser</p>
+          </div>
+          <!-- Icons from LobeHub/lobe-icons, revision 5034719d101444e1e5931831bdc1a858c9111f8a.
+MIT License
+
+Copyright (c) 2023 LobeHub
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+          -->
+          <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+            <defs>
+              <symbol id="agent-claudecode" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"/></symbol>
+              <symbol id="agent-codex" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path clip-rule="evenodd" d="M8.086.457a6.105 6.105 0 013.046-.415c1.333.153 2.521.72 3.564 1.7a.117.117 0 00.107.029c1.408-.346 2.762-.224 4.061.366l.063.03.154.076c1.357.703 2.33 1.77 2.918 3.198.278.679.418 1.388.421 2.126a5.655 5.655 0 01-.18 1.631.167.167 0 00.04.155 5.982 5.982 0 011.578 2.891c.385 1.901-.01 3.615-1.183 5.14l-.182.22a6.063 6.063 0 01-2.934 1.851.162.162 0 00-.108.102c-.255.736-.511 1.364-.987 1.992-1.199 1.582-2.962 2.462-4.948 2.451-1.583-.008-2.986-.587-4.21-1.736a.145.145 0 00-.14-.032c-.518.167-1.04.191-1.604.185a5.924 5.924 0 01-2.595-.622 6.058 6.058 0 01-2.146-1.781c-.203-.269-.404-.522-.551-.821a7.74 7.74 0 01-.495-1.283 6.11 6.11 0 01-.017-3.064.166.166 0 00.008-.074.115.115 0 00-.037-.064 5.958 5.958 0 01-1.38-2.202 5.196 5.196 0 01-.333-1.589 6.915 6.915 0 01.188-2.132c.45-1.484 1.309-2.648 2.577-3.493.282-.188.55-.334.802-.438.286-.12.573-.22.861-.304a.129.129 0 00.087-.087A6.016 6.016 0 015.635 2.31C6.315 1.464 7.132.846 8.086.457zm-.804 7.85a.848.848 0 00-1.473.842l1.694 2.965-1.688 2.848a.849.849 0 001.46.864l1.94-3.272a.849.849 0 00.007-.854l-1.94-3.393zm5.446 6.24a.849.849 0 000 1.695h4.848a.849.849 0 000-1.696h-4.848z"/></symbol>
+              <symbol id="agent-antigravity" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M21.751 22.607c1.34 1.005 3.35.335 1.508-1.508C17.73 15.74 18.904 1 12.037 1 5.17 1 6.342 15.74.815 21.1c-2.01 2.009.167 2.511 1.507 1.506 5.192-3.517 4.857-9.714 9.715-9.714 4.857 0 4.522 6.197 9.714 9.715z"/></symbol>
+              <symbol id="agent-githubcopilot" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M19.245 5.364c1.322 1.36 1.877 3.216 2.11 5.817.622 0 1.2.135 1.592.654l.73.964c.21.278.323.61.323.955v2.62c0 .339-.173.669-.453.868C20.239 19.602 16.157 21.5 12 21.5c-4.6 0-9.205-2.583-11.547-4.258-.28-.2-.452-.53-.453-.868v-2.62c0-.345.113-.679.321-.956l.73-.963c.392-.517.974-.654 1.593-.654l.029-.297c.25-2.446.81-4.213 2.082-5.52 2.461-2.54 5.71-2.851 7.146-2.864h.198c1.436.013 4.685.323 7.146 2.864zm-7.244 4.328c-.284 0-.613.016-.962.05-.123.447-.305.85-.57 1.108-1.05 1.023-2.316 1.18-2.994 1.18-.638 0-1.306-.13-1.851-.464-.516.165-1.012.403-1.044.996a65.882 65.882 0 00-.063 2.884l-.002.48c-.002.563-.005 1.126-.013 1.69.002.326.204.63.51.765 2.482 1.102 4.83 1.657 6.99 1.657 2.156 0 4.504-.555 6.985-1.657a.854.854 0 00.51-.766c.03-1.682.006-3.372-.076-5.053-.031-.596-.528-.83-1.046-.996-.546.333-1.212.464-1.85.464-.677 0-1.942-.157-2.993-1.18-.266-.258-.447-.661-.57-1.108-.32-.032-.64-.049-.96-.05zm-2.525 4.013c.539 0 .976.426.976.95v1.753c0 .525-.437.95-.976.95a.964.964 0 01-.976-.95v-1.752c0-.525.437-.951.976-.951zm5 0c.539 0 .976.426.976.95v1.753c0 .525-.437.95-.976.95a.964.964 0 01-.976-.95v-1.752c0-.525.437-.951.976-.951zM7.635 5.087c-1.05.102-1.935.438-2.385.906-.975 1.037-.765 3.668-.21 4.224.405.394 1.17.657 1.995.657h.09c.649-.013 1.785-.176 2.73-1.11.435-.41.705-1.433.675-2.47-.03-.834-.27-1.52-.63-1.813-.39-.336-1.275-.482-2.265-.394zm6.465.394c-.36.292-.6.98-.63 1.813-.03 1.037.24 2.06.675 2.47.968.957 2.136 1.104 2.776 1.11h.044c.825 0 1.59-.263 1.995-.657.555-.556.765-3.187-.21-4.224-.45-.468-1.335-.804-2.385-.906-.99-.088-1.875.058-2.265.394zM12 7.615c-.24 0-.525.015-.84.044.03.16.045.336.06.526l-.001.159a2.94 2.94 0 01-.014.25c.225-.022.425-.027.612-.028h.366c.187 0 .387.006.612.028-.015-.146-.015-.277-.015-.409.015-.19.03-.365.06-.526a9.29 9.29 0 00-.84-.044z"/></symbol>
+              <symbol id="agent-grok" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></symbol>
+              <!-- Browser marks from Simple Icons (CC0 1), revision b3462eb836aa9edbe197f11e8587875241f1b04c. -->
+              <symbol id="agent-googlechrome" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C8.21 0 4.831 1.757 2.632 4.501l3.953 6.848A5.454 5.454 0 0 1 12 6.545h10.691A12 12 0 0 0 12 0zM1.931 5.47A11.943 11.943 0 0 0 0 12c0 6.012 4.42 10.991 10.189 11.864l3.953-6.847a5.45 5.45 0 0 1-6.865-2.29zm13.342 2.166a5.446 5.446 0 0 1 1.45 7.09l.002.001h-.002l-5.344 9.257c.206.01.413.016.621.016 6.627 0 12-5.373 12-12 0-1.54-.29-3.011-.818-4.364zM12 16.364a4.364 4.364 0 1 1 0-8.728 4.364 4.364 0 0 1 0 8.728Z"/></symbol>
+              <symbol id="agent-safari" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm-.004.953h.006c.063 0 .113.05.113.113v1.842c0 .063-.05.113-.113.113h-.006a.112.112 0 0 1-.113-.113V1.066c0-.063.05-.113.113-.113zm-.941.041c.056.001.104.046.11.104l.077.918a.112.112 0 0 1-.101.12h-.01a.11.11 0 0 1-.12-.1l-.08-.919a.112.112 0 0 1 .102-.12h.01l.012-.003zm1.892 0H12.965a.113.113 0 0 1 .103.121l-.08.92a.111.111 0 0 1-.12.102h-.009a.111.111 0 0 1-.101-.121l.078-.92a.112.112 0 0 1 .111-.102zm-2.838.123a.11.11 0 0 1 .106.092l.32 1.818c.01.06-.03.119-.09.13l-.01.001a.111.111 0 0 1-.128-.09l-.32-1.818a.111.111 0 0 1 .09-.129l.01-.002a.103.103 0 0 1 .022-.002zm3.784.002h.021l.008.002c.061.01.102.07.092.131l-.32 1.814c-.011.062-.07.101-.132.09h-.005a.113.113 0 0 1-.092-.13l.32-1.815a.111.111 0 0 1 .108-.092zm-4.715.203c.048.002.09.035.103.084l.239.893a.112.112 0 0 1-.079.139l-.005.001a.114.114 0 0 1-.14-.08l-.237-.894a.11.11 0 0 1 .078-.137l.006-.002a.123.123 0 0 1 .035-.004zm5.644 0a.11.11 0 0 1 .033.004l.006.002c.06.016.097.079.08.139l-.24.892a.112.112 0 0 1-.137.08l-.005-.002a.114.114 0 0 1-.08-.138l.24-.893a.112.112 0 0 1 .103-.084zm-6.562.285a.11.11 0 0 1 .107.073L9 3.42a.107.107 0 0 1-.064.139l-.012.005a.11.11 0 0 1-.14-.066L8.15 1.76a.11.11 0 0 1 .065-.14l.014-.005a.106.106 0 0 1 .03-.008zm7.469.002c.014 0 .028.001.042.006l.012.006c.057.02.087.082.067.139l-.633 1.738a.11.11 0 0 1-.14.066l-.013-.003A.11.11 0 0 1 15 3.42l.633-1.738a.108.108 0 0 1 .096-.073zm-8.352.366a.112.112 0 0 1 .105.064l.393.838a.112.112 0 0 1-.055.148l-.008.004a.11.11 0 0 1-.146-.054l-.395-.838a.112.112 0 0 1 .055-.149l.008-.004a.11.11 0 0 1 .043-.01zm9.246 0a.11.11 0 0 1 .043.01l.006.003a.11.11 0 0 1 .053.149l-.391.838a.112.112 0 0 1-.148.054l-.006-.002a.112.112 0 0 1-.055-.148l.393-.84a.112.112 0 0 1 .105-.064zm-10.092.44c.04-.002.08.018.102.056l.922 1.597a.113.113 0 0 1-.041.155l-.006.002a.113.113 0 0 1-.154-.041l-.922-1.598a.113.113 0 0 1 .04-.154l.007-.002a.11.11 0 0 1 .052-.016zm10.94.001c.018 0 .035.004.052.014l.004.002a.114.114 0 0 1 .041.156l-.923 1.596a.114.114 0 0 1-.157.04l-.004-.001a.112.112 0 0 1-.04-.155l.925-1.595a.113.113 0 0 1 .102-.057zM5.729 2.93a.11.11 0 0 1 .093.047l.532.753a.114.114 0 0 1-.028.159l-.004.002a.114.114 0 0 1-.158-.028l-.531-.752a.114.114 0 0 1 .027-.158l.006-.002a.113.113 0 0 1 .063-.021zm12.542 0a.11.11 0 0 1 .063.02l.006.003a.112.112 0 0 1 .027.156l-.531.756a.112.112 0 0 1-.156.028l-.006-.004a.112.112 0 0 1-.028-.157l.532-.755a.11.11 0 0 1 .093-.047zm.747.578a.11.11 0 0 1 .08.027l.006.004c.047.04.053.111.013.158L17.932 5.11a.11.11 0 0 1-.157.016l-.005-.006a.11.11 0 0 1-.014-.156l1.185-1.414a.114.114 0 0 1 .077-.041zM4.984 3.51a.11.11 0 0 1 .077.039L6.244 4.96a.112.112 0 0 1-.014.158l-.003.004a.112.112 0 0 1-.159-.014L4.883 3.697a.112.112 0 0 1 .013-.158l.006-.004a.111.111 0 0 1 .082-.025zm-.714.64c.027 0 .055.01.076.032l.658.66a.107.107 0 0 1 0 .152l-.01.01a.107.107 0 0 1-.152 0l-.66-.658a.11.11 0 0 1 0-.155l.01-.01a.111.111 0 0 1 .078-.03zm15.462 0c.028 0 .055.01.077.032l.007.007a.109.109 0 0 1 0 .155l-.658.66a.109.109 0 0 1-.154 0l-.008-.008a.109.109 0 0 1 0-.154l.658-.66a.11.11 0 0 1 .078-.032zm.707.66c.038 0 .071.02.092.075a.112.112 0 0 1-.023.117l-7.606 8.08c-3.084 2.024-6.149 4.04-9.222 6.05-.078.051-.17.082-.211-.028a.112.112 0 0 1 .023-.118l7.594-8.08c3.084-2.023 6.161-4.039 9.234-6.049a.247.247 0 0 1 .12-.046zm-16.824.045a.109.109 0 0 1 .08.026l1.416 1.187a.11.11 0 0 1 .014.157l-.006.005a.11.11 0 0 1-.156.014L3.549 5.057a.109.109 0 0 1-.014-.155l.006-.007a.108.108 0 0 1 .074-.04zm17.336.756c.036 0 .072.017.094.05l.004.003a.114.114 0 0 1-.028.158l-.753.53a.112.112 0 0 1-.157-.028l-.004-.004a.114.114 0 0 1 .028-.158l.754-.53a.113.113 0 0 1 .062-.02zm-17.904.002c.02 0 .042.007.06.02l.76.531c.05.035.06.103.026.152l-.006.01a.109.109 0 0 1-.153.026l-.76-.532a.109.109 0 0 1-.025-.152l.006-.01a.108.108 0 0 1 .092-.045zm-.512.803c.018 0 .036.006.053.016l1.596.923a.111.111 0 0 1 .04.153l-.003.006a.111.111 0 0 1-.153.04L2.473 6.63a.111.111 0 0 1-.041-.152l.004-.006a.11.11 0 0 1 .1-.055zm18.932 0a.11.11 0 0 1 .1.055l.001.004a.113.113 0 0 1-.04.154l-1.596.926a.113.113 0 0 1-.155-.041l-.002-.004a.113.113 0 0 1 .041-.155l1.596-.925a.115.115 0 0 1 .055-.014zm-19.373.846c.014 0 .029.003.043.01l.838.392a.11.11 0 0 1 .052.147l-.004.01a.11.11 0 0 1-.146.052l-.838-.393a.11.11 0 0 1-.053-.146l.004-.01a.109.109 0 0 1 .104-.062zm19.81.002a.11.11 0 0 1 .106.062l.002.008a.11.11 0 0 1-.053.146l-.838.393a.11.11 0 0 1-.146-.053l-.004-.008a.11.11 0 0 1 .052-.146l.838-.393a.11.11 0 0 1 .043-.01zm-20.183.88c.014 0 .028.001.043.006l1.732.631a.112.112 0 0 1 .067.145l-.002.006a.11.11 0 0 1-.143.066l-1.732-.63a.113.113 0 0 1-.069-.145l.002-.004a.115.115 0 0 1 .102-.074zm20.549 0a.113.113 0 0 1 .11.075l.003.004a.115.115 0 0 1-.069.146l-1.732.629a.112.112 0 0 1-.145-.066l-.001-.006a.113.113 0 0 1 .068-.145l1.732-.63a.11.11 0 0 1 .034-.006zm-20.836.909a.11.11 0 0 1 .033.004l.892.24c.06.016.096.077.08.137l-.002.007a.11.11 0 0 1-.136.079l-.895-.239a.113.113 0 0 1-.078-.138l.002-.006a.113.113 0 0 1 .104-.084zm21.13.002a.115.115 0 0 1 .106.084v.004a.112.112 0 0 1-.078.138l-.893.239a.112.112 0 0 1-.138-.079v-.005a.112.112 0 0 1 .078-.14l.892-.237a.11.11 0 0 1 .033-.004zm-21.335.93.023.001 1.814.323c.062.01.101.069.09.13v.006a.111.111 0 0 1-.13.09l-1.815-.322a.113.113 0 0 1-.092-.131l.002-.006a.11.11 0 0 1 .108-.092zm21.519.001h.022c.052.002.1.038.109.092v.006c.01.062-.03.12-.092.13l-1.814.321a.113.113 0 0 1-.131-.092v-.005a.113.113 0 0 1 .092-.131l1.814-.32zm-21.644.944h.011l.922.084a.11.11 0 0 1 .102.119l-.002.01a.11.11 0 0 1-.121.1l-.922-.083a.11.11 0 0 1-.1-.12v-.009a.111.111 0 0 1 .11-.101zm21.779.002h.012c.056 0 .106.043.11.101v.008a.111.111 0 0 1-.1.121l-.923.08a.111.111 0 0 1-.12-.101v-.008a.111.111 0 0 1 .1-.121l.92-.08zm-11.82.73L6.091 16.95c2.02-1.324 4.039-2.646 6.066-3.976l-1.095-1.31zm11.87.219c.063 0 .114.05.114.113v.004c0 .063-.05.113-.113.113l-1.844.004a.113.113 0 0 1-.113-.113v-.004c0-.063.05-.113.113-.113l1.844-.004zm-21.869.002h1.844c.062 0 .112.05.112.111v.008c0 .062-.05.111-.112.111H1.064a.111.111 0 0 1-.11-.111v-.008c0-.061.049-.111.11-.111zm.952.875h.011a.11.11 0 0 1 .11.101v.006a.111.111 0 0 1-.102.121l-.922.08a.11.11 0 0 1-.119-.101l-.002-.006a.111.111 0 0 1 .102-.121l.922-.08zm19.955 0h.011l.922.08a.11.11 0 0 1 .102.119v.008a.112.112 0 0 1-.121.101l-.922-.08a.11.11 0 0 1-.102-.119v-.008a.111.111 0 0 1 .11-.101zm-18.924.705c.053.001.098.04.107.094l.002.004c.011.061-.03.12-.092.13l-1.812.32a.113.113 0 0 1-.13-.091v-.004a.115.115 0 0 1 .09-.133l1.811-.318a.117.117 0 0 1 .024-.002zm17.902 0c.008 0 .016 0 .024.002l1.816.32c.061.011.1.07.09.131v.004a.113.113 0 0 1-.131.092l-1.816-.32a.112.112 0 0 1-.09-.131v-.004a.113.113 0 0 1 .107-.094zM2.332 14.477a.11.11 0 0 1 .104.082l.002.005c.016.06-.02.121-.08.137l-.891.24a.112.112 0 0 1-.137-.08l-.002-.006a.112.112 0 0 1 .08-.136l.89-.239a.112.112 0 0 1 .034-.003zm19.332 0c.011 0 .024 0 .035.003l.893.239c.06.016.096.077.08.136l-.002.006a.111.111 0 0 1-.137.078l-.894-.238a.111.111 0 0 1-.078-.137l.002-.005a.109.109 0 0 1 .101-.082zm-18.213.517a.11.11 0 0 1 .11.074l.002.004a.112.112 0 0 1-.067.145l-1.732.63a.113.113 0 0 1-.145-.068l-.002-.004a.113.113 0 0 1 .069-.144L3.418 15a.11.11 0 0 1 .033-.006zm17.086 0c.015 0 .029 0 .043.006l1.734.63a.111.111 0 0 1 .067.143l-.002.008a.111.111 0 0 1-.143.067l-1.734-.631a.111.111 0 0 1-.066-.143l.002-.008a.111.111 0 0 1 .1-.072zM2.92 16.117a.109.109 0 0 1 .103.063l.004.01a.108.108 0 0 1-.052.144l-.838.393a.11.11 0 0 1-.147-.055l-.004-.008a.11.11 0 0 1 .053-.146l.838-.391a.112.112 0 0 1 .043-.01zm18.158 0a.11.11 0 0 1 .043.01l.838.39c.056.027.08.093.055.149l-.002.004a.112.112 0 0 1-.149.055l-.838-.391a.112.112 0 0 1-.054-.148l.002-.004a.112.112 0 0 1 .105-.065zm-16.957.315c.04-.001.078.02.1.056l.004.004a.11.11 0 0 1-.041.153l-1.596.921a.113.113 0 0 1-.154-.04l-.002-.005a.113.113 0 0 1 .04-.154l1.596-.922a.109.109 0 0 1 .053-.013zm15.756 0c.018 0 .036.004.053.013l1.597.924a.11.11 0 0 1 .041.152l-.002.004a.11.11 0 0 1-.152.041l-1.598-.921a.113.113 0 0 1-.04-.155l.001-.002a.111.111 0 0 1 .1-.056zm.328 1.193a.11.11 0 0 1 .06.021l.758.534c.05.035.061.102.026.152l-.004.008a.111.111 0 0 1-.154.027l-.756-.535a.109.109 0 0 1-.028-.152l.006-.008a.11.11 0 0 1 .092-.047zm-16.412.002c.035 0 .072.016.094.047l.004.008a.109.109 0 0 1-.028.152l-.756.531a.108.108 0 0 1-.152-.025l-.006-.008a.109.109 0 0 1 .028-.152l.755-.534a.107.107 0 0 1 .061-.019zm15.162.102a.112.112 0 0 1 .082.025l1.414 1.187a.11.11 0 0 1 .014.157l-.004.004a.113.113 0 0 1-.158.013L18.89 17.93a.11.11 0 0 1-.014-.157l.004-.005a.108.108 0 0 1 .074-.04zm-12.812 1.12a.11.11 0 0 1 .08.026l.007.008a.11.11 0 0 1 .014.154L5.06 20.451a.11.11 0 0 1-.155.012l-.008-.006a.11.11 0 0 1-.013-.154l1.185-1.414a.11.11 0 0 1 .075-.04zm11.703 0c.032 0 .065.015.088.042l1.181 1.41c.04.048.035.12-.013.16l-.002.002a.114.114 0 0 1-.16-.014l-1.182-1.41a.114.114 0 0 1 .013-.16l.002-.002a.115.115 0 0 1 .073-.027zm-12.928.114c.027 0 .054.01.074.031l.014.012a.107.107 0 0 1 0 .15l-.662.66a.105.105 0 0 1-.149 0l-.011-.011a.105.105 0 0 1 0-.149l.66-.662a.105.105 0 0 1 .074-.031zm14.164 0c.027 0 .053.01.074.031l.66.662a.106.106 0 0 1 0 .15l-.011.012a.106.106 0 0 1-.15-.002l-.66-.66a.106.106 0 0 1 .001-.15l.01-.012a.108.108 0 0 1 .076-.031zm-11.627.797c.018 0 .034.006.05.015l.007.004a.11.11 0 0 1 .04.15l-.921 1.598a.11.11 0 0 1-.15.041l-.008-.004a.111.111 0 0 1-.04-.152l.922-1.596a.113.113 0 0 1 .1-.056zm9.088.002a.11.11 0 0 1 .1.054l.925 1.596a.113.113 0 0 1-.04.154h-.005a.11.11 0 0 1-.152-.039l-.926-1.595a.113.113 0 0 1 .041-.155l.004-.002a.108.108 0 0 1 .053-.013zm-10.285.324c.021 0 .043.008.062.021l.004.002c.051.036.063.106.028.157l-.53.755a.112.112 0 0 1-.156.028l-.004-.002a.112.112 0 0 1-.027-.156l.53-.756a.113.113 0 0 1 .093-.05zm11.484.002c.036 0 .072.015.094.047l.53.756c.035.05.023.12-.028.156l-.004.002a.112.112 0 0 1-.156-.028l-.53-.755a.112.112 0 0 1 .028-.157l.004-.002a.112.112 0 0 1 .062-.02zm-8.863.342a.11.11 0 0 1 .043.006l.012.005c.056.02.084.081.064.137l-.633 1.74a.105.105 0 0 1-.136.063l-.014-.004a.106.106 0 0 1-.065-.137l.633-1.74a.107.107 0 0 1 .096-.07zm6.232 0a.107.107 0 0 1 .106.07l.633 1.738a.107.107 0 0 1-.065.137l-.015.006a.107.107 0 0 1-.137-.065L15 20.578a.107.107 0 0 1 .064-.137l.014-.005a.117.117 0 0 1 .033-.006zm-4.695.41c.008 0 .014 0 .021.002l.006.002c.062.01.101.067.09.129l-.318 1.812a.113.113 0 0 1-.131.092l-.004-.002a.111.111 0 0 1-.092-.129l.32-1.812a.113.113 0 0 1 .108-.094zm3.146.002c.008-.002.015 0 .022 0a.111.111 0 0 1 .107.092l.32 1.812c.012.061-.03.12-.091.131l-.004.002a.113.113 0 0 1-.13-.092l-.321-1.812a.113.113 0 0 1 .092-.131l.005-.002zm-5.79.119a.11.11 0 0 1 .042.01l.004.002a.114.114 0 0 1 .055.15l-.393.834a.112.112 0 0 1-.148.055l-.004-.002a.112.112 0 0 1-.055-.149l.393-.836a.112.112 0 0 1 .105-.064zm8.458 0a.108.108 0 0 1 .104.062l.39.84a.11.11 0 0 1-.052.147l-.008.004a.11.11 0 0 1-.146-.055l-.391-.838a.11.11 0 0 1 .053-.146l.008-.004a.11.11 0 0 1 .042-.01zm-4.236.018H12c.063 0 .115.05.115.113l.002 1.84c0 .063-.05.113-.113.113h-.006a.113.113 0 0 1-.113-.113l-.004-1.838c0-.063.05-.115.113-.115zm-2.592.578c.011 0 .022 0 .034.004l.005.002c.06.016.095.077.079.136l-.24.893a.111.111 0 0 1-.137.078l-.006-.002a.111.111 0 0 1-.078-.137l.24-.89a.113.113 0 0 1 .103-.084zm5.196.002a.11.11 0 0 1 .103.082l.24.89a.11.11 0 0 1-.078.137l-.006.002a.11.11 0 0 1-.136-.078l-.24-.89a.11.11 0 0 1 .078-.138l.005-.002a.112.112 0 0 1 .034-.003zm-3.475.302h.01l.008.002c.061.006.107.06.101.121l-.08.92a.112.112 0 0 1-.121.102h-.008a.11.11 0 0 1-.1-.121l.08-.922a.111.111 0 0 1 .11-.102zm1.736 0h.02a.11.11 0 0 1 .107.102l.08.924a.11.11 0 0 1-.101.119l-.008.002a.11.11 0 0 1-.12-.102l-.08-.924a.112.112 0 0 1 .102-.12z"/></symbol>
+            </defs>
+          </svg>
+          <div class="agents__window">
+            <div class="agents__track">
+              <ul class="agents__set" role="list">
+                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-claudecode"/></svg><span>Claude Code<small>Desktop · CLI</small></span></li>
+                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-codex"/></svg><span>Codex<small>Desktop · CLI</small></span></li>
+                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-antigravity"/></svg><span>Antigravity<small>Desktop · CLI</small></span></li>
+                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-githubcopilot"/></svg><span>GitHub Copilot<small>Desktop · CLI</small></span></li>
+                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-grok"/></svg><span>Grok Build<small>CLI planner</small></span></li>
+                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-googlechrome"/></svg><span>Google Chrome<small>Paired browser chats</small></span></li>
+                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-safari"/></svg><span>Safari<small>Paired browser chats</small></span></li>
+              </ul>
+              <ul class="agents__set" aria-hidden="true">
+                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-claudecode"/></svg><span>Claude Code<small>Desktop · CLI</small></span></li>
+                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-codex"/></svg><span>Codex<small>Desktop · CLI</small></span></li>
+                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-antigravity"/></svg><span>Antigravity<small>Desktop · CLI</small></span></li>
+                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-githubcopilot"/></svg><span>GitHub Copilot<small>Desktop · CLI</small></span></li>
+                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-grok"/></svg><span>Grok Build<small>CLI planner</small></span></li>
+                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-googlechrome"/></svg><span>Google Chrome<small>Paired browser chats</small></span></li>
+                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-safari"/></svg><span>Safari<small>Paired browser chats</small></span></li>
+              </ul>
+            </div>
+          </div>
+        </section></div>
+    </section>
+
+    <section class="session" aria-labelledby="session-heading">
+      <div class="wrap">
+        <h2 class="section-title" id="session-heading">Inside a protected session</h2>
         <div class="demo" role="group" aria-label="What YOLO does, as an illustration">
 
           <div class="stage" role="img" aria-label="An illustration of one session while the developer is away. A coding agent asks to run npm test and YOLO approves it. The agent asks to read .env and YOLO blocks it. The turn finishes, YOLO sends the result to a planning chat and brings the next prompt back to the same Claude chat. The agent then asks to force-push, and YOLO leaves that for the developer. Two hours later the developer is back: YOLO lists the two files the agent edited, each with an Undo button.">
@@ -1276,7 +1420,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
                     <span class="sw"></span>
                   </div>
                   <div class="pop__body">
-                    <p class="pop__title">Working while you’re away</p>
+                    <p class="pop__title">Session permissions</p>
                     <p class="pop__sub">payments-api</p>
                     <ul class="pop__rows">
                       <li class="pop__idle">Watching this session</li>
@@ -1345,116 +1489,60 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
             <input class="demo__auto" type="radio" name="demo" id="demo-auto" checked aria-label="Whole session">
             <div class="dstep dstep--1" style="--i:0">
               <input class="demo__r" type="radio" name="demo" id="demo-1" aria-label="Approvals: show a routine command being approved">
-              <label class="dstep__body" for="demo-1"><i>Approvals</i><b>Let routine work through.</b><span>Connect Claude Code to approve project reads, edits, tests and ordinary pushes. We’re adding a way to approve a force push or a purchase from a text on your phone.</span></label>
+              <label class="dstep__body" for="demo-1"><i>Approvals</i><b>Run the project tests.</b><span>With routine approvals on, YOLO lets Claude run npm test in this project.</span></label>
               <label class="dstep__off" for="demo-auto"></label>
             </div>
             <div class="dstep dstep--2" style="--i:1">
               <input class="demo__r" type="radio" name="demo" id="demo-2" aria-label="Key protection: show a blocked credential read">
-              <label class="dstep__body" for="demo-2"><i>Key protection</i><b>Keep your keys out of the chat.</b><span>YOLO blocks recognized .env files, SSH keys and cloud credentials in supported sessions.</span></label>
+              <label class="dstep__body" for="demo-2"><i>Key protection</i><b>Block the credential read.</b><span>Claude asks to open .env. YOLO blocks it and records the request. In supported sessions it also protects SSH keys and cloud credentials.</span></label>
               <label class="dstep__off" for="demo-auto"></label>
             </div>
             <div class="dstep dstep--3" style="--i:2">
               <input class="demo__r" type="radio" name="demo" id="demo-3" aria-label="Chat handoff: follow a result out and the next prompt back">
-              <label class="dstep__body" for="demo-3"><i>Chat handoff</i><b>Send the next prompt back to the same chat.</b><span>Claude finishes the fix. ChatGPT suggests a test. YOLO brings it back to the same Claude chat. Pair ChatGPT, Claude, Grok or Copilot in Chrome or Safari, or give YOLO your own steps.</span></label>
+              <label class="dstep__body" for="demo-3"><i>Chat handoff</i><b>Keep the work in one chat.</b><span>The planner suggests a retry test. YOLO returns that prompt to the Claude chat you paired. You choose which chats can exchange replies.</span></label>
               <label class="dstep__off" for="demo-auto"></label>
             </div>
             <div class="dstep dstep--4" style="--i:3">
               <input class="demo__r" type="radio" name="demo" id="demo-4" aria-label="Review and Undo: show the two edited files">
-              <label class="dstep__body" for="demo-4"><i>Review and Undo</i><b>See what changed while you were away.</b><span>Review the files YOLO saw your agent read or edit. Undo a verified edit while the file still matches what the agent left behind.</span></label>
+              <label class="dstep__body" for="demo-4"><i>Review and Undo</i><b>Review what changed.</b><span>Inspect the two files Claude edited. Undo an edit if the file still matches the version YOLO recorded.</span></label>
               <label class="dstep__off" for="demo-auto"></label>
             </div>
           </div>
         </div>
 
-<section class="agents" aria-labelledby="agents-label">
-          <div class="agents__heading">
-            <h2 id="agents-label" class="agents__label">Works with</h2>
-            <p class="agents__surfaces">Desktop · CLI · Browser</p>
-          </div>
-          <!-- Icons from LobeHub/lobe-icons, revision 5034719d101444e1e5931831bdc1a858c9111f8a.
-MIT License
-
-Copyright (c) 2023 LobeHub
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-          -->
-          <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-            <defs>
-              <symbol id="agent-claudecode" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"/></symbol>
-              <symbol id="agent-codex" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path clip-rule="evenodd" d="M8.086.457a6.105 6.105 0 013.046-.415c1.333.153 2.521.72 3.564 1.7a.117.117 0 00.107.029c1.408-.346 2.762-.224 4.061.366l.063.03.154.076c1.357.703 2.33 1.77 2.918 3.198.278.679.418 1.388.421 2.126a5.655 5.655 0 01-.18 1.631.167.167 0 00.04.155 5.982 5.982 0 011.578 2.891c.385 1.901-.01 3.615-1.183 5.14l-.182.22a6.063 6.063 0 01-2.934 1.851.162.162 0 00-.108.102c-.255.736-.511 1.364-.987 1.992-1.199 1.582-2.962 2.462-4.948 2.451-1.583-.008-2.986-.587-4.21-1.736a.145.145 0 00-.14-.032c-.518.167-1.04.191-1.604.185a5.924 5.924 0 01-2.595-.622 6.058 6.058 0 01-2.146-1.781c-.203-.269-.404-.522-.551-.821a7.74 7.74 0 01-.495-1.283 6.11 6.11 0 01-.017-3.064.166.166 0 00.008-.074.115.115 0 00-.037-.064 5.958 5.958 0 01-1.38-2.202 5.196 5.196 0 01-.333-1.589 6.915 6.915 0 01.188-2.132c.45-1.484 1.309-2.648 2.577-3.493.282-.188.55-.334.802-.438.286-.12.573-.22.861-.304a.129.129 0 00.087-.087A6.016 6.016 0 015.635 2.31C6.315 1.464 7.132.846 8.086.457zm-.804 7.85a.848.848 0 00-1.473.842l1.694 2.965-1.688 2.848a.849.849 0 001.46.864l1.94-3.272a.849.849 0 00.007-.854l-1.94-3.393zm5.446 6.24a.849.849 0 000 1.695h4.848a.849.849 0 000-1.696h-4.848z"/></symbol>
-              <symbol id="agent-antigravity" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M21.751 22.607c1.34 1.005 3.35.335 1.508-1.508C17.73 15.74 18.904 1 12.037 1 5.17 1 6.342 15.74.815 21.1c-2.01 2.009.167 2.511 1.507 1.506 5.192-3.517 4.857-9.714 9.715-9.714 4.857 0 4.522 6.197 9.714 9.715z"/></symbol>
-              <symbol id="agent-githubcopilot" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M19.245 5.364c1.322 1.36 1.877 3.216 2.11 5.817.622 0 1.2.135 1.592.654l.73.964c.21.278.323.61.323.955v2.62c0 .339-.173.669-.453.868C20.239 19.602 16.157 21.5 12 21.5c-4.6 0-9.205-2.583-11.547-4.258-.28-.2-.452-.53-.453-.868v-2.62c0-.345.113-.679.321-.956l.73-.963c.392-.517.974-.654 1.593-.654l.029-.297c.25-2.446.81-4.213 2.082-5.52 2.461-2.54 5.71-2.851 7.146-2.864h.198c1.436.013 4.685.323 7.146 2.864zm-7.244 4.328c-.284 0-.613.016-.962.05-.123.447-.305.85-.57 1.108-1.05 1.023-2.316 1.18-2.994 1.18-.638 0-1.306-.13-1.851-.464-.516.165-1.012.403-1.044.996a65.882 65.882 0 00-.063 2.884l-.002.48c-.002.563-.005 1.126-.013 1.69.002.326.204.63.51.765 2.482 1.102 4.83 1.657 6.99 1.657 2.156 0 4.504-.555 6.985-1.657a.854.854 0 00.51-.766c.03-1.682.006-3.372-.076-5.053-.031-.596-.528-.83-1.046-.996-.546.333-1.212.464-1.85.464-.677 0-1.942-.157-2.993-1.18-.266-.258-.447-.661-.57-1.108-.32-.032-.64-.049-.96-.05zm-2.525 4.013c.539 0 .976.426.976.95v1.753c0 .525-.437.95-.976.95a.964.964 0 01-.976-.95v-1.752c0-.525.437-.951.976-.951zm5 0c.539 0 .976.426.976.95v1.753c0 .525-.437.95-.976.95a.964.964 0 01-.976-.95v-1.752c0-.525.437-.951.976-.951zM7.635 5.087c-1.05.102-1.935.438-2.385.906-.975 1.037-.765 3.668-.21 4.224.405.394 1.17.657 1.995.657h.09c.649-.013 1.785-.176 2.73-1.11.435-.41.705-1.433.675-2.47-.03-.834-.27-1.52-.63-1.813-.39-.336-1.275-.482-2.265-.394zm6.465.394c-.36.292-.6.98-.63 1.813-.03 1.037.24 2.06.675 2.47.968.957 2.136 1.104 2.776 1.11h.044c.825 0 1.59-.263 1.995-.657.555-.556.765-3.187-.21-4.224-.45-.468-1.335-.804-2.385-.906-.99-.088-1.875.058-2.265.394zM12 7.615c-.24 0-.525.015-.84.044.03.16.045.336.06.526l-.001.159a2.94 2.94 0 01-.014.25c.225-.022.425-.027.612-.028h.366c.187 0 .387.006.612.028-.015-.146-.015-.277-.015-.409.015-.19.03-.365.06-.526a9.29 9.29 0 00-.84-.044z"/></symbol>
-              <symbol id="agent-grok" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></symbol>
-              <!-- Browser marks from Simple Icons (CC0 1), revision b3462eb836aa9edbe197f11e8587875241f1b04c. -->
-              <symbol id="agent-googlechrome" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C8.21 0 4.831 1.757 2.632 4.501l3.953 6.848A5.454 5.454 0 0 1 12 6.545h10.691A12 12 0 0 0 12 0zM1.931 5.47A11.943 11.943 0 0 0 0 12c0 6.012 4.42 10.991 10.189 11.864l3.953-6.847a5.45 5.45 0 0 1-6.865-2.29zm13.342 2.166a5.446 5.446 0 0 1 1.45 7.09l.002.001h-.002l-5.344 9.257c.206.01.413.016.621.016 6.627 0 12-5.373 12-12 0-1.54-.29-3.011-.818-4.364zM12 16.364a4.364 4.364 0 1 1 0-8.728 4.364 4.364 0 0 1 0 8.728Z"/></symbol>
-              <symbol id="agent-safari" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm-.004.953h.006c.063 0 .113.05.113.113v1.842c0 .063-.05.113-.113.113h-.006a.112.112 0 0 1-.113-.113V1.066c0-.063.05-.113.113-.113zm-.941.041c.056.001.104.046.11.104l.077.918a.112.112 0 0 1-.101.12h-.01a.11.11 0 0 1-.12-.1l-.08-.919a.112.112 0 0 1 .102-.12h.01l.012-.003zm1.892 0H12.965a.113.113 0 0 1 .103.121l-.08.92a.111.111 0 0 1-.12.102h-.009a.111.111 0 0 1-.101-.121l.078-.92a.112.112 0 0 1 .111-.102zm-2.838.123a.11.11 0 0 1 .106.092l.32 1.818c.01.06-.03.119-.09.13l-.01.001a.111.111 0 0 1-.128-.09l-.32-1.818a.111.111 0 0 1 .09-.129l.01-.002a.103.103 0 0 1 .022-.002zm3.784.002h.021l.008.002c.061.01.102.07.092.131l-.32 1.814c-.011.062-.07.101-.132.09h-.005a.113.113 0 0 1-.092-.13l.32-1.815a.111.111 0 0 1 .108-.092zm-4.715.203c.048.002.09.035.103.084l.239.893a.112.112 0 0 1-.079.139l-.005.001a.114.114 0 0 1-.14-.08l-.237-.894a.11.11 0 0 1 .078-.137l.006-.002a.123.123 0 0 1 .035-.004zm5.644 0a.11.11 0 0 1 .033.004l.006.002c.06.016.097.079.08.139l-.24.892a.112.112 0 0 1-.137.08l-.005-.002a.114.114 0 0 1-.08-.138l.24-.893a.112.112 0 0 1 .103-.084zm-6.562.285a.11.11 0 0 1 .107.073L9 3.42a.107.107 0 0 1-.064.139l-.012.005a.11.11 0 0 1-.14-.066L8.15 1.76a.11.11 0 0 1 .065-.14l.014-.005a.106.106 0 0 1 .03-.008zm7.469.002c.014 0 .028.001.042.006l.012.006c.057.02.087.082.067.139l-.633 1.738a.11.11 0 0 1-.14.066l-.013-.003A.11.11 0 0 1 15 3.42l.633-1.738a.108.108 0 0 1 .096-.073zm-8.352.366a.112.112 0 0 1 .105.064l.393.838a.112.112 0 0 1-.055.148l-.008.004a.11.11 0 0 1-.146-.054l-.395-.838a.112.112 0 0 1 .055-.149l.008-.004a.11.11 0 0 1 .043-.01zm9.246 0a.11.11 0 0 1 .043.01l.006.003a.11.11 0 0 1 .053.149l-.391.838a.112.112 0 0 1-.148.054l-.006-.002a.112.112 0 0 1-.055-.148l.393-.84a.112.112 0 0 1 .105-.064zm-10.092.44c.04-.002.08.018.102.056l.922 1.597a.113.113 0 0 1-.041.155l-.006.002a.113.113 0 0 1-.154-.041l-.922-1.598a.113.113 0 0 1 .04-.154l.007-.002a.11.11 0 0 1 .052-.016zm10.94.001c.018 0 .035.004.052.014l.004.002a.114.114 0 0 1 .041.156l-.923 1.596a.114.114 0 0 1-.157.04l-.004-.001a.112.112 0 0 1-.04-.155l.925-1.595a.113.113 0 0 1 .102-.057zM5.729 2.93a.11.11 0 0 1 .093.047l.532.753a.114.114 0 0 1-.028.159l-.004.002a.114.114 0 0 1-.158-.028l-.531-.752a.114.114 0 0 1 .027-.158l.006-.002a.113.113 0 0 1 .063-.021zm12.542 0a.11.11 0 0 1 .063.02l.006.003a.112.112 0 0 1 .027.156l-.531.756a.112.112 0 0 1-.156.028l-.006-.004a.112.112 0 0 1-.028-.157l.532-.755a.11.11 0 0 1 .093-.047zm.747.578a.11.11 0 0 1 .08.027l.006.004c.047.04.053.111.013.158L17.932 5.11a.11.11 0 0 1-.157.016l-.005-.006a.11.11 0 0 1-.014-.156l1.185-1.414a.114.114 0 0 1 .077-.041zM4.984 3.51a.11.11 0 0 1 .077.039L6.244 4.96a.112.112 0 0 1-.014.158l-.003.004a.112.112 0 0 1-.159-.014L4.883 3.697a.112.112 0 0 1 .013-.158l.006-.004a.111.111 0 0 1 .082-.025zm-.714.64c.027 0 .055.01.076.032l.658.66a.107.107 0 0 1 0 .152l-.01.01a.107.107 0 0 1-.152 0l-.66-.658a.11.11 0 0 1 0-.155l.01-.01a.111.111 0 0 1 .078-.03zm15.462 0c.028 0 .055.01.077.032l.007.007a.109.109 0 0 1 0 .155l-.658.66a.109.109 0 0 1-.154 0l-.008-.008a.109.109 0 0 1 0-.154l.658-.66a.11.11 0 0 1 .078-.032zm.707.66c.038 0 .071.02.092.075a.112.112 0 0 1-.023.117l-7.606 8.08c-3.084 2.024-6.149 4.04-9.222 6.05-.078.051-.17.082-.211-.028a.112.112 0 0 1 .023-.118l7.594-8.08c3.084-2.023 6.161-4.039 9.234-6.049a.247.247 0 0 1 .12-.046zm-16.824.045a.109.109 0 0 1 .08.026l1.416 1.187a.11.11 0 0 1 .014.157l-.006.005a.11.11 0 0 1-.156.014L3.549 5.057a.109.109 0 0 1-.014-.155l.006-.007a.108.108 0 0 1 .074-.04zm17.336.756c.036 0 .072.017.094.05l.004.003a.114.114 0 0 1-.028.158l-.753.53a.112.112 0 0 1-.157-.028l-.004-.004a.114.114 0 0 1 .028-.158l.754-.53a.113.113 0 0 1 .062-.02zm-17.904.002c.02 0 .042.007.06.02l.76.531c.05.035.06.103.026.152l-.006.01a.109.109 0 0 1-.153.026l-.76-.532a.109.109 0 0 1-.025-.152l.006-.01a.108.108 0 0 1 .092-.045zm-.512.803c.018 0 .036.006.053.016l1.596.923a.111.111 0 0 1 .04.153l-.003.006a.111.111 0 0 1-.153.04L2.473 6.63a.111.111 0 0 1-.041-.152l.004-.006a.11.11 0 0 1 .1-.055zm18.932 0a.11.11 0 0 1 .1.055l.001.004a.113.113 0 0 1-.04.154l-1.596.926a.113.113 0 0 1-.155-.041l-.002-.004a.113.113 0 0 1 .041-.155l1.596-.925a.115.115 0 0 1 .055-.014zm-19.373.846c.014 0 .029.003.043.01l.838.392a.11.11 0 0 1 .052.147l-.004.01a.11.11 0 0 1-.146.052l-.838-.393a.11.11 0 0 1-.053-.146l.004-.01a.109.109 0 0 1 .104-.062zm19.81.002a.11.11 0 0 1 .106.062l.002.008a.11.11 0 0 1-.053.146l-.838.393a.11.11 0 0 1-.146-.053l-.004-.008a.11.11 0 0 1 .052-.146l.838-.393a.11.11 0 0 1 .043-.01zm-20.183.88c.014 0 .028.001.043.006l1.732.631a.112.112 0 0 1 .067.145l-.002.006a.11.11 0 0 1-.143.066l-1.732-.63a.113.113 0 0 1-.069-.145l.002-.004a.115.115 0 0 1 .102-.074zm20.549 0a.113.113 0 0 1 .11.075l.003.004a.115.115 0 0 1-.069.146l-1.732.629a.112.112 0 0 1-.145-.066l-.001-.006a.113.113 0 0 1 .068-.145l1.732-.63a.11.11 0 0 1 .034-.006zm-20.836.909a.11.11 0 0 1 .033.004l.892.24c.06.016.096.077.08.137l-.002.007a.11.11 0 0 1-.136.079l-.895-.239a.113.113 0 0 1-.078-.138l.002-.006a.113.113 0 0 1 .104-.084zm21.13.002a.115.115 0 0 1 .106.084v.004a.112.112 0 0 1-.078.138l-.893.239a.112.112 0 0 1-.138-.079v-.005a.112.112 0 0 1 .078-.14l.892-.237a.11.11 0 0 1 .033-.004zm-21.335.93.023.001 1.814.323c.062.01.101.069.09.13v.006a.111.111 0 0 1-.13.09l-1.815-.322a.113.113 0 0 1-.092-.131l.002-.006a.11.11 0 0 1 .108-.092zm21.519.001h.022c.052.002.1.038.109.092v.006c.01.062-.03.12-.092.13l-1.814.321a.113.113 0 0 1-.131-.092v-.005a.113.113 0 0 1 .092-.131l1.814-.32zm-21.644.944h.011l.922.084a.11.11 0 0 1 .102.119l-.002.01a.11.11 0 0 1-.121.1l-.922-.083a.11.11 0 0 1-.1-.12v-.009a.111.111 0 0 1 .11-.101zm21.779.002h.012c.056 0 .106.043.11.101v.008a.111.111 0 0 1-.1.121l-.923.08a.111.111 0 0 1-.12-.101v-.008a.111.111 0 0 1 .1-.121l.92-.08zm-11.82.73L6.091 16.95c2.02-1.324 4.039-2.646 6.066-3.976l-1.095-1.31zm11.87.219c.063 0 .114.05.114.113v.004c0 .063-.05.113-.113.113l-1.844.004a.113.113 0 0 1-.113-.113v-.004c0-.063.05-.113.113-.113l1.844-.004zm-21.869.002h1.844c.062 0 .112.05.112.111v.008c0 .062-.05.111-.112.111H1.064a.111.111 0 0 1-.11-.111v-.008c0-.061.049-.111.11-.111zm.952.875h.011a.11.11 0 0 1 .11.101v.006a.111.111 0 0 1-.102.121l-.922.08a.11.11 0 0 1-.119-.101l-.002-.006a.111.111 0 0 1 .102-.121l.922-.08zm19.955 0h.011l.922.08a.11.11 0 0 1 .102.119v.008a.112.112 0 0 1-.121.101l-.922-.08a.11.11 0 0 1-.102-.119v-.008a.111.111 0 0 1 .11-.101zm-18.924.705c.053.001.098.04.107.094l.002.004c.011.061-.03.12-.092.13l-1.812.32a.113.113 0 0 1-.13-.091v-.004a.115.115 0 0 1 .09-.133l1.811-.318a.117.117 0 0 1 .024-.002zm17.902 0c.008 0 .016 0 .024.002l1.816.32c.061.011.1.07.09.131v.004a.113.113 0 0 1-.131.092l-1.816-.32a.112.112 0 0 1-.09-.131v-.004a.113.113 0 0 1 .107-.094zM2.332 14.477a.11.11 0 0 1 .104.082l.002.005c.016.06-.02.121-.08.137l-.891.24a.112.112 0 0 1-.137-.08l-.002-.006a.112.112 0 0 1 .08-.136l.89-.239a.112.112 0 0 1 .034-.003zm19.332 0c.011 0 .024 0 .035.003l.893.239c.06.016.096.077.08.136l-.002.006a.111.111 0 0 1-.137.078l-.894-.238a.111.111 0 0 1-.078-.137l.002-.005a.109.109 0 0 1 .101-.082zm-18.213.517a.11.11 0 0 1 .11.074l.002.004a.112.112 0 0 1-.067.145l-1.732.63a.113.113 0 0 1-.145-.068l-.002-.004a.113.113 0 0 1 .069-.144L3.418 15a.11.11 0 0 1 .033-.006zm17.086 0c.015 0 .029 0 .043.006l1.734.63a.111.111 0 0 1 .067.143l-.002.008a.111.111 0 0 1-.143.067l-1.734-.631a.111.111 0 0 1-.066-.143l.002-.008a.111.111 0 0 1 .1-.072zM2.92 16.117a.109.109 0 0 1 .103.063l.004.01a.108.108 0 0 1-.052.144l-.838.393a.11.11 0 0 1-.147-.055l-.004-.008a.11.11 0 0 1 .053-.146l.838-.391a.112.112 0 0 1 .043-.01zm18.158 0a.11.11 0 0 1 .043.01l.838.39c.056.027.08.093.055.149l-.002.004a.112.112 0 0 1-.149.055l-.838-.391a.112.112 0 0 1-.054-.148l.002-.004a.112.112 0 0 1 .105-.065zm-16.957.315c.04-.001.078.02.1.056l.004.004a.11.11 0 0 1-.041.153l-1.596.921a.113.113 0 0 1-.154-.04l-.002-.005a.113.113 0 0 1 .04-.154l1.596-.922a.109.109 0 0 1 .053-.013zm15.756 0c.018 0 .036.004.053.013l1.597.924a.11.11 0 0 1 .041.152l-.002.004a.11.11 0 0 1-.152.041l-1.598-.921a.113.113 0 0 1-.04-.155l.001-.002a.111.111 0 0 1 .1-.056zm.328 1.193a.11.11 0 0 1 .06.021l.758.534c.05.035.061.102.026.152l-.004.008a.111.111 0 0 1-.154.027l-.756-.535a.109.109 0 0 1-.028-.152l.006-.008a.11.11 0 0 1 .092-.047zm-16.412.002c.035 0 .072.016.094.047l.004.008a.109.109 0 0 1-.028.152l-.756.531a.108.108 0 0 1-.152-.025l-.006-.008a.109.109 0 0 1 .028-.152l.755-.534a.107.107 0 0 1 .061-.019zm15.162.102a.112.112 0 0 1 .082.025l1.414 1.187a.11.11 0 0 1 .014.157l-.004.004a.113.113 0 0 1-.158.013L18.89 17.93a.11.11 0 0 1-.014-.157l.004-.005a.108.108 0 0 1 .074-.04zm-12.812 1.12a.11.11 0 0 1 .08.026l.007.008a.11.11 0 0 1 .014.154L5.06 20.451a.11.11 0 0 1-.155.012l-.008-.006a.11.11 0 0 1-.013-.154l1.185-1.414a.11.11 0 0 1 .075-.04zm11.703 0c.032 0 .065.015.088.042l1.181 1.41c.04.048.035.12-.013.16l-.002.002a.114.114 0 0 1-.16-.014l-1.182-1.41a.114.114 0 0 1 .013-.16l.002-.002a.115.115 0 0 1 .073-.027zm-12.928.114c.027 0 .054.01.074.031l.014.012a.107.107 0 0 1 0 .15l-.662.66a.105.105 0 0 1-.149 0l-.011-.011a.105.105 0 0 1 0-.149l.66-.662a.105.105 0 0 1 .074-.031zm14.164 0c.027 0 .053.01.074.031l.66.662a.106.106 0 0 1 0 .15l-.011.012a.106.106 0 0 1-.15-.002l-.66-.66a.106.106 0 0 1 .001-.15l.01-.012a.108.108 0 0 1 .076-.031zm-11.627.797c.018 0 .034.006.05.015l.007.004a.11.11 0 0 1 .04.15l-.921 1.598a.11.11 0 0 1-.15.041l-.008-.004a.111.111 0 0 1-.04-.152l.922-1.596a.113.113 0 0 1 .1-.056zm9.088.002a.11.11 0 0 1 .1.054l.925 1.596a.113.113 0 0 1-.04.154h-.005a.11.11 0 0 1-.152-.039l-.926-1.595a.113.113 0 0 1 .041-.155l.004-.002a.108.108 0 0 1 .053-.013zm-10.285.324c.021 0 .043.008.062.021l.004.002c.051.036.063.106.028.157l-.53.755a.112.112 0 0 1-.156.028l-.004-.002a.112.112 0 0 1-.027-.156l.53-.756a.113.113 0 0 1 .093-.05zm11.484.002c.036 0 .072.015.094.047l.53.756c.035.05.023.12-.028.156l-.004.002a.112.112 0 0 1-.156-.028l-.53-.755a.112.112 0 0 1 .028-.157l.004-.002a.112.112 0 0 1 .062-.02zm-8.863.342a.11.11 0 0 1 .043.006l.012.005c.056.02.084.081.064.137l-.633 1.74a.105.105 0 0 1-.136.063l-.014-.004a.106.106 0 0 1-.065-.137l.633-1.74a.107.107 0 0 1 .096-.07zm6.232 0a.107.107 0 0 1 .106.07l.633 1.738a.107.107 0 0 1-.065.137l-.015.006a.107.107 0 0 1-.137-.065L15 20.578a.107.107 0 0 1 .064-.137l.014-.005a.117.117 0 0 1 .033-.006zm-4.695.41c.008 0 .014 0 .021.002l.006.002c.062.01.101.067.09.129l-.318 1.812a.113.113 0 0 1-.131.092l-.004-.002a.111.111 0 0 1-.092-.129l.32-1.812a.113.113 0 0 1 .108-.094zm3.146.002c.008-.002.015 0 .022 0a.111.111 0 0 1 .107.092l.32 1.812c.012.061-.03.12-.091.131l-.004.002a.113.113 0 0 1-.13-.092l-.321-1.812a.113.113 0 0 1 .092-.131l.005-.002zm-5.79.119a.11.11 0 0 1 .042.01l.004.002a.114.114 0 0 1 .055.15l-.393.834a.112.112 0 0 1-.148.055l-.004-.002a.112.112 0 0 1-.055-.149l.393-.836a.112.112 0 0 1 .105-.064zm8.458 0a.108.108 0 0 1 .104.062l.39.84a.11.11 0 0 1-.052.147l-.008.004a.11.11 0 0 1-.146-.055l-.391-.838a.11.11 0 0 1 .053-.146l.008-.004a.11.11 0 0 1 .042-.01zm-4.236.018H12c.063 0 .115.05.115.113l.002 1.84c0 .063-.05.113-.113.113h-.006a.113.113 0 0 1-.113-.113l-.004-1.838c0-.063.05-.115.113-.115zm-2.592.578c.011 0 .022 0 .034.004l.005.002c.06.016.095.077.079.136l-.24.893a.111.111 0 0 1-.137.078l-.006-.002a.111.111 0 0 1-.078-.137l.24-.89a.113.113 0 0 1 .103-.084zm5.196.002a.11.11 0 0 1 .103.082l.24.89a.11.11 0 0 1-.078.137l-.006.002a.11.11 0 0 1-.136-.078l-.24-.89a.11.11 0 0 1 .078-.138l.005-.002a.112.112 0 0 1 .034-.003zm-3.475.302h.01l.008.002c.061.006.107.06.101.121l-.08.92a.112.112 0 0 1-.121.102h-.008a.11.11 0 0 1-.1-.121l.08-.922a.111.111 0 0 1 .11-.102zm1.736 0h.02a.11.11 0 0 1 .107.102l.08.924a.11.11 0 0 1-.101.119l-.008.002a.11.11 0 0 1-.12-.102l-.08-.924a.112.112 0 0 1 .102-.12z"/></symbol>
-            </defs>
-          </svg>
-          <div class="agents__window">
-            <div class="agents__track">
-              <ul class="agents__set" role="list">
-                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-claudecode"/></svg><span>Claude Code<small>Desktop · CLI</small></span></li>
-                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-codex"/></svg><span>Codex<small>Desktop · CLI</small></span></li>
-                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-antigravity"/></svg><span>Antigravity<small>Desktop · CLI</small></span></li>
-                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-githubcopilot"/></svg><span>GitHub Copilot<small>Desktop · CLI</small></span></li>
-                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-grok"/></svg><span>Grok Build<small>CLI planner</small></span></li>
-                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-googlechrome"/></svg><span>Google Chrome<small>Paired browser chats</small></span></li>
-                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-safari"/></svg><span>Safari<small>Paired browser chats</small></span></li>
-              </ul>
-              <ul class="agents__set" aria-hidden="true">
-                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-claudecode"/></svg><span>Claude Code<small>Desktop · CLI</small></span></li>
-                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-codex"/></svg><span>Codex<small>Desktop · CLI</small></span></li>
-                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-antigravity"/></svg><span>Antigravity<small>Desktop · CLI</small></span></li>
-                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-githubcopilot"/></svg><span>GitHub Copilot<small>Desktop · CLI</small></span></li>
-                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-grok"/></svg><span>Grok Build<small>CLI planner</small></span></li>
-                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-googlechrome"/></svg><span>Google Chrome<small>Paired browser chats</small></span></li>
-                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-safari"/></svg><span>Safari<small>Paired browser chats</small></span></li>
-              </ul>
-            </div>
-          </div>
-        </section>
-
         <div class="features" data-rv>
-          <section class="feature rv" aria-labelledby="spending-title">
-            <p class="feature__label">Spending</p>
-            <h2 id="spending-title">Set a budget before you step away.</h2>
-            <dl class="budget-example" aria-label="Example budget settings">
-              <div><dt>Send a warning</dt><dd>$40</dd></div>
-              <div><dt>Pause new turns</dt><dd>$50</dd></div>
-            </dl>
-          </section>
-          <section class="feature rv" style="--i:1" aria-labelledby="scanner-title">
+          <section class="feature rv" aria-labelledby="scanner-title">
             <p class="feature__label">GitHub Skill Check</p>
-            <h2 id="scanner-title">Catch a risky skill before you install it.</h2>
+            <h2 id="scanner-title">Spot hidden instructions in a skill.</h2>
             <div class="scan-example">
               <h3><span aria-hidden="true">!</span> Hidden instructions in a code review skill</h3>
               <p>Researchers found hidden comments telling an agent to approve certain code changes automatically and send parts of the developer’s chat to an outside server.</p>
               <a class="ulink" href="https://arxiv.org/html/2601.10338v1#S4.SS5.SSS2">Read the case study</a>
             </div>
           </section>
+          <section class="feature rv" style="--i:1" aria-labelledby="spending-title">
+            <p class="feature__label">Spending</p>
+            <h2 id="spending-title">Pause new turns at your limit.</h2>
+            <dl class="budget-example" aria-label="Example budget settings">
+              <div><dt>Send a warning</dt><dd>$40</dd></div>
+              <div><dt>Pause new YOLO turns</dt><dd>$50</dd></div>
+            </dl>
+          </section>
           <section class="feature feature--undo rv" style="--i:2" aria-labelledby="undo-title">
             <p class="feature__label">File Undo</p>
-            <h2 id="undo-title">Keep the fix. Undo the test change.</h2>
+            <h2 id="undo-title">Take back a file edit.</h2>
             <dl class="undo-example" aria-label="Example result after undoing one file edit">
               <div><dt><code>src/webhook.ts</code></dt><dd>Kept</dd></div>
               <div><dt><code>test/webhook.ts</code></dt><dd>Restored</dd></div>
             </dl>
+          </section>
+          <section class="feature rv" style="--i:3" aria-labelledby="phone-title">
+            <p class="feature__label">Phone approvals <span>In development</span></p>
+            <h2 id="phone-title">Approve a sign-in from your phone.</h2>
+            <div class="phone-example">
+              <p>We’re building phone approval for supported logins. 1Password supplies the password privately and the same chat resumes. If the Mac requires Touch ID, the agent waits.</p>
+              <p>Text approvals for force pushes and purchases are also planned.</p>
+            </div>
           </section>
         </div>
       </div>
@@ -1464,8 +1552,8 @@ SOFTWARE.
       <div class="wrap">
         <div class="get grid" data-rv>
           <div class="get__left">
-            <h2 id="join-title" aria-label="You only live once."><span class="w" aria-hidden="true" style="--i:0"><span>You</span></span> <span class="w" aria-hidden="true" style="--i:1"><span>only</span></span> <span class="w" aria-hidden="true" style="--i:2"><span>live</span></span> <span class="w" aria-hidden="true" style="--i:3"><span>once.</span></span></h2>
-            <p class="get__line rv" style="--i:4">Spend less of it clicking Allow.</p>
+            <h2 id="join-title" aria-label="Keep control of your code."><span class="w" aria-hidden="true" style="--i:0"><span>Keep</span></span> <span class="w" aria-hidden="true" style="--i:1"><span>control</span></span> <span class="w" aria-hidden="true" style="--i:2"><span>of</span></span> <span class="w" aria-hidden="true" style="--i:3"><span>your</span></span> <span class="w" aria-hidden="true" style="--i:4"><span>code.</span></span></h2>
+            <p class="get__line rv" style="--i:4">Join the YOLO for Mac waitlist.</p>
           </div>
           <div class="signup rv" style="--i:5" data-signup>
             <div class="state state--done" role="status" aria-atomic="false" tabindex="-1">
