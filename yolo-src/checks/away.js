@@ -1,0 +1,23 @@
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch();
+  for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    const ctx = await b.newContext({ viewport: vp, reducedMotion: 'no-preference' });
+    const p = await ctx.newPage();
+    await p.goto((process.env.YOLO_BASE || 'http://localhost:8765') + '/yolo/', { waitUntil: 'networkidle' });
+    await p.waitForTimeout(400);
+    const st = () => p.evaluate(() => ({ away: document.querySelector('.demo').classList.contains('is-away'), running: document.getAnimations().filter(a => a.playState === 'running').length, paused: document.getAnimations().filter(a => a.playState === 'paused').length }));
+    const a = await st();
+    await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(400);
+    const c = await st();
+    await p.evaluate(() => document.querySelector('.stage').scrollIntoView()); await p.waitForTimeout(400);
+    const e = await st();
+    // keyboard: focus on the play-all control brings the picture into view
+    await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(200);
+    await p.focus('#email-2'); await p.keyboard.press('Shift+Tab'); await p.waitForTimeout(300);
+    const f = await p.evaluate(() => { const r = document.querySelector('.stage').getBoundingClientRect(); return { active: document.activeElement.id, visiblePx: Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(0, r.top)), vh: innerHeight }; });
+    console.log(vp.width, 'at top', JSON.stringify(a), '| at footer', JSON.stringify(c), '| back', JSON.stringify(e), '| shift+tab', JSON.stringify(f));
+    await ctx.close();
+  }
+  await b.close();
+})();

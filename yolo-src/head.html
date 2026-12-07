@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- The policy below names the one script on this page by its hash. If you edit that script, put its new
+       sha256 here, or the browser will skip it; the form still works without it, as a plain form post. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '{{SCRIPT_HASH}}'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src {{ENDPOINT_ORIGIN}}; form-action 'self' {{ENDPOINT_ORIGIN}}; base-uri 'none'">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0a09">
+  <title>{{META_TITLE}}</title>
+  <meta name="description" content="{{META_DESCRIPTION}}">
+  <link rel="canonical" href="https://www.millenniumresearch.ai/yolo/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="YOLO">
+  <meta property="og:url" content="https://www.millenniumresearch.ai/yolo/">
+  <meta property="og:title" content="{{META_TITLE}}">
+  <meta property="og:description" content="{{META_DESCRIPTION}}">
+  <meta property="og:image" content="https://www.millenniumresearch.ai/yolo/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{OG_ALT}}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="/yolo/favicon.png">
+  <link rel="preload" href="/yolo/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script>{{SCRIPT}}</script>
+  <style>
+@font-face { font-family: "IBM Plex Sans"; src: url("/yolo/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("/yolo/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); font-style: normal; font-weight: 500; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/yolo/fonts/ibm-plex-mono-latin-300-normal.woff2") format("woff2"); font-style: normal; font-weight: 300; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/yolo/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+

@@ -1,0 +1,96 @@
+# The YOLO waitlist page: sources
+
+`/yolo/` and `/yolo/leave/` are built from the parts in this folder. Nothing in here is served:
+`.vercelignore` leaves the folder out of the site. The site has no build step, so the built
+files in `yolo/` are committed next to these sources.
+
+## Change something
+
+| To change | Edit |
+| --- | --- |
+| Any words on either page, the questions, the share text | `copy.py` |
+| Colours, spacing, type, motion | `page.css` (the palette and spacing are at the top) |
+| The page's structure and the illustration | `body.html`, `part-mb.html`, `part-defs.html`, `head.html` |
+| What the form does | `script.js` |
+| The remove-me page | `leave.html`, `leave.js` |
+
+Then build, from the repository root:
+
+```bash
+python3 yolo-src/build.py
+```
+
+That rewrites `yolo/index.html`, `yolo/leave/index.html` and `yolo/favicon.png`. Each page names
+its one script by a hash in its Content-Security-Policy tag; the build works the hash out again,
+so a change to a script needs nothing else. Commit the built files together with the sources.
+
+The share image, `yolo/og.png`, is drawn from the page itself, so it needs the page served and
+Node with Playwright (`npm i playwright`, then `npx playwright install chromium`):
+
+```bash
+python3 -m http.server 8765
+```
+
+```bash
+python3 yolo-src/build.py --og=http://localhost:8765/yolo/
+```
+
+To look at a change without touching `yolo/`, build a copy and serve its parent folder (the
+pages ask for `/yolo/fonts/...`, so the copy has to sit in a folder named `yolo`):
+
+```bash
+python3 yolo-src/build.py /tmp/preview/yolo
+```
+
+## The illustration
+
+The desktop at the top of the page is HTML and CSS: no video, no image, no script. It loops
+every 20 seconds (`--loop` in `page.css`).
+
+- An element with `--at:<how>-<NN>` arrives at NN percent of the loop. `how` is one of `at`
+  (fades up), `on` (cuts in), `ty` (typed out), `bb` (a chat bubble), `sl` (shuts in from the
+  right). `build.py` writes the keyframes for every moment it finds in `body.html`.
+- `--cl:<what>-<NN>` is the mark's two brackets around a word: `clamp` closes on it, `free`
+  lets it go.
+- The four captions under the desktop are radio buttons. Choosing one holds the picture on
+  that moment; Pause freezes the loop. Both work with scripts off.
+- With reduced motion asked for, nothing on the page moves and the desktop shows its last frame.
+
+## The mark
+
+The `<>` mark is two strokes, written once in `build.py` (`MARK`, with `MARK_L` and `MARK_R` for
+one bracket at a time) and in `favicon.svg`. To swap in another drawing, replace the two `d`
+values and keep the two paths and their class names (`mk__l`, `mk__r`): every animation moves the
+brackets separately. `favicon.png` is `favicon.svg` at 128 pixels.
+
+## Checks
+
+They need Node with Playwright and the page served on port 8765 from the repository root (see
+above). The form checks answer the page's requests themselves; nothing reaches the live backend.
+
+```bash
+bash yolo-src/checks/run.sh
+```
+
+About four minutes: the form's states at two sizes, the remove-me page, Pause, the keyboard,
+216 caption clicks that must not move the page (scripts on and off), and 21 widths with nothing
+outside the viewport. Three more look at one thing each:
+
+```bash
+node yolo-src/checks/modes.js http://localhost:8765 /tmp/yolo-modes
+```
+
+```bash
+node yolo-src/checks/contrast.js http://localhost:8765
+```
+
+```bash
+node yolo-src/checks/caret.js http://localhost:8765/yolo/
+```
+
+`modes.js` is reduced motion and scripts off (everything visible, nothing moving, no request
+leaves the machine). `contrast.js` measures every piece of text against what is painted behind
+it. `caret.js` measures alignment at 20 widths. `checks/look.js` takes one picture of the page in
+a chosen state; its options are at the top of the file.
+
+The backend is in `supabase/`, with its own README.

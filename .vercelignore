@@ -1,2 +1,4 @@
 # The waitlist backend (Edge Function source, SQL, notes) is not part of the website.
 supabase
+# Nor are the sources and checks the /yolo/ pages are built from.
+yolo-src

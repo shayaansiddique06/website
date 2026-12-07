@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- The policy below names the one script on this page by its hash. If you edit that script, put its new
+       sha256 here, or the browser will skip it and the page will show its no-script instructions. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '{{SCRIPT_HASH}}'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src {{ENDPOINT_ORIGIN}}; form-action 'none'; base-uri 'none'">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0a09">
+  <title>{{LEAVE_TITLE}}</title>
+  <link rel="icon" type="image/png" href="/yolo/favicon.png">
+  <link rel="preload" href="/yolo/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <script>{{SCRIPT}}</script>
+  <style>
+@font-face { font-family: "IBM Plex Sans"; src: url("/yolo/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; src: url("/yolo/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); font-style: normal; font-weight: 500; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url("/yolo/fonts/ibm-plex-mono-latin-300-normal.woff2") format("woff2"); font-style: normal; font-weight: 300; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  --paper: #0b0a09; --ink: #f1ece5; --ink-2: #b9b1a7; --ink-3: #91897f; --rule: #2e2a27; --peach: #d6a28c; --peach-2: #ab8472;
+  --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+  --r-s: 6px; --nav: 72px; --gutter: 32px;
+  --sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background: var(--paper); }
+body { margin: 0; min-height: 100vh; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+h1, p { margin: 0; }
+h1 { font-weight: 400; text-wrap: balance; }
+p { text-wrap: pretty; }
+a { color: inherit; }
+svg { display: block; }
+button { font: inherit; color: inherit; }
+::selection { background: var(--peach); color: var(--paper); }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+.wrap { width: min(1184px, 100% - 2 * var(--gutter)); margin-inline: auto; }
+.nav { height: var(--nav); }
+.nav .wrap { height: 100%; display: flex; align-items: center; }
+.brand { display: inline-flex; align-items: center; gap: 9px; margin-left: -2px; text-decoration: none; }
+.brand__tile { display: grid; place-items: center; width: 24px; height: 28px; }
+.brand__tile svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.brand__tile path { transition: transform .32s cubic-bezier(.2, .7, .2, 1); }
+.brand:hover .mk__l { transform: translateX(-2px); }
+.brand:hover .mk__r { transform: translateX(2px); }
+.brand__word { font: 300 1.5rem/1 var(--mono); letter-spacing: -.07em; padding-bottom: 2px; }
+.leave { padding: var(--s8) 0; }
+.leave h1 { max-width: 12em; margin-left: -.03em; font-size: clamp(2.5rem, 6vw, 4.5rem); line-height: .98; letter-spacing: -.04em; }
+.leave p { max-width: 30em; margin-top: var(--s5); font-size: 1.1875rem; line-height: 1.5; color: var(--ink-2); }
+.leave .small { font-size: 1rem; }
+.btn { display: inline-flex; align-items: center; justify-content: center; height: 52px; margin-top: var(--s6); padding: 0 var(--s5); border: 0; border-radius: var(--r-s); background: var(--peach); color: var(--paper); font-weight: 500; font-size: 1rem; white-space: nowrap; cursor: pointer; text-decoration: none; transition: background-color .2s, transform .22s cubic-bezier(.2, .7, .2, 1); }
+.btn:hover { background: var(--ink); transform: translateY(-1px); }
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: var(--r-s); }
+.btn[aria-busy="true"] { cursor: progress; background: var(--peach-2); }
+.err { font-weight: 500; color: var(--ink) !important; }
+.err::before { content: "!"; content: "!" / ""; display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: var(--s2); border-radius: 50%; background: var(--peach); color: var(--paper); font: 500 .75rem/1 var(--sans); vertical-align: 2px; }
+[data-when] { display: none; }
+[data-when]:focus { outline: none; }
+html[data-state="ready"] [data-when="ready"],
+html[data-state="done"] [data-when="done"],
+html[data-state="missing"] [data-when="missing"],
+html:not([data-state]) [data-when="plain"] { display: block; }
+@media (max-width: 719px) {
+  :root { --gutter: 20px; --nav: 64px; }
+  body { font-size: 1rem; }
+  .leave { padding: var(--s7) 0; }
+  .leave p { font-size: 1.0625rem; }
+  .btn { width: 100%; }
+}
+/* the mark opens when the page does, and blinks when the pointer or the keyboard reaches the home link */
+@media (prefers-reduced-motion: no-preference) {
+  .brand .mk__l { animation: shut-l .7s cubic-bezier(.3, 1.5, .45, 1) .12s backwards; }
+  .brand .mk__r { animation: shut-r .7s cubic-bezier(.3, 1.5, .45, 1) .12s backwards; }
+  .brand:hover .mk__l, .brand:focus-visible .mk__l { animation: shut-l .7s cubic-bezier(.3, 1.5, .45, 1) .12s backwards, blink-l .46s cubic-bezier(.2, .7, .2, 1); }
+  .brand:hover .mk__r, .brand:focus-visible .mk__r { animation: shut-r .7s cubic-bezier(.3, 1.5, .45, 1) .12s backwards, blink-r .46s cubic-bezier(.2, .7, .2, 1); }
+}
+@keyframes shut-l { from { transform: translateX(2.5px); } }
+@keyframes shut-r { from { transform: translateX(-2.5px); } }
+@keyframes blink-l { 35% { transform: translateX(2.5px); } }
+@keyframes blink-r { 35% { transform: translateX(-2.5px); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+@media (forced-colors: active) { .btn { border: 1px solid ButtonText; } }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="/yolo/" aria-label="YOLO">
+        <span class="brand__tile">{{MARK}}</span>
+        <span class="brand__word" aria-hidden="true">yolo</span>
+      </a>
+    </div>
+  </header>
+  <main class="leave">
+    <div class="wrap">
+      <div data-when="ready">
+        <h1>{{LEAVE_HEADING}}</h1>
+        <p>{{LEAVE_BODY}}</p>
+        <button class="btn" type="button" data-remove>{{LEAVE_BUTTON}}</button>
+        <p class="small err" role="alert" data-error hidden>{{LEAVE_FAILED}}</p>
+      </div>
+      <div data-when="done" role="status" tabindex="-1">
+        <h1>{{LEAVE_DONE_HEADING}}</h1>
+        <p>{{LEAVE_DONE}}</p>
+        <a class="btn" href="/yolo/">Back to YOLO</a>
+      </div>
+      <div data-when="missing">
+        <h1>{{LEAVE_MISSING_HEADING}}</h1>
+        <p>{{LEAVE_MISSING}}</p>
+        <a class="btn" href="/yolo/">Back to YOLO</a>
+      </div>
+      <div data-when="plain">
+        <h1>{{LEAVE_HEADING}}</h1>
+        <p>{{LEAVE_PLAIN}}</p>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -22,7 +22,7 @@ Unsubscribe button that mail apps show next to the sender does the same, in one 
 
 | Thing | Where |
 |---|---|
-| The page | `yolo/index.html`, `yolo/leave/index.html` |
+| The page | `yolo/index.html`, `yolo/leave/index.html` (built from `yolo-src/`) |
 | The endpoint | Supabase project `yolo-waitlist`, Edge Function `waitlist` |
 | The data | Same project, schema `waitlist` (not reachable through the Data API) |
 | Email | Resend, sending domain `millenniumresearch.ai` |
@@ -211,9 +211,14 @@ share-image addresses. Emails already sent keep the old remove link, so leave a 
 `/yolo/leave/` that passes the `?t=...` part on to the new address. If the Supabase project changes, update the endpoint in both pages: the
 form's `action`, the script, and the Content-Security-Policy tag.
 
+The two pages are built from the parts in `yolo-src/` (its README says how): change the words,
+the look or the script there and run `python3 yolo-src/build.py`, rather than editing the built
+files.
+
 Each page carries one script, and the Content-Security-Policy tag in its `<head>` names that
 script by a hash. Edit the script and the hash has to change with it, or browsers skip the script
-and the form falls back to a plain page reload. This prints the new value for a page:
+and the form falls back to a plain page reload. The build does this for you. If you ever edit a
+built page by hand, this prints the new value for it:
 
 ```bash
 python3 -c "import re,base64,hashlib,sys;s=re.search(r'<script>(.*?)</script>',open(sys.argv[1],encoding='utf-8').read(),re.S).group(1);print('sha256-'+base64.b64encode(hashlib.sha256(s.encode()).digest()).decode())" yolo/index.html
