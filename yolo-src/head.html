@@ -29,4 +29,7 @@
 @font-face { font-family: "IBM Plex Sans"; src: url("/yolo/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); font-style: normal; font-weight: 500; font-display: swap; }
 @font-face { font-family: "IBM Plex Mono"; src: url("/yolo/fonts/ibm-plex-mono-latin-300-normal.woff2") format("woff2"); font-style: normal; font-weight: 300; font-display: swap; }
 @font-face { font-family: "IBM Plex Mono"; src: url("/yolo/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+/* What the headline is set in if its typeface does not arrive: a face already on the machine, scaled
+   to be no wider than Plex and to sit on the same baseline, so the line still fits its column. */
+@font-face { font-family: "Plex stand-in"; src: local("Arial"), local("Liberation Sans"), local("Arimo"), local("Helvetica Neue"), local("Helvetica"), local("Nimbus Sans"), local("FreeSans"); size-adjust: 94%; ascent-override: 109%; descent-override: 29.3%; line-gap-override: 0%; }
 

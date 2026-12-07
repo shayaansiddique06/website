@@ -72,7 +72,7 @@ def keyframes(css, body):
 
 # words in their own windows, so a line can rise into place word by word
 def words(s):
-    return ' '.join('<span class="w" style="--i:%d"><span>%s</span></span>'%(i,w) for i,w in enumerate(s.split(' ')))
+    return ' '.join('<span class="w" aria-hidden="true" style="--i:%d"><span>%s</span></span>'%(i,w) for i,w in enumerate(s.split(' ')))
 
 def steps():
     out=[]
@@ -97,7 +97,8 @@ def page():
       '{{ERROR_INVALID}}':c.ERROR_INVALID,'{{ERROR_RATE}}':c.ERROR_RATE,'{{ERROR_FAILED}}':c.ERROR_FAILED,
       '{{STAGE_LABEL}}':html.escape(c.STAGE_LABEL,quote=True),'{{DEMO_NOTE}}':c.DEMO_NOTE,
       '{{MB}}':mb,'{{STEPS}}':steps(),'{{SPECS}}':specs,'{{FAQ}}':faq,
-      '{{CLOSING_HEADING}}':words(c.CLOSING_HEADING),'{{CLOSING_LINE}}':closing_line,'{{FOOTER_NOTE}}':c.FOOTER_NOTE,
+      '{{CLOSING_HEADING}}':words(c.CLOSING_HEADING),'{{CLOSING_PLAIN}}':html.escape(c.CLOSING_HEADING,quote=True),
+      '{{CLOSING_LINE}}':closing_line,'{{FOOTER_NOTE}}':c.FOOTER_NOTE,
       '{{ENDPOINT}}':ENDPOINT,'{{MARK}}':MARK,'{{MARK_L}}':MARK_L,'{{MARK_R}}':MARK_R,
       '{{PAUSE_WORD}}':c.DEMO_PAUSE[0],'{{PAUSE_NAME}}':c.DEMO_PAUSE[1],'{{PLAY_WORD}}':c.DEMO_PLAY[0],'{{PLAY_NAME}}':c.DEMO_PLAY[1],
     }
@@ -153,3 +154,4 @@ if OG:
     print((r.stdout or r.stderr).strip()[:300])
 print(OUT+'/index.html', len(out.encode()), 'bytes', digest)
 print(OUT+'/leave/index.html', len(lv.encode()), 'bytes')
+if OG and r.returncode: sys.exit('The share image was not drawn. Is the page being served at '+OG+' ?')

@@ -36,6 +36,10 @@ const check = (name, ok, extra) => { ok ? pass++ : fail++; console.log((ok ? 'ok
       check(`${tag}: arrow up from Play lands on Pause, with a visible ring`, k.id === 'demo-pause' && k.checked && k.outline === 'solid' && k.inView, k);
       await p.keyboard.press('ArrowDown'); await p.waitForTimeout(100);
       check(`${tag}: arrow down returns to Play`, await p.evaluate(() => document.activeElement.id === 'demo-auto' && document.activeElement.checked));
+      // Space and Enter switch between the two, from either of them
+      const flips = [];
+      for (const key of ['Space', 'Space', 'Enter', 'Enter']) { await p.keyboard.press(key); await p.waitForTimeout(100); flips.push(await p.evaluate(() => document.querySelector('input[name=demo]:checked').id)); }
+      check(`${tag}: Space and Enter pause and play`, flips.join(' ') === 'demo-pause demo-auto demo-pause demo-auto' && await st(), flips);
       const names = await p.evaluate(() => [...document.querySelectorAll('input[name=demo]')].map(i => i.getAttribute('aria-label')));
       check(`${tag}: every control in the group has a name that starts with its visible words`, names.join(' | ') === 'Pause the illustration | Play the whole illustration | Approvals: hold the illustration on an approval | Credential files: hold the illustration on a blocked credential read | Hand-off: hold the illustration on the hand-off to a planning chat | Review and Undo: hold the illustration on the list of files touched', names);
     }

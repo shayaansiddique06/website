@@ -40,7 +40,7 @@
     // These anchors are how a plain form post reports back when scripts are off. With scripts on
     // they mean nothing, so a copied link shows the page as usual.
     if (STATES[location.hash.slice(1)] && history.replaceState) {
-      history.replaceState(null, "", location.pathname + location.search);
+      try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     }
     function text(id) { var el = d.getElementById(id); return el ? el.textContent : ""; }
     var MSG = { invalid: text("check-email"), rate: text("slow-down"), failed: text("try-again") };
@@ -72,6 +72,9 @@
           link.textContent = url;
           button.parentNode.replaceChild(link, button);
           link.focus();
+          // Selected as it arrives, so the copy keys work and the highlight shows where focus is.
+          var sel = window.getSelection && window.getSelection();
+          if (sel && sel.selectAllChildren) sel.selectAllChildren(link);
         }
         if (!navigator.clipboard) { show(); return; }
         navigator.clipboard.writeText(url).then(
@@ -93,10 +96,29 @@
     // the caption, the pause control, or the picture for the control that plays everything.
     [].forEach.call(d.querySelectorAll(".demo input[name=demo]"), function (radio) {
       radio.addEventListener("focus", function () {
-        var shown = radio.id === "demo-auto" ? d.querySelector(".stage") : radio.parentNode;
-        if (shown && shown.scrollIntoView) shown.scrollIntoView({ block: "nearest" });
+        var stage = d.querySelector(".stage");
+        var shown = radio.id === "demo-auto" ? stage : radio.parentNode;
+        if (!shown || !shown.scrollIntoView) return;
+        // The browser has just centred the caption's hidden control. If that pushed the top of the
+        // picture off screen, rest the caption on the bottom edge so the picture stays with it.
+        var caption = radio.classList.contains("demo__r");
+        shown.scrollIntoView({ block: caption && stage && stage.getBoundingClientRect().top < 0 ? "end" : "nearest" });
       });
     });
+    // Space or Enter on the playing or the paused control switches between the two, as on a video
+    // player. (As radio buttons they would answer only the arrow keys.)
+    var auto = d.getElementById("demo-auto"), pause = d.getElementById("demo-pause");
+    function flip(e) {
+      if (e.key !== " " && e.key !== "Enter") return;
+      if (getComputedStyle(pause.parentNode).display === "none") return;   // reduced motion: nothing is moving
+      e.preventDefault();
+      if (e.type === "keydown" && !e.repeat) (auto.checked ? pause : auto).checked = true;
+    }
+    if (auto && pause) [auto, pause].forEach(function (radio) {
+      radio.addEventListener("keydown", flip);
+      radio.addEventListener("keyup", flip);
+    });
+    var heard = false;
     try {
       if (io) {
         // A part that is already in view as the page loads (a tall screen) waits for the opening
@@ -108,12 +130,14 @@
           else el.classList.add("in");
         };
         var seen = new IntersectionObserver(function (entries) {
+          heard = true;
           entries.forEach(function (entry) {
             if (entry.isIntersecting) { arrive(entry.target); seen.unobserve(entry.target); }
           });
         }, { rootMargin: "0px 0px -8% 0px" });
         // The name at the foot of the page waits until nearly half of it is showing.
         var late = new IntersectionObserver(function (entries) {
+          heard = true;
           entries.forEach(function (entry) {
             if (entry.isIntersecting) { arrive(entry.target); late.unobserve(entry.target); }
           });
@@ -123,12 +147,19 @@
         });
       }
     } catch (e) { root.classList.remove("rv"); }
+    // An observer reports once as soon as it starts watching. If a second after the first frame
+    // neither has, nothing would ever arrive, so show everything.
+    if (io && window.requestAnimationFrame) requestAnimationFrame(function () {
+      setTimeout(function () { if (!heard) root.classList.remove("rv"); }, 1000);
+    });
     // Rest the loop while the illustration is off screen.
     var demo = d.querySelector(".demo");
-    if (demo && window.IntersectionObserver) {
-      new IntersectionObserver(function (entries) {
-        demo.classList.toggle("is-away", !entries[entries.length - 1].isIntersecting);
-      }).observe(demo);
+    if (demo && io) {
+      try {
+        new IntersectionObserver(function (entries) {
+          demo.classList.toggle("is-away", !entries[entries.length - 1].isIntersecting);
+        }).observe(demo);
+      } catch (e) {}
     }
 
     [].forEach.call(d.querySelectorAll("form.join"), function (form) {

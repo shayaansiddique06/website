@@ -137,6 +137,17 @@ Nothing in this folder sends the launch email. You write it and send it yourself
 same Resend account. It is the one message here that the rules for commercial email apply to in
 full (CAN-SPAM in the US, CASL in Canada). This is a checklist, not legal advice.
 
+Before you send it, check that no confirmation is still waiting:
+
+```sql
+select count(*) from waitlist.signups where confirm_status = 'pending';
+```
+
+It should print 0. After a long stop the waiting confirmations go out at `max_confirm_per_hour`
+(60 as set up), and at most 100 a day on Resend's free plan, out of the same allowance as the
+launch email. If the launch email goes out while some are still waiting, those people get it
+first and then a confirmation telling them that one more email is on its way.
+
 1. Write into the email itself who it is from and a real postal address. The `postal_address`
    setting does not do this for you: it only adds a line to confirmations.
 2. Export the list:

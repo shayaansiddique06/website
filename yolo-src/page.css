@@ -70,7 +70,9 @@ button, input, textarea { font: inherit; color: inherit; }
 ::selection { background: var(--peach); color: var(--bg); }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
 
-.wrap { width: min(1184px, 100% - 2 * var(--gutter)); margin-inline: auto; }
+/* The column. The headline and the name in the footer are sized from the window's width (100vw),
+   which counts a scrollbar that takes up room, so the column they have to fill is measured the same way. */
+.wrap { width: min(1184px, 100vw - 2 * var(--gutter), 100%); margin-inline: auto; }
 .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); }
 .vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
@@ -126,7 +128,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .hero__grid > * { grid-column: 1 / -1; min-width: 0; }
 .hero h1 { grid-row: 1; }
 /* the hook is as wide as the page allows; the brackets that open it are only there while it loads */
-.hook { position: relative; display: block; width: fit-content; font-size: var(--hook); line-height: .94; letter-spacing: -.045em; margin: 0 -.06em 0 -.03em; }
+.hook { position: relative; display: block; width: fit-content; font-family: "IBM Plex Sans", "Plex stand-in", var(--sans); font-size: var(--hook); line-height: .94; letter-spacing: -.045em; margin: 0 -.06em 0 -.03em; }
 .hook__t { display: block; }
 /* two covers the colour of the page, each with one bracket on its inner edge: they start shut over the
    middle of the hook and slide apart. One transform moves cover and bracket together. */
@@ -147,6 +149,8 @@ button, input, textarea { font: inherit; color: inherit; }
 @media (min-width: 1024px) {
   .value { width: calc((100% - 11 * var(--gap)) / 12 * 6 + 5 * var(--gap)); max-width: none; }
   .hero__cta { grid-row: 1; grid-column: 8 / -1; align-self: start; margin-top: calc(var(--hook) * .94 + var(--s6) + 5px); }
+  /* the form hangs one line below the top, so here the hook stays on one line whatever it is set in */
+  .hook__t { white-space: nowrap; }
 }
 /* while the line is too short for all three facts, break after the first rather than strand the last */
 @media (max-width: 519px), (min-width: 1024px) and (max-width: 1239px) {
@@ -417,6 +421,9 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 .dstep:has(.demo__r:checked)::after { transform: none; }
 .demo__r:focus-visible + .dstep__body { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
 .demo:has(.demo__auto:focus-visible) .stage { outline: 2px solid var(--ink); outline-offset: 4px; }
+/* room for those rings when the keyboard brings one of these into view */
+.stage, .dstep { scroll-margin-block: 12px; }
+.dpause { scroll-margin-block: 20px; }
 html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the whole illustration"; position: fixed; left: var(--s4); top: var(--s4); z-index: 10; padding: var(--s3) var(--s4); border-radius: var(--r-s); background: var(--ink); color: var(--bg); }
 
 /* ---------- the plain facts ---------- */
@@ -784,4 +791,11 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
   .undo::after { content: none; }
   .faq summary::after { forced-color-adjust: none; background-image: linear-gradient(CanvasText, CanvasText), linear-gradient(CanvasText, CanvasText); }
   .dstep::after { background: Highlight; }
+  /* the windows' edges are shadows, which this mode drops: draw them, and what else it would leave blank */
+  .stage, .win, .plan, .pop, .composer, .get { outline: 1px solid CanvasText; outline-offset: -1px; }
+  .tool .wait { border: 1px solid ButtonText; }
+  .sw::after { forced-color-adjust: none; background: CanvasText; }
+  .dstep i::before { forced-color-adjust: none; background-image: linear-gradient(90deg, Highlight 0 2px, transparent 2px 5px, Highlight 5px 7px); }
+  /* each line gets a backplate here, and at the usual tight leading the second line's would cover the y of "only" */
+  .get h2 { line-height: 1.12; }
 }

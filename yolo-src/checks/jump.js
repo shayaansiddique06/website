@@ -34,4 +34,5 @@ const { chromium } = require('playwright');
   console.log(`scripts ${js ? 'on' : 'off'}: ${clicks} clicks, ${moved} moved the page (worst ${worst}px), ${wrong} chose the wrong state`);
   notes.slice(0, 14).forEach(n => console.log('   ' + n));
   await b.close();
+  process.exit(moved || wrong ? 1 : 0);
 })();

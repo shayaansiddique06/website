@@ -28,7 +28,13 @@ its one script by a hash in its Content-Security-Policy tag; the build works the
 so a change to a script needs nothing else. Commit the built files together with the sources.
 
 The share image, `yolo/og.png`, is drawn from the page itself, so it needs the page served and
-Node with Playwright (`npm i playwright`, then `npx playwright install chromium`):
+Node with Playwright, installed inside `yolo-src/` so that nothing lands in the site's root:
+
+```bash
+cd yolo-src && npm i playwright && npx playwright install chromium
+```
+
+Then, from the repository root:
 
 ```bash
 python3 -m http.server 8765
@@ -52,6 +58,11 @@ waits for the headline's typeface: `script.js` adds `lit` to `<html>` when the f
 after one second without it, and until then every animation is held at its start
 (`html.js:not(.lit)` in `page.css`). With scripts off, or with reduced motion asked for, the page
 is simply there.
+
+The headline is sized to fill the column exactly, so it has a stand-in for when its typeface
+never arrives: `Plex stand-in` in `head.html`, a face already on the machine, scaled to be no
+wider than Plex and to sit on the same baseline. On wide screens the headline never wraps, because
+the form hangs one line below the top of it.
 
 ## The illustration
 
@@ -83,9 +94,12 @@ above). The form checks answer the page's requests themselves; nothing reaches t
 bash yolo-src/checks/run.sh
 ```
 
-About four minutes: the form's states at two sizes, the remove-me page, Pause, the keyboard,
+About five minutes: the form's states at two sizes, the remove-me page, Pause, the keyboard,
 216 caption clicks that must not move the page (scripts on and off), and 21 widths with nothing
-outside the viewport. Three more look at one thing each:
+outside the viewport and the headline on one line clear of the form. The widths are measured
+again with a scrollbar that takes up room (Windows, Linux, a Mac with a mouse), and once more
+with the web fonts missing. It ends with a non-zero exit code if anything failed. Three more
+look at one thing each:
 
 ```bash
 node yolo-src/checks/modes.js http://localhost:8765 /tmp/yolo-modes
