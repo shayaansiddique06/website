@@ -35,7 +35,7 @@ def tidy_svg(t):
 
 # ---- keyframes for each moment in the demo
 # Each moment is written as --at:<how>-<percent of the loop>. How it arrives:
-#   at  fades up a few pixels (rows, questions, labels)
+#   at  fades up a few pixels (rows and labels)
 #   on  cuts in at once and stays (YOLO's answer takes the place of the question; the row under it carries the fade)
 #   ty  is printed from the left in steps, like a terminal line
 #   bb  a chat bubble, growing from its own corner
@@ -87,18 +87,17 @@ def steps():
 def page():
     body=R('body.html')
     mb=''.join('    '+l+'\n' for l in open(W+'part-mb.html',encoding='utf-8').read().rstrip('\n').split('\n'))
-    specs='\n'.join('          <div class="rv" style="--i:%d"><dt>%s</dt><dd>%s</dd></div>'%(i,k,v) for i,(k,v) in enumerate(c.SPECS))
-    faq='\n'.join('          <details><summary><span>%s</span></summary>%s</details>'%(q,''.join('<p>%s</p>'%p for p in a)) for q,a in c.FAQ)
-    facts='\n'.join('              <li>%s</li>'%f for f in c.FACTS)
     closing_line=('            <p class="get__line rv" style="--i:4">%s</p>\n'%c.CLOSING_LINE) if c.CLOSING_LINE else ''
     rep={
-      '{{HOOK}}':c.HOOK,'{{VALUE}}':c.VALUE,'{{FORM_NOTE}}':c.FORM_NOTE,'{{FACTS_LINE}}':facts,
+      '{{HOOK}}':c.HOOK,'{{VALUE}}':c.VALUE,'{{REQUIREMENTS}}':c.REQUIREMENTS,
       '{{SUCCESS_HEADING}}':c.SUCCESS_HEADING,'{{SUCCESS_BODY}}':c.SUCCESS_BODY,'{{SUCCESS_MORE}}':c.SUCCESS_MORE,
       '{{ERROR_INVALID}}':c.ERROR_INVALID,'{{ERROR_RATE}}':c.ERROR_RATE,'{{ERROR_FAILED}}':c.ERROR_FAILED,
       '{{STAGE_LABEL}}':html.escape(c.STAGE_LABEL,quote=True),'{{DEMO_NOTE}}':c.DEMO_NOTE,
-      '{{MB}}':mb,'{{STEPS}}':steps(),'{{SPECS}}':specs,'{{FAQ}}':faq,
+      '{{MB}}':mb,'{{STEPS}}':steps(),'{{AGENTS}}':R('part-agents.html').strip(),
+      '{{SPENDING_TITLE}}':c.SPENDING_TITLE,'{{SPENDING_BODY}}':c.SPENDING_BODY,
+      '{{SCANNER_TITLE}}':c.SCANNER_TITLE,'{{SCANNER_BODY}}':c.SCANNER_BODY,
       '{{CLOSING_HEADING}}':words(c.CLOSING_HEADING),'{{CLOSING_PLAIN}}':html.escape(c.CLOSING_HEADING,quote=True),
-      '{{CLOSING_LINE}}':closing_line,'{{FOOTER_NOTE}}':c.FOOTER_NOTE,
+      '{{CLOSING_LINE}}':closing_line,
       '{{ENDPOINT}}':ENDPOINT,'{{MARK}}':MARK,'{{MARK_L}}':MARK_L,'{{MARK_R}}':MARK_R,
       '{{PAUSE_WORD}}':c.DEMO_PAUSE[0],'{{PAUSE_NAME}}':c.DEMO_PAUSE[1],'{{PLAY_WORD}}':c.DEMO_PLAY[0],'{{PLAY_NAME}}':c.DEMO_PLAY[1],
     }
@@ -114,7 +113,7 @@ def page():
                 '{{OG_ALT}}':html.escape(c.OG_ALT,quote=True)}.items():
         assert k in head, k
         head=head.replace(k,v)
-    css=keyframes(R('page.css'),body)
+    css=keyframes(R('page.css'),body)+R('agents.css')
     defs=open(W+'part-defs.html',encoding='utf-8').read()
     # keep only the symbols this page uses
     used=set(re.findall(r'href="#([a-z-]+)"',body))

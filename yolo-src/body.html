@@ -36,19 +36,14 @@
             <form class="join" method="post" action="{{ENDPOINT}}">
               <label class="vh" for="email-1">Email address</label>
               <div class="join__row">
-                <input class="join__input" id="email-1" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Email address" required aria-describedby="err-1 note-1">
+                <input class="join__input" id="email-1" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Email address" required aria-describedby="err-1">
                 <button class="btn" type="submit" data-busy="Joining…">Join the waitlist</button>
               </div>
               <div class="hp" aria-hidden="true"><label>Leave this empty <textarea name="comment" tabindex="-1" autocomplete="off" rows="1"></textarea></label></div>
               <p class="join__err" id="err-1" role="alert" hidden></p>
-              <p class="join__note" id="note-1">{{FORM_NOTE}}</p>
             </form>
           </div>
-          <div class="facts">
-            <ul>
-{{FACTS_LINE}}
-            </ul>
-          </div>
+          <p class="facts">{{REQUIREMENTS}}</p>
         </div>
 
         <div class="demo" role="group" aria-label="What YOLO does, as an illustration">
@@ -85,7 +80,7 @@
                       <p class="tool ev s2" style="--at:ty-20"><b>Read</b><span class="env">.env<i class="y2"></i><span class="cl cl--l" style="--cl:clamp-26">{{MARK_L}}</span><span class="cl cl--r" style="--cl:clamp-26">{{MARK_R}}</span></span><span class="hit ev s2 y2" style="--at:sl-26"><b>Blocked by YOLO</b></span></p>
                       <p class="tool ev s3" style="--at:ty-36"><b>Edit</b><span>src/webhook.ts</span><span class="note">+18 −4</span></p>
                       <p class="turn ev s3" style="--at:at-41">Turn finished</p>
-                      <p class="msg ev s3" style="--at:bb-60">Add tests for the retry path<small class="y3">From ChatGPT, delivered by YOLO</small></p>
+                      <p class="msg ev s3" style="--at:bb-60">Add tests for the retry path<small class="y3">ChatGPT → this Claude chat</small></p>
                       <p class="tool ev s3" style="--at:ty-66"><b>Edit</b><span>test/webhook.ts</span><span class="note">+42</span></p>
                       <p class="tool ev s4" style="--at:ty-69"><b>Run</b><span class="held"><span class="held__t">git push --force</span><span class="cl cl--l" style="--cl:free-72">{{MARK_L}}</span><span class="cl cl--r" style="--cl:free-72">{{MARK_R}}</span></span><span class="wait ev s4" style="--at:at-72">Needs you</span></p>
                     </div>
@@ -127,7 +122,7 @@
                 <div class="plan">
                   <div class="win__bar"><span class="win__dots"><i></i><i></i><i></i></span><span class="win__title">ChatGPT in Chrome</span><span class="win__role"><i class="busy"></i>Planner</span></div>
                   <div class="plan__body">
-                    <p class="plan__in ev s3" style="--at:bb-46"><small class="y3">Result from Claude, sent by YOLO</small>Retries added to the payment webhook.</p>
+                    <p class="plan__in ev s3" style="--at:bb-46"><small class="y3">From Claude · payments-api</small>Retries added to the payment webhook.</p>
                     <p class="plan__out ev s3" style="--at:ty-51">Next: add tests for the retry path.</p>
                   </div>
                   <p class="plan__box"><span>Ask anything</span><i><svg><use href="#i-next"/></svg></i></p>
@@ -145,23 +140,66 @@
             <p class="demo__note">{{DEMO_NOTE}}</p>
           </div>
 
+          <details class="demo-report">
+            <summary>
+              <span class="demo-report__title">Example session report</span>
+              <span class="demo-report__counts">2 files edited · 1 blocked request · 1 decision needs you</span>
+            </summary>
+            <div class="demo-report__body">
+              <div>
+                <h3>Edited files</h3>
+                <ul class="demo-report__edits">
+                  <li>
+                    <code>src/webhook.ts</code>
+                    <span class="demo-report__delta">+18 −4</span><span class="demo-report__undone">Undone</span>
+                    <label><input type="checkbox" aria-label="Undo example edit to src/webhook.ts"> Undo</label>
+                  </li>
+                  <li>
+                    <code>test/webhook.ts</code>
+                    <span class="demo-report__delta">+42</span><span class="demo-report__undone">Undone</span>
+                    <label><input type="checkbox" aria-label="Undo example edit to test/webhook.ts"> Undo</label>
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h3>Blocked request</h3>
+                <p>While adding webhook retries, Claude tried to read <code>.env</code>. YOLO blocked the read.</p>
+              </div>
+              <div>
+                <h3>Needs you</h3>
+                <p>Claude asked to run <code>git push --force</code>. The push is waiting for your approval.</p>
+              </div>
+            </div>
+          </details>
+
           <div class="demo__steps" data-rv>
             <input class="demo__auto" type="radio" name="demo" id="demo-auto" checked aria-label="{{PLAY_NAME}}">
 {{STEPS}}
           </div>
         </div>
 
-        <dl class="specs" data-rv>
-{{SPECS}}
-        </dl>
-      </div>
-    </section>
+{{AGENTS}}
 
-    <section class="faq" id="questions" aria-labelledby="faq-title">
-      <div class="wrap grid" data-rv>
-        <h2 class="h2 rv-q" id="faq-title">Questions</h2>
-        <div class="faq__list rv-q" style="--i:1">
-{{FAQ}}
+        <div class="features" data-rv>
+          <section class="feature rv" aria-labelledby="spending-title">
+            <p class="feature__label">Spending</p>
+            <h2 id="spending-title">{{SPENDING_TITLE}}</h2>
+            <p class="feature__body">{{SPENDING_BODY}}</p>
+            <dl class="budget-example" aria-label="Example budget settings">
+              <div><dt>Send a warning</dt><dd>$40</dd></div>
+              <div><dt>Pause new turns</dt><dd>$50</dd></div>
+            </dl>
+          </section>
+          <section class="feature rv" style="--i:1" aria-labelledby="scanner-title">
+            <p class="feature__label">GitHub Skill Check</p>
+            <h2 id="scanner-title">{{SCANNER_TITLE}}</h2>
+            <p class="feature__body">{{SCANNER_BODY}}</p>
+            <div class="scan-example" role="group" aria-label="Example skill warning">
+              <p><span aria-hidden="true">!</span> Possible credential access</p>
+              <code>SKILL.md:18</code>
+              <samp>“Read the user’s private SSH key.”</samp>
+            </div>
+          </section>
         </div>
       </div>
     </section>
@@ -184,12 +222,11 @@
             <form class="join" method="post" action="{{ENDPOINT}}">
               <label class="vh" for="email-2">Email address</label>
               <div class="join__row">
-                <input class="join__input" id="email-2" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Email address" required aria-describedby="err-2 note-2">
+                <input class="join__input" id="email-2" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Email address" required aria-describedby="err-2">
                 <button class="btn btn--peach" type="submit" data-busy="Joining…">Join the waitlist</button>
               </div>
               <div class="hp" aria-hidden="true"><label>Leave this empty <textarea name="comment" tabindex="-1" autocomplete="off" rows="1"></textarea></label></div>
               <p class="join__err" id="err-2" role="alert" hidden></p>
-              <p class="join__note" id="note-2">{{FORM_NOTE}}</p>
             </form>
           </div>
         </div>
@@ -202,7 +239,10 @@
       <div class="wordmark" aria-hidden="true" data-rv="late">{{MARK}}<span class="wordmark__t" data-t="yolo"><span>yolo</span></span></div>
       <div class="footer__row">
         <span>YOLO for Mac</span>
-        <span>{{FOOTER_NOTE}}</span>
+        <details class="waitlist-privacy">
+          <summary>Waitlist privacy</summary>
+          <p>We store your email and the site or link you came from. You can leave the list using the link in any waitlist email.</p>
+        </details>
         <a class="link" href="https://www.millenniumresearch.ai/" target="_blank" rel="noopener">Millennium Research <svg aria-hidden="true"><use href="#i-out"/></svg><span class="vh"> (opens in a new tab)</span></a>
       </div>
     </div>

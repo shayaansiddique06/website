@@ -8,9 +8,10 @@ files in `yolo/` are committed next to these sources.
 
 | To change | Edit |
 | --- | --- |
-| Any words on either page, the questions, the share text | `copy.py` |
+| Main copy on either page and the share text | `copy.py` |
 | Colours, spacing, type, motion | `page.css` (the palette and spacing are at the top) |
 | The page's structure and the illustration | `body.html`, `part-mb.html`, `part-defs.html`, `head.html` |
+| Supported-agent logo strip | `part-agents.html`, `agents.css` |
 | What the form does | `script.js` |
 | The remove-me page | `leave.html`, `leave.js` |
 

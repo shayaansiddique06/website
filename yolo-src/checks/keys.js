@@ -10,15 +10,16 @@ const check = (name, ok, detail) => { ok ? pass++ : fail++; console.log((ok ? 'o
     await p.goto((process.env.YOLO_BASE || 'http://localhost:8765') + '/yolo/', { waitUntil: 'networkidle' });
     await p.focus('#email-1');
     const order = [];
-    const where = () => p.evaluate(() => { const a = document.activeElement; const cap = a.classList && a.classList.contains('demo__r') ? a.nextElementSibling : (a.id === 'demo-auto' ? document.querySelector('.stage') : a); const r = cap.getBoundingClientRect(); const vis = Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(0, r.top)); return { id: a.id || a.tagName + '.' + (a.className || ''), checked: (document.querySelector('input[name=demo]:checked') || {}).id, ringVisiblePx: Math.round(vis), ringH: Math.round(r.height), outline: getComputedStyle(cap).outlineStyle }; });
+    const where = () => p.evaluate(() => { const a = document.activeElement; const cap = a.classList && a.classList.contains('demo__r') ? a.nextElementSibling : (a.id === 'demo-auto' ? document.querySelector('.stage') : a); const r = cap.getBoundingClientRect(); const vis = Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(0, r.top)); return { id: a.matches('.demo-report > summary') ? 'report-summary' : a.id || a.tagName + '.' + (a.className || ''), checked: (document.querySelector('input[name=demo]:checked') || {}).id, ringVisiblePx: Math.round(vis), ringH: Math.round(r.height), outline: getComputedStyle(cap).outlineStyle }; });
     await p.keyboard.press('Tab'); order.push(await where());       // submit button
+    await p.keyboard.press('Tab'); order.push(await where());       // collapsed session report
     await p.keyboard.press('Tab'); order.push(await where());       // demo group
     for (let i = 0; i < 5; i++) { await p.keyboard.press('ArrowDown'); await p.waitForTimeout(120); order.push(await where()); }
     await p.keyboard.press('Tab'); order.push(await where());
     console.log(vp.width); order.forEach(o => console.log('   ', JSON.stringify(o)));
-    const want = ['BUTTON.btn', 'demo-auto', 'demo-1', 'demo-2', 'demo-3', 'demo-4', 'demo-auto', 'SUMMARY.'];
+    const want = ['BUTTON.btn', 'report-summary', 'demo-auto', 'demo-1', 'demo-2', 'demo-3', 'demo-4', 'demo-auto', 'email-2'];
     check(`${vp.width}: the stops come in order`, order.map(o => o.id).join() === want.join(), order.map(o => o.id));
-    check(`${vp.width}: each arrow key chooses the stop it lands on`, order.slice(1, 7).every(o => o.checked === o.id), order.map(o => o.checked));
+    check(`${vp.width}: each arrow key chooses the stop it lands on`, order.slice(2, 8).every(o => o.checked === o.id), order.map(o => o.checked));
     check(`${vp.width}: every stop draws a ring`, order.every(o => o.outline !== 'none'), order.map(o => o.outline));
     // a caption's ring fits on screen whole; the picture's can be taller than a phone, so most of it is enough
     check(`${vp.width}: every ring is in view`, order.every(o => o.ringVisiblePx >= Math.min(o.ringH, vp.height * .75)), order.map(o => o.ringVisiblePx + '/' + o.ringH));

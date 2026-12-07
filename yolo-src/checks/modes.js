@@ -10,7 +10,7 @@ const fs = require('fs');
   const say = (ok, label, extra) => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra !== undefined ? '  ' + JSON.stringify(extra) : '')); };
   // every piece of the page that an animation or a reveal ever hides or moves
   const PARTS = ['.nav .brand', '.brand__word', '.nav__links', '.hook__t', '.value', '.hero .signup', '.hero .facts', '.stage', '.demo__under',
-    '.dstep__body', '.specs div', '.get h2 .w > span', '.get__line', '.get .signup', '.faq .h2', '.faq__list', '.wordmark svg', '.wordmark__t > span', '.footer__row'];
+    '.dstep__body', '.demo-report > summary', '#agents-label', '.agents__set:first-child li', '.feature', '.budget-example', '.scan-example', '.get h2 .w > span', '.get__line', '.get .signup', '.wordmark svg', '.wordmark__t > span', '.footer__row'];
   const probe = (p, parts, loopToo) => p.evaluate(({ parts, loopToo }) => {
     const hidden = [];
     const eff = (el) => { let o = 1, moved = false; for (let e = el; e && e.nodeType === 1; e = e.parentElement) { const cs = getComputedStyle(e); o *= parseFloat(cs.opacity); if (cs.visibility === 'hidden' || cs.display === 'none') o = 0; if (e === el && cs.transform !== 'none' && cs.transform !== 'matrix(1, 0, 0, 1, 0, 0)') moved = cs.transform; } return { o, moved }; };

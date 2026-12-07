@@ -40,8 +40,12 @@ const check = (name, ok, extra) => { ok ? pass++ : fail++; console.log((ok ? 'ok
       const flips = [];
       for (const key of ['Space', 'Space', 'Enter', 'Enter']) { await p.keyboard.press(key); await p.waitForTimeout(100); flips.push(await p.evaluate(() => document.querySelector('input[name=demo]:checked').id)); }
       check(`${tag}: Space and Enter pause and play`, flips.join(' ') === 'demo-pause demo-auto demo-pause demo-auto' && await st(), flips);
-      const names = await p.evaluate(() => [...document.querySelectorAll('input[name=demo]')].map(i => i.getAttribute('aria-label')));
-      check(`${tag}: every control in the group has a name that starts with its visible words`, names.join(' | ') === 'Pause the illustration | Play the whole illustration | Approvals: hold the illustration on an approval | Credential files: hold the illustration on a blocked credential read | Hand-off: hold the illustration on the hand-off to a planning chat | Review and Undo: hold the illustration on the list of files touched', names);
+      const names = await p.locator('input[name=demo]').evaluateAll(inputs => inputs.map(input => {
+        const visible = input.matches('.demo__r') ? input.nextElementSibling.querySelector('i') : input.labels[0];
+        return { spoken: input.getAttribute('aria-label'), visible: visible.textContent.trim() };
+      }));
+      check(`${tag}: every control in the group has a name that starts with its visible words`,
+        names.length === 6 && names.every(name => name.visible && name.spoken.startsWith(name.visible)), names);
     }
     await ctx.close();
   }

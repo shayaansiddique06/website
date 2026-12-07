@@ -1,0 +1,95 @@
+// Product examples, marquee motion and session review on narrow and wide screens.
+const assert = require('node:assert/strict');
+const { chromium, webkit } = require('playwright');
+
+const agents = ['Claude Code', 'Codex', 'Antigravity', 'GitHub Copilot'];
+const base = process.env.YOLO_BASE || 'http://localhost:8765';
+const engine = process.argv[2] || 'chromium';
+
+(async () => {
+  const browser = await ({ chromium, webkit })[engine].launch();
+  try {
+    for (const width of [390, 1440]) {
+      for (const reduce of [false, true]) {
+        const context = await browser.newContext({
+          viewport: { width, height: 900 },
+          reducedMotion: reduce ? 'reduce' : 'no-preference',
+          javaScriptEnabled: !reduce
+        });
+        const page = await context.newPage();
+        await page.goto(base + '/yolo/', { waitUntil: 'networkidle' });
+        const body = await page.locator('body').innerText();
+        assert.doesNotMatch(body, /\b(?:free plan|pro plan|private build today)\b/i);
+        assert.equal(await page.locator('#questions, .faq, .hero .join__note').count(), 0);
+        assert.match(await page.locator('.hero .facts').innerText(), /Apple silicon/i);
+        assert.match(await page.locator('#spending-title').innerText(), /budget/i);
+        const budget = await page.locator('.budget-example').innerText();
+        assert.match(budget, /warn[\s\S]*\$40/i);
+        assert.match(budget, /pause[\s\S]*\$50/i);
+        assert.match(await page.locator('#scanner-title').innerText(), /skill/i);
+        assert.match(await page.locator('.scan-example').innerText(), /SKILL\.md:\d+/);
+        assert.match(await page.locator('.scan-example').innerText(), /SSH key/i);
+
+        const logos = page.locator('.agents');
+        await logos.scrollIntoViewIfNeeded();
+        assert.equal((await logos.locator('#agents-label').innerText()).trim().toLowerCase(), 'works with');
+        const accessibleNames = await logos.getByRole('listitem').allTextContents();
+        assert.deepEqual(accessibleNames.map(name => name.trim()), agents);
+        assert.deepEqual(
+          (await logos.locator('.agents__set[aria-hidden="true"] li').allTextContents()).map(name => name.trim()),
+          agents
+        );
+
+        const position = () => logos.locator('.agents__track').evaluate(track => track.getBoundingClientRect().x);
+        const first = await position();
+        await page.waitForTimeout(220);
+        if (reduce) {
+          assert.equal(await position(), first, 'logos move with reduced motion enabled');
+          assert.equal(await logos.locator('.agents__set[aria-hidden="true"]').isVisible(), false);
+          const allFit = await logos.locator('.agents__set').first().locator('li').evaluateAll(items =>
+            items.every(item => { const r = item.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1; })
+          );
+          assert.ok(allFit, 'a motion-free agent logo is outside the viewport');
+        } else {
+          assert.notEqual(await position(), first, 'logos did not move');
+          const sets = await logos.locator('.agents__set').evaluateAll(lists => lists.map(list => {
+            const rect = list.getBoundingClientRect();
+            return { left: rect.left, right: rect.right, width: rect.width };
+          }));
+          const view = await logos.locator('.agents__window').boundingBox();
+          assert.ok(Math.abs(sets[0].width - sets[1].width) < 1, 'loop copies differ in width');
+          assert.ok(Math.abs(sets[0].right - sets[1].left) < 1, 'gap between loop copies');
+          assert.ok(sets[0].width >= view.width - 1, 'end of loop can leave the row empty');
+          await logos.locator('.agents__window').hover();
+          const paused = await position();
+          await page.waitForTimeout(180);
+          assert.equal(await position(), paused, 'logos moved during hover');
+        }
+
+        const report = page.locator('.demo-report');
+        const summary = report.locator('summary');
+        assert.match(await summary.innerText(), /2 files edited/i);
+        await summary.focus();
+        await page.keyboard.press('Enter');
+        const undoButtons = report.getByRole('checkbox');
+        assert.equal(await undoButtons.count(), 2);
+        // On macOS, WebKit uses Option+Tab to include all form controls.
+        const nextControl = engine === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+        await page.keyboard.press(nextControl);
+        assert.equal(await undoButtons.first().evaluate(el => el === document.activeElement), true);
+        await page.keyboard.press('Space');
+        assert.equal(await undoButtons.first().isChecked(), true);
+        assert.equal(await undoButtons.last().isChecked(), false);
+        assert.equal(await report.getByText('Undone', { exact: true }).filter({ visible: true }).count(), 1);
+        await summary.focus();
+        await page.keyboard.press('Enter');
+        assert.equal(await undoButtons.count(), 0, 'collapsed example controls remain accessible');
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+        console.log(`passed ${engine} ${width}px: ${reduce ? 'reduced motion without scripts' : 'animated'}, logos, examples and session report`);
+        await context.close();
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

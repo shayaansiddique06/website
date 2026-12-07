@@ -7,7 +7,6 @@
 //   y / sel + block     scroll to a position, or bring a selector into view (block: start|center|end)
 //   steps: true         scroll down the page in steps first, so everything that arrives on scroll has arrived
 //   hold: 1..4          choose a caption;  pause: true  press Pause
-//   faq: n              open the n-th question (from 1)
 //   joined: "a@b.c"     put the page in its joined state without calling the backend
 //   wait                ms to wait before the picture (default 300)
 //   t                   freeze every animation at this time (ms) just before the picture
@@ -39,7 +38,6 @@ const { chromium } = require('playwright');
   }, o.joined);
   if (o.hold) await p.click(`label[for=demo-${o.hold}]`);
   if (o.pause) await p.click('label[for=demo-pause]');
-  if (o.faq) await p.click(`.faq details:nth-of-type(${o.faq}) summary`);
   if (o.sel) await p.evaluate(([s, blk]) => document.querySelector(s).scrollIntoView({ block: blk || 'center' }), [o.sel, o.block]);
   if (o.y != null) await p.evaluate(v => scrollTo(0, v), o.y);
   await p.waitForTimeout(o.wait == null ? 300 : o.wait);
