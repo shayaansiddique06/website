@@ -33,7 +33,7 @@ const { chromium } = require('playwright');
       .og-stage .desk { display: block; padding: 28px 24px 0; }
       .og-stage .pop { width: auto; }
       .og-stage .pop::before { left: var(--og-caret, 50%); right: auto; }
-      .og-note { position: absolute; left: 0; right: 0; bottom: 13px; text-align: center; font: 400 13px/1 var(--mono); letter-spacing: -.02em; color: var(--ink); opacity: .72; }
+      .og-note { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font: 400 13px/1 var(--mono); letter-spacing: -.02em; color: var(--ink); opacity: .72; }
     `;
     const left = document.createElement('div'); left.className = 'og-left';
     const h = document.createElement('p'); h.className = 'og-hook'; h.textContent = hook;
