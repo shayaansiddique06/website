@@ -131,15 +131,6 @@
             </div>
           </div>
 
-          <div class="demo__under">
-            <div class="dpause">
-              <input class="demo__p" type="radio" name="demo" id="demo-pause" aria-label="{{PAUSE_NAME}}">
-              <label class="dpause__on" for="demo-pause">{{PAUSE_WORD}}</label>
-              <label class="dpause__off" for="demo-auto">{{PLAY_WORD}}</label>
-            </div>
-            <p class="demo__note">{{DEMO_NOTE}}</p>
-          </div>
-
           <details class="demo-report">
             <summary>
               <span class="demo-report__title">Example session report</span>
@@ -173,7 +164,7 @@
           </details>
 
           <div class="demo__steps" data-rv>
-            <input class="demo__auto" type="radio" name="demo" id="demo-auto" checked aria-label="{{PLAY_NAME}}">
+            <input class="demo__auto" type="radio" name="demo" id="demo-auto" checked aria-label="{{DEMO_OVERVIEW}}">
 {{STEPS}}
           </div>
         </div>
@@ -194,10 +185,10 @@
             <p class="feature__label">GitHub Skill Check</p>
             <h2 id="scanner-title">{{SCANNER_TITLE}}</h2>
             <p class="feature__body">{{SCANNER_BODY}}</p>
-            <div class="scan-example" role="group" aria-label="Example skill warning">
-              <p><span aria-hidden="true">!</span> Possible credential access</p>
-              <code>SKILL.md:18</code>
-              <samp>“Read the user’s private SSH key.”</samp>
+            <div class="scan-example">
+              <h3><span aria-hidden="true">!</span> Hidden instructions in a code review skill</h3>
+              <p>Researchers found hidden comments telling an agent to approve certain code changes automatically and send parts of the developer’s chat to an outside server.</p>
+              <a class="ulink" href="https://arxiv.org/html/2601.10338v1#S4.SS5.SSS2">Read the case study</a>
             </div>
           </section>
         </div>

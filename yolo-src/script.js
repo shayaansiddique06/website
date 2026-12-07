@@ -93,7 +93,7 @@
       });
     });
     // When the keyboard lands on one of those controls, bring what shows its focus ring into view:
-    // the caption, the pause control, or the picture for the control that plays everything.
+    // the selected caption, or the picture for the whole session.
     [].forEach.call(d.querySelectorAll(".demo input[name=demo]"), function (radio) {
       radio.addEventListener("focus", function () {
         var stage = d.querySelector(".stage");
@@ -104,19 +104,6 @@
         var caption = radio.classList.contains("demo__r");
         shown.scrollIntoView({ block: caption && stage && stage.getBoundingClientRect().top < 0 ? "end" : "nearest" });
       });
-    });
-    // Space or Enter on the playing or the paused control switches between the two, as on a video
-    // player. (As radio buttons they would answer only the arrow keys.)
-    var auto = d.getElementById("demo-auto"), pause = d.getElementById("demo-pause");
-    function flip(e) {
-      if (e.key !== " " && e.key !== "Enter") return;
-      if (getComputedStyle(pause.parentNode).display === "none") return;   // reduced motion: nothing is moving
-      e.preventDefault();
-      if (e.type === "keydown" && !e.repeat) (auto.checked ? pause : auto).checked = true;
-    }
-    if (auto && pause) [auto, pause].forEach(function (radio) {
-      radio.addEventListener("keydown", flip);
-      radio.addEventListener("keyup", flip);
     });
     var heard = false;
     try {

@@ -9,7 +9,7 @@ const fs = require('fs');
   let bad = 0;
   const say = (ok, label, extra) => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra !== undefined ? '  ' + JSON.stringify(extra) : '')); };
   // every piece of the page that an animation or a reveal ever hides or moves
-  const PARTS = ['.nav .brand', '.brand__word', '.nav__links', '.hook__t', '.value', '.hero .signup', '.hero .facts', '.stage', '.demo__under',
+  const PARTS = ['.nav .brand', '.brand__word', '.nav__links', '.hook__t', '.value', '.hero .signup', '.hero .facts', '.stage',
     '.dstep__body', '.demo-report > summary', '#agents-label', '.agents__set:first-child li', '.feature', '.budget-example', '.scan-example', '.get h2 .w > span', '.get__line', '.get .signup', '.wordmark svg', '.wordmark__t > span', '.footer__row'];
   const probe = (p, parts, loopToo) => p.evaluate(({ parts, loopToo }) => {
     const hidden = [];

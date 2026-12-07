@@ -92,14 +92,13 @@ def page():
       '{{HOOK}}':c.HOOK,'{{VALUE}}':c.VALUE,'{{REQUIREMENTS}}':c.REQUIREMENTS,
       '{{SUCCESS_HEADING}}':c.SUCCESS_HEADING,'{{SUCCESS_BODY}}':c.SUCCESS_BODY,'{{SUCCESS_MORE}}':c.SUCCESS_MORE,
       '{{ERROR_INVALID}}':c.ERROR_INVALID,'{{ERROR_RATE}}':c.ERROR_RATE,'{{ERROR_FAILED}}':c.ERROR_FAILED,
-      '{{STAGE_LABEL}}':html.escape(c.STAGE_LABEL,quote=True),'{{DEMO_NOTE}}':c.DEMO_NOTE,
+      '{{STAGE_LABEL}}':html.escape(c.STAGE_LABEL,quote=True),'{{DEMO_OVERVIEW}}':c.DEMO_OVERVIEW,
       '{{MB}}':mb,'{{STEPS}}':steps(),'{{AGENTS}}':R('part-agents.html').strip(),
       '{{SPENDING_TITLE}}':c.SPENDING_TITLE,'{{SPENDING_BODY}}':c.SPENDING_BODY,
       '{{SCANNER_TITLE}}':c.SCANNER_TITLE,'{{SCANNER_BODY}}':c.SCANNER_BODY,
       '{{CLOSING_HEADING}}':words(c.CLOSING_HEADING),'{{CLOSING_PLAIN}}':html.escape(c.CLOSING_HEADING,quote=True),
       '{{CLOSING_LINE}}':closing_line,
       '{{ENDPOINT}}':ENDPOINT,'{{MARK}}':MARK,'{{MARK_L}}':MARK_L,'{{MARK_R}}':MARK_R,
-      '{{PAUSE_WORD}}':c.DEMO_PAUSE[0],'{{PAUSE_NAME}}':c.DEMO_PAUSE[1],'{{PLAY_WORD}}':c.DEMO_PLAY[0],'{{PLAY_NAME}}':c.DEMO_PLAY[1],
     }
     for k,v in rep.items():
         assert k in body, k

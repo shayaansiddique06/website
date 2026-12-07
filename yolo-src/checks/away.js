@@ -22,7 +22,7 @@ const check = (name, ok, detail) => { ok ? pass++ : fail++; console.log((ok ? 'o
     const c = await st();
     await p.evaluate(() => document.querySelector('.stage').scrollIntoView()); await p.waitForTimeout(400);
     const e = await st();
-    // keyboard: focus on the play-all control brings the picture into view
+    // keyboard: focus on the whole-session control brings the picture into view
     await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(200);
     await p.focus('#demo-auto');
     await p.waitForTimeout(300);

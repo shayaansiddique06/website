@@ -16,8 +16,9 @@ const check = (name, ok, detail) => { ok ? pass++ : fail++; console.log((ok ? 'o
     await p.keyboard.press('Tab'); order.push(await where());       // demo group
     for (let i = 0; i < 5; i++) { await p.keyboard.press('ArrowDown'); await p.waitForTimeout(120); order.push(await where()); }
     await p.keyboard.press('Tab'); order.push(await where());
+    await p.keyboard.press('Tab'); order.push(await where());
     console.log(vp.width); order.forEach(o => console.log('   ', JSON.stringify(o)));
-    const want = ['BUTTON.btn', 'report-summary', 'demo-auto', 'demo-1', 'demo-2', 'demo-3', 'demo-4', 'demo-auto', 'email-2'];
+    const want = ['BUTTON.btn', 'report-summary', 'demo-auto', 'demo-1', 'demo-2', 'demo-3', 'demo-4', 'demo-auto', 'A.ulink', 'email-2'];
     check(`${vp.width}: the stops come in order`, order.map(o => o.id).join() === want.join(), order.map(o => o.id));
     check(`${vp.width}: each arrow key chooses the stop it lands on`, order.slice(2, 8).every(o => o.checked === o.id), order.map(o => o.checked));
     check(`${vp.width}: every stop draws a ring`, order.every(o => o.outline !== 'none'), order.map(o => o.outline));
