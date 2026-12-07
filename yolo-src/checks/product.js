@@ -2,7 +2,10 @@
 const assert = require('node:assert/strict');
 const { chromium, webkit } = require('playwright');
 
-const agents = ['Claude Code', 'Codex', 'Antigravity', 'GitHub Copilot'];
+const compatibility = [
+  ['Claude Code', 'CLI'], ['Codex', 'CLI'], ['Antigravity', 'CLI'], ['GitHub Copilot', 'CLI'],
+  ['Grok Build', 'CLI planner'], ['Chrome', 'Browser'], ['Safari', 'Browser']
+];
 const base = process.env.YOLO_BASE || 'http://localhost:8765';
 const engine = process.argv[2] || 'chromium';
 
@@ -39,13 +42,14 @@ const engine = process.argv[2] || 'chromium';
 
         const logos = page.locator('.agents');
         await logos.scrollIntoViewIfNeeded();
-        assert.equal((await logos.locator('#agents-label').innerText()).trim().toLowerCase(), 'works with');
-        const accessibleNames = await logos.getByRole('listitem').allTextContents();
-        assert.deepEqual(accessibleNames.map(name => name.trim()), agents);
-        assert.deepEqual(
-          (await logos.locator('.agents__set[aria-hidden="true"] li').allTextContents()).map(name => name.trim()),
-          agents
-        );
+        assert.match(await logos.locator('#agents-label').innerText(), /works with/i);
+        assert.match(await logos.locator('.agents__surfaces').innerText(), /desktop.*CLI.*browser/i);
+        const entries = await logos.getByRole('listitem').allTextContents();
+        assert.equal(entries.length, compatibility.length);
+        for (const [name, surface] of compatibility) {
+          assert.ok(entries.some(entry => entry.includes(name) && entry.toLowerCase().includes(surface.toLowerCase())), name + ' ' + surface);
+        }
+        assert.deepEqual(await logos.locator('.agents__set[aria-hidden="true"] li').allTextContents(), entries);
 
         const position = () => logos.locator('.agents__track').evaluate(track => track.getBoundingClientRect().x);
         const first = await position();
