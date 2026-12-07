@@ -1,7 +1,7 @@
 # Every word on the page, the remove page and the share image.
 # Each product claim here is taken from the owner's description of the app (work/yolo-facts.md).
-HOOK = "YOLO, with Undo."
-VALUE = "<strong>accelerating agentic coding</strong> See what your agent changed. Undo the file edits you don’t want."
+HOOK = "f*ck full access."
+VALUE = "You only live once. Spend less of it babysitting agents."
 REQUIREMENTS = "Apple silicon · macOS 14 or later"
 SUCCESS_HEADING = "You’re on the list."
 SUCCESS_BODY = "We’ll send one email to <span data-email>your address</span> when YOLO opens up."
@@ -21,11 +21,11 @@ STEPS = [
 SPENDING_TITLE = "Set a budget before you step away."
 SCANNER_TITLE = "Catch a risky skill before you install it."
 UNDO_TITLE = "Keep the fix. Undo the test change."
-CLOSING_HEADING = "You only live once."
-CLOSING_LINE = "Spend less of it clicking Allow."
-META_TITLE = "YOLO, with Undo. A Mac menu-bar app for coding agents"
+CLOSING_HEADING = "Your agents can keep coding without your keys."
+CLOSING_LINE = ""
+META_TITLE = f"YOLO for Mac · {HOOK}"
 META_DESCRIPTION = "Let your coding agent work while you’re away. Review its edits, protect your keys, check GitHub skills and set a budget in YOLO for Mac. Join the waitlist."
-OG_ALT = "YOLO, with Undo. Accelerating agentic coding. An example session in the YOLO menu."
+OG_ALT = f"{HOOK} {VALUE} An example session in the YOLO menu."
 
 # ---- the remove-me page
 LEAVE_TITLE = "Leave the YOLO waitlist"
@@ -40,4 +40,4 @@ LEAVE_MISSING = "Open the link from your confirmation email again, or reply to t
 LEAVE_PLAIN = "Removing your address on this page needs JavaScript. You can also reply to the confirmation email and we’ll remove you by hand."
 
 # ---- the share image: the hook, then this line
-OG_LINE = "accelerating agentic coding"
+OG_LINE = VALUE
