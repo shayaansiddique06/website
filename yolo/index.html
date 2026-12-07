@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- The policy below names the one script on this page by its hash. If you edit that script, put its new
        sha256 here, or the browser will skip it; the form still works without it, as a plain form post. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DS/Jx76ClaqJ2lrzXHZTiBR8Q+rOV0weWXH6785Dolw='; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fmsaYwQ7Jl6UHQ55Nvgu7f4L3DeRfxgq9/NOcvDTPBQ='; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0b0a09">
   <title>YOLO for Mac · f*ck full access.</title>
@@ -133,13 +133,39 @@
     var heard = false;
     try {
       if (io) {
+        var mark = d.getElementById("wordmark");
+        var morph = mark.querySelector("animate");
+        var motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+        if (morph && morph.beginElement && motion.matches) {
+          morph.setAttribute("from", d.getElementById("footer-round-o").getAttribute("d"));
+          var outline = morph.parentNode;
+          morph.setAttribute("to", outline.getAttribute("d"));
+          mark.classList.add("can-morph");
+          function finishMark() {
+            if (!morph.parentNode) return;
+            outline.setAttribute("d", morph.getAttribute("to"));
+            outline.removeChild(morph);
+            mark.classList.remove("can-morph");
+          }
+          morph.addEventListener("endEvent", finishMark);
+          motion.addEventListener("change", function () {
+            if (!motion.matches) finishMark();
+          });
+        }
         // A part that is already in view as the page loads (a tall screen) waits for the opening
         // to pass, so the captions never arrive before the picture above them. Only at the top of
         // the page: after a link to a section, or a reload further down, there is no opening in view.
         var arrive = function (el) {
           var wait = openedAt ? 1050 - (Date.now() - openedAt) : 1050;
           if (wait > 0 && !(window.pageYOffset > 0)) setTimeout(function () { arrive(el); }, wait);
-          else el.classList.add("in");
+          else {
+            el.classList.add("in");
+            if (el === mark && mark.classList.contains("can-morph")) {
+              // Start on the same curve even before the first SVG animation sample.
+              outline.setAttribute("d", morph.getAttribute("from"));
+              morph.beginElement();
+            }
+          }
         };
         var seen = new IntersectionObserver(function (entries) {
           heard = true;
@@ -151,7 +177,7 @@
         var late = new IntersectionObserver(function (entries) {
           heard = true;
           entries.forEach(function (entry) {
-            if (entry.isIntersecting) { arrive(entry.target); late.unobserve(entry.target); }
+            if (entry.intersectionRatio >= .45) { arrive(entry.target); late.unobserve(entry.target); }
           });
         }, { threshold: .45 });
         [].forEach.call(d.querySelectorAll("[data-rv]"), function (el) {
@@ -718,11 +744,12 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 
 /* ---------- footer ---------- */
 .footer { padding: var(--s8) 0 var(--s6); overflow: hidden; box-shadow: inset 0 1px 0 var(--line); }
-.wordmark { display: flex; align-items: center; gap: .0775em; padding-bottom: .1em; font: 300 calc(min(1184px, 100vw - 2 * var(--gutter)) / 2.73)/.86 var(--mono); letter-spacing: -.075em; margin-left: -.047em; white-space: nowrap; }
-.wordmark svg { position: relative; top: .118em; width: .6em; height: .6em; flex: none; stroke-width: 2.2; color: var(--peach); }
-.wordmark__t { position: relative; display: block; isolation: isolate; }
-/* room for the tail of the y inside the letters' own box, so nothing that covers that box cuts it */
-.wordmark__t > span { display: block; padding: .12em .08em .26em 0; margin: -.12em -.08em -.26em 0; }
+.wordmark svg { width: 100%; height: auto; }
+.wordmark__letters { fill: var(--ink); font: 300 370px var(--mono); }
+.wordmark__os, .wordmark__prefix { fill: none; stroke: var(--peach); stroke-width: 15; stroke-linejoin: round; stroke-linecap: round; }
+.wordmark__round { display: none; }
+.wordmark__prefix { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.wordmark__word { transform-box: view-box; transform-origin: 0 0; }
 .footer__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3) var(--s6); margin-top: var(--s8); padding-top: var(--s5); border-top: 1px solid var(--line-2); font-size: .875rem; color: var(--ink-3); }
 .footer__row a { display: inline-flex; align-items: center; gap: 6px; padding-block: var(--s2); }
 .footer__row a svg { width: 10px; height: 10px; transition: transform .28s var(--ease); }
@@ -852,17 +879,15 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   html.rv [data-rv]:focus-within :is(.rv, .rv-o) { opacity: 1; transform: none; }
   html.rv [data-rv]:focus-within .dstep__body { opacity: 1; }
   html.rv [data-rv]:focus-within .w > span, html.rv [data-rv]:focus-within .dstep::before { transform: none; }
-  /* the last frame: the name waits as an outline behind a shut mark. When nearly half of it is on screen the mark
-     springs open and turns peach, and ink runs across the letters from the mark outward. Once, then it stays. */
-  html.rv .wordmark[data-rv] .wordmark__t::before { content: attr(data-t); position: absolute; left: 0; top: 0; z-index: -1; color: transparent; -webkit-text-stroke: 1px var(--line-3); }
-  html.rv .wordmark[data-rv] .wordmark__t > span { -webkit-mask: linear-gradient(90deg, #000 50%, transparent 54%) 100% 0 / 250% 100% no-repeat; mask: linear-gradient(90deg, #000 50%, transparent 54%) 100% 0 / 250% 100% no-repeat; }
-  html.rv .wordmark[data-rv] svg { color: var(--line-3); }
-  html.rv .wordmark[data-rv] .mk__l { transform: translateX(2.5px); }
-  html.rv .wordmark[data-rv] .mk__r { transform: translateX(-2.5px); }
-  html.rv .wordmark[data-rv].in .wordmark__t::before { opacity: 0; transition: opacity .5s linear 1.25s; }
-  html.rv .wordmark[data-rv].in .wordmark__t > span { -webkit-mask-position: 0 0; mask-position: 0 0; transition: -webkit-mask-position 1.1s cubic-bezier(.65, 0, .2, 1) .25s, mask-position 1.1s cubic-bezier(.65, 0, .2, 1) .25s; }
-  html.rv .wordmark[data-rv].in svg { color: var(--peach); transition: color .5s linear .05s; }
-  html.rv .wordmark[data-rv].in .mk path { transform: none; transition: transform .9s var(--spring) .05s; }
+  /* Keep the entire word on one baseline. Each o changes its own outline in place. */
+  html.rv .wordmark.can-morph:not(.in) .wordmark__word { transform: translate(183px, 45.12px) scale(.84); }
+  html.rv .wordmark.can-morph:not(.in) .wordmark__prefix { opacity: 1; }
+  html.rv .wordmark.can-morph:not(.in) .wordmark__round { display: inline; }
+  html.rv .wordmark.can-morph:not(.in) .wordmark__angles { display: none; }
+  html.rv .wordmark.can-morph:not(.in) .wordmark__os { stroke: var(--ink); }
+  html.rv .wordmark.can-morph.in .wordmark__word { transition: transform .84s cubic-bezier(.38, 0, .22, 1); }
+  html.rv .wordmark.can-morph.in .wordmark__os { transition: stroke .7s ease; }
+  html.rv .wordmark.can-morph.in .wordmark__prefix { transform: translateX(9px) scale(.7); transition: transform .32s ease, opacity .26s ease-in; }
 
   /* -- joining: the mark is there at once, shut, and springs open -- */
   .state--done .mk__l { animation: shut-l .7s var(--spring) .08s backwards; }
@@ -1034,12 +1059,13 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 @media print {
   .gate { display: none; }
   html.rv [data-rv] *, html.rv [data-rv] *::before { opacity: 1 !important; transform: none !important; -webkit-mask: none !important; mask: none !important; }
-  html.rv .wordmark[data-rv] svg { color: var(--peach); }
-  html.rv .wordmark[data-rv] .wordmark__t::before { content: none; }
+  .wordmark .wordmark__prefix, .wordmark .wordmark__round { display: none !important; }
+  .wordmark .wordmark__angles { display: inline !important; }
 }
 @media (forced-colors: active) {
   .btn, .tag, .sw, .tool .hit, .undo, .join__input { border: 1px solid ButtonText; }
-  .wordmark__t > span { -webkit-mask: none !important; mask: none !important; }
+  .wordmark__letters { fill: CanvasText; }
+  .wordmark__os, .wordmark__prefix { stroke: CanvasText; }
   .undo::after { content: none; }
   .dstep::after { background: Highlight; }
   /* the windows' edges are shadows, which this mode drops: draw them, and what else it would leave blank */
@@ -1422,7 +1448,8 @@ SOFTWARE.
       <div class="wrap">
         <div class="get grid" data-rv>
           <div class="get__left">
-            <h2 id="join-title" aria-label="Your agents can keep coding without your keys."><span class="w" aria-hidden="true" style="--i:0"><span>Your</span></span> <span class="w" aria-hidden="true" style="--i:1"><span>agents</span></span> <span class="w" aria-hidden="true" style="--i:2"><span>can</span></span> <span class="w" aria-hidden="true" style="--i:3"><span>keep</span></span> <span class="w" aria-hidden="true" style="--i:4"><span>coding</span></span> <span class="w" aria-hidden="true" style="--i:5"><span>without</span></span> <span class="w" aria-hidden="true" style="--i:6"><span>your</span></span> <span class="w" aria-hidden="true" style="--i:7"><span>keys.</span></span></h2>
+            <h2 id="join-title" aria-label="You only live once."><span class="w" aria-hidden="true" style="--i:0"><span>You</span></span> <span class="w" aria-hidden="true" style="--i:1"><span>only</span></span> <span class="w" aria-hidden="true" style="--i:2"><span>live</span></span> <span class="w" aria-hidden="true" style="--i:3"><span>once.</span></span></h2>
+            <p class="get__line rv" style="--i:4">Spend less of it clicking Allow.</p>
           </div>
           <div class="signup rv" style="--i:5" data-signup>
             <div class="state state--done" role="status" aria-atomic="false" tabindex="-1">
@@ -1450,7 +1477,30 @@ SOFTWARE.
 
   <footer class="footer">
     <div class="wrap">
-      <div class="wordmark" aria-hidden="true" data-rv="late"><svg class="mk" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mk__l" d="M9.5 5.5 3 12l6.5 6.5"/><path class="mk__r" d="M14.5 5.5 21 12l-6.5 6.5"/></svg><span class="wordmark__t" data-t="yolo"><span>yolo</span></span></div>
+      <div class="wordmark" id="wordmark" aria-hidden="true" data-rv="late">
+        <svg viewBox="0 0 1000 365" width="1000" height="365" focusable="false">
+          <defs>
+            <path id="footer-round-o" d="M-72 0 C-72 -54 -58 -88 0 -88 C58 -88 72 -54 72 0 M-72 0 C-72 54 -58 88 0 88 C58 88 72 54 72 0"/>
+            <path id="footer-bracket-o" d="M-78 -19 C-52 -43 -26 -68 0 -92 C26 -68 52 -43 78 -19 M-78 19 C-52 43 -26 68 0 92 C26 68 52 43 78 19">
+              <animate attributeName="d" begin="indefinite" dur=".84s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".38 0 .22 1"/>
+            </path>
+          </defs>
+          <path class="wordmark__prefix" d="M87 123 L19 191 L87 259 M110 123 L178 191 L110 259"/>
+          <g class="wordmark__word">
+            <g class="wordmark__letters" text-anchor="middle">
+              <text x="141" y="282">y</text><text x="613" y="282">l</text>
+            </g>
+            <g class="wordmark__os">
+              <g class="wordmark__round">
+                <use href="#footer-round-o" x="377" y="191"/><use href="#footer-round-o" x="849" y="191"/>
+              </g>
+              <g class="wordmark__angles">
+                <use href="#footer-bracket-o" x="377" y="191"/><use href="#footer-bracket-o" x="849" y="191"/>
+              </g>
+            </g>
+          </g>
+        </svg>
+      </div>
       <div class="footer__row">
         <span>YOLO for Mac</span>
         <a class="link" href="https://www.millenniumresearch.ai/" target="_blank" rel="noopener">Millennium Research <svg aria-hidden="true"><use href="#i-out"/></svg><span class="vh"> (opens in a new tab)</span></a>
