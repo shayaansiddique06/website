@@ -96,6 +96,7 @@ def page():
       '{{MB}}':mb,'{{STEPS}}':steps(),'{{AGENTS}}':R('part-agents.html').strip(),
       '{{SPENDING_TITLE}}':c.SPENDING_TITLE,'{{SPENDING_BODY}}':c.SPENDING_BODY,
       '{{SCANNER_TITLE}}':c.SCANNER_TITLE,'{{SCANNER_BODY}}':c.SCANNER_BODY,
+      '{{UNDO_TITLE}}':c.UNDO_TITLE,'{{UNDO_BODY}}':c.UNDO_BODY,
       '{{CLOSING_HEADING}}':words(c.CLOSING_HEADING),'{{CLOSING_PLAIN}}':html.escape(c.CLOSING_HEADING,quote=True),
       '{{CLOSING_LINE}}':closing_line,
       '{{ENDPOINT}}':ENDPOINT,'{{MARK}}':MARK,'{{MARK_L}}':MARK_L,'{{MARK_R}}':MARK_R,
