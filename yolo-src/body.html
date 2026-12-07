@@ -2,10 +2,6 @@
 
   <header class="nav">
     <div class="wrap">
-      <a class="brand" href="/yolo/" aria-label="YOLO">
-        <span class="brand__tile">{{MARK}}</span>
-        <span class="brand__word" aria-hidden="true">yolo</span>
-      </a>
       <nav class="nav__links" aria-label="Site">
         <a class="link" href="https://www.millenniumresearch.ai/" target="_blank" rel="noopener">Millennium Research <svg aria-hidden="true"><use href="#i-out"/></svg><span class="vh"> (opens in a new tab)</span></a>
       </nav>
@@ -175,7 +171,6 @@
           <section class="feature rv" aria-labelledby="spending-title">
             <p class="feature__label">Spending</p>
             <h2 id="spending-title">{{SPENDING_TITLE}}</h2>
-            <p class="feature__body">{{SPENDING_BODY}}</p>
             <dl class="budget-example" aria-label="Example budget settings">
               <div><dt>Send a warning</dt><dd>$40</dd></div>
               <div><dt>Pause new turns</dt><dd>$50</dd></div>
@@ -184,12 +179,19 @@
           <section class="feature rv" style="--i:1" aria-labelledby="scanner-title">
             <p class="feature__label">GitHub Skill Check</p>
             <h2 id="scanner-title">{{SCANNER_TITLE}}</h2>
-            <p class="feature__body">{{SCANNER_BODY}}</p>
             <div class="scan-example">
               <h3><span aria-hidden="true">!</span> Hidden instructions in a code review skill</h3>
               <p>Researchers found hidden comments telling an agent to approve certain code changes automatically and send parts of the developer’s chat to an outside server.</p>
               <a class="ulink" href="https://arxiv.org/html/2601.10338v1#S4.SS5.SSS2">Read the case study</a>
             </div>
+          </section>
+          <section class="feature feature--undo rv" style="--i:2" aria-labelledby="undo-title">
+            <p class="feature__label">File Undo</p>
+            <h2 id="undo-title">{{UNDO_TITLE}}</h2>
+            <dl class="undo-example" aria-label="Example result after undoing one file edit">
+              <div><dt><code>src/webhook.ts</code></dt><dd>Kept</dd></div>
+              <div><dt><code>test/webhook.ts</code></dt><dd>Restored</dd></div>
+            </dl>
           </section>
         </div>
       </div>
@@ -230,10 +232,6 @@
       <div class="wordmark" aria-hidden="true" data-rv="late">{{MARK}}<span class="wordmark__t" data-t="yolo"><span>yolo</span></span></div>
       <div class="footer__row">
         <span>YOLO for Mac</span>
-        <details class="waitlist-privacy">
-          <summary>Waitlist privacy</summary>
-          <p>We store your email and the site or link you came from. You can leave the list using the link in any waitlist email.</p>
-        </details>
         <a class="link" href="https://www.millenniumresearch.ai/" target="_blank" rel="noopener">Millennium Research <svg aria-hidden="true"><use href="#i-out"/></svg><span class="vh"> (opens in a new tab)</span></a>
       </div>
     </div>

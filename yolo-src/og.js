@@ -10,7 +10,6 @@ const { chromium } = require('playwright');
   await p.evaluate(({ hook, line }) => {
     const q = (s) => document.querySelector(s);
     const stage = q('.stage').cloneNode(true);
-    const brand = q('.nav .brand').cloneNode(true);
     stage.querySelector('.win').remove();
     stage.querySelector('.plan').remove();
     stage.querySelector('.pop__foot').remove();
@@ -20,12 +19,8 @@ const { chromium } = require('playwright');
     css.textContent = `
       html, body { width: 1200px; height: 630px; overflow: hidden; }
       body { position: relative; background: var(--bg); }
-      .og-left { position: absolute; left: 72px; top: 64px; width: 620px; }
-      .og-left .brand { display: flex; gap: 13px; }
-      .og-left .brand__tile { width: 34px; height: 40px; border-radius: 0; }
-      .og-left .brand__tile svg { width: 34px; height: 34px; }
-      .og-left .brand__word { font-size: 34px; }
-      .og-hook { margin-top: 64px; font: 400 92px/.96 var(--sans); letter-spacing: -.045em; text-wrap: balance; color: var(--ink); }
+      .og-left { position: absolute; left: 72px; top: 64px; bottom: 112px; width: 620px; display: flex; flex-direction: column; justify-content: center; }
+      .og-hook { font: 400 92px/.96 var(--sans); letter-spacing: -.045em; text-wrap: balance; color: var(--ink); }
       .og-line { margin-top: 28px; max-width: 580px; font-size: 27px; line-height: 1.32; letter-spacing: -.01em; color: var(--ink-2); text-wrap: balance; }
       .og-foot { position: absolute; left: 72px; bottom: 62px; font: 400 20px/1 var(--mono); letter-spacing: -.03em; color: var(--ink-3); }
       .og-stage { position: absolute; right: 64px; top: 64px; width: 400px; height: 502px; }
@@ -38,7 +33,7 @@ const { chromium } = require('playwright');
     const left = document.createElement('div'); left.className = 'og-left';
     const h = document.createElement('p'); h.className = 'og-hook'; h.textContent = hook;
     const l = document.createElement('p'); l.className = 'og-line'; l.textContent = line;
-    left.append(brand, h, l);
+    left.append(h, l);
     const foot = document.createElement('p'); foot.className = 'og-foot'; foot.textContent = 'millenniumresearch.ai/yolo';
     const note = document.createElement('p'); note.className = 'og-note'; note.textContent = 'Illustration';
     const right = document.createElement('div'); right.className = 'og-stage'; right.append(stage, note);

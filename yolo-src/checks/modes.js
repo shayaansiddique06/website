@@ -9,7 +9,7 @@ const fs = require('fs');
   let bad = 0;
   const say = (ok, label, extra) => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra !== undefined ? '  ' + JSON.stringify(extra) : '')); };
   // every piece of the page that an animation or a reveal ever hides or moves
-  const PARTS = ['.nav .brand', '.brand__word', '.nav__links', '.hook__t', '.value', '.hero .signup', '.hero .facts', '.stage',
+  const PARTS = ['.nav__links', '.hook__t', '.value', '.hero .signup', '.hero .facts', '.stage',
     '.dstep__body', '.demo-report > summary', '#agents-label', '.agents__set:first-child li', '.feature', '.budget-example', '.scan-example', '.get h2 .w > span', '.get__line', '.get .signup', '.wordmark svg', '.wordmark__t > span', '.footer__row'];
   const probe = (p, parts, loopToo) => p.evaluate(({ parts, loopToo }) => {
     const hidden = [];
@@ -71,7 +71,7 @@ const fs = require('fs');
     await p.goto(base + '/yolo/leave/?t=0b1d5a2e-3c4f-4a6b-8c7d-9e0f1a2b3c4d', { waitUntil: 'networkidle' });
     await p.evaluate(() => document.fonts.ready);
     await p.click('[data-remove]'); await p.waitForTimeout(400);
-    await p.hover('.brand');
+    await p.mouse.move(0, 0);
     await p.waitForTimeout(400);
     await p.screenshot({ path: `${out}/leave-error-1440.png`, clip: { x: 0, y: 0, width: 1440, height: 620 } });
     await p.focus('[data-remove]'); await p.keyboard.press('Shift+Tab'); await p.keyboard.press('Tab');
