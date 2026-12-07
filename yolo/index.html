@@ -5,21 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- The policy below names the one script on this page by its hash. If you edit that script, put its new
        sha256 here, or the browser will skip it; the form still works without it, as a plain form post. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uq5s6ETqwD+ErhpuuBNudF3HC/K8izL7ASgWYFBEMqc='; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DS/Jx76ClaqJ2lrzXHZTiBR8Q+rOV0weWXH6785Dolw='; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0b0a09">
   <title>YOLO, with Undo. A Mac menu-bar app for coding agents</title>
-  <meta name="description" content="A Mac menu-bar app that approves your coding agent’s eligible routine actions and shows what it touched, with Undo for edits. Join the waitlist.">
+  <meta name="description" content="Let your coding agent work while you’re away. Review its edits, protect your keys, check GitHub skills and set a budget in YOLO for Mac. Join the waitlist.">
   <link rel="canonical" href="https://www.millenniumresearch.ai/yolo/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="YOLO">
   <meta property="og:url" content="https://www.millenniumresearch.ai/yolo/">
   <meta property="og:title" content="YOLO, with Undo. A Mac menu-bar app for coding agents">
-  <meta property="og:description" content="A Mac menu-bar app that approves your coding agent’s eligible routine actions and shows what it touched, with Undo for edits. Join the waitlist.">
+  <meta property="og:description" content="Let your coding agent work while you’re away. Review its edits, protect your keys, check GitHub skills and set a budget in YOLO for Mac. Join the waitlist.">
   <meta property="og:image" content="https://www.millenniumresearch.ai/yolo/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="YOLO, with Undo. A Mac menu-bar app that approves your coding agent’s eligible routine actions, then shows what it touched. Beside the words, an illustration of the YOLO menu with example data.">
+  <meta property="og:image:alt" content="YOLO, with Undo. Spend less time clicking Allow. Come back to a record of what your coding agent changed. Beside the words, an example session in the YOLO menu.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="/yolo/favicon.png">
   <link rel="preload" href="/yolo/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -118,7 +118,7 @@
       });
     });
     // When the keyboard lands on one of those controls, bring what shows its focus ring into view:
-    // the caption, the pause control, or the picture for the control that plays everything.
+    // the selected caption, or the picture for the whole session.
     [].forEach.call(d.querySelectorAll(".demo input[name=demo]"), function (radio) {
       radio.addEventListener("focus", function () {
         var stage = d.querySelector(".stage");
@@ -129,19 +129,6 @@
         var caption = radio.classList.contains("demo__r");
         shown.scrollIntoView({ block: caption && stage && stage.getBoundingClientRect().top < 0 ? "end" : "nearest" });
       });
-    });
-    // Space or Enter on the playing or the paused control switches between the two, as on a video
-    // player. (As radio buttons they would answer only the arrow keys.)
-    var auto = d.getElementById("demo-auto"), pause = d.getElementById("demo-pause");
-    function flip(e) {
-      if (e.key !== " " && e.key !== "Enter") return;
-      if (getComputedStyle(pause.parentNode).display === "none") return;   // reduced motion: nothing is moving
-      e.preventDefault();
-      if (e.type === "keydown" && !e.repeat) (auto.checked ? pause : auto).checked = true;
-    }
-    if (auto && pause) [auto, pause].forEach(function (radio) {
-      radio.addEventListener("keydown", flip);
-      radio.addEventListener("keyup", flip);
     });
     var heard = false;
     try {
@@ -340,7 +327,6 @@ button, input, textarea { font: inherit; color: inherit; }
 .skip { position: absolute; left: var(--s4); top: var(--s4); z-index: 10; padding: var(--s3) var(--s4); background: var(--ink); color: var(--bg); border-radius: var(--r-s); }
 .skip:not(:focus) { width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.h2 { font-size: clamp(2rem, 3.1vw, 2.75rem); line-height: 1.08; letter-spacing: -.03em; }
 
 /* ---------- nav ---------- */
 .nav { height: var(--nav); }
@@ -401,11 +387,8 @@ button, input, textarea { font: inherit; color: inherit; }
 .gate--r svg { left: .055em; }
 .value { display: block; margin-top: var(--s6); max-width: 26em; font-size: clamp(1.25rem, 1.62vw, 1.4375rem); line-height: 1.34; letter-spacing: -.015em; color: var(--ink-2); text-wrap: balance; }
 .hero__cta { margin-top: var(--s6); }
-/* a row of plain facts; a dot sits before each one and is clipped away at the start of a line */
-.facts { overflow: hidden; margin-top: var(--s2); font-size: .875rem; line-height: 1.5; color: var(--ink-3); }
-.facts ul { display: flex; flex-wrap: wrap; justify-content: flex-start; margin-left: -21px; }
-.facts li { position: relative; padding-left: 21px; }
-.facts li::before { content: "·"; content: "·" / ""; position: absolute; left: 8px; }
+.value strong { display: block; font-weight: 500; color: var(--ink); margin-bottom: var(--s1); }
+.facts { margin-top: var(--s3); font-size: .875rem; line-height: 1.5; color: var(--ink-3); }
 /* wide screens: the sentence on the left, the form on the right, both hanging from the hook */
 @media (min-width: 1024px) {
   .value { width: calc((100% - 11 * var(--gap)) / 12 * 6 + 5 * var(--gap)); max-width: none; }
@@ -413,11 +396,6 @@ button, input, textarea { font: inherit; color: inherit; }
   /* the form hangs one line below the top, so here the hook stays on one line whatever it is set in */
   .hook__t { white-space: nowrap; }
 }
-/* while the line is too short for all three facts, break after the first rather than strand the last */
-@media (max-width: 519px), (min-width: 1024px) and (max-width: 1239px) {
-  .facts ul { max-width: calc(20rem + 21px); }
-}
-
 /* ---------- the signup ---------- */
 .signup { min-width: 0; max-width: 520px; }
 .join__row { display: flex; gap: var(--s2); }
@@ -434,7 +412,6 @@ button, input, textarea { font: inherit; color: inherit; }
 .join__input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: var(--r-s); border-color: var(--ink); background: var(--bg-2); }
 .join__input:-webkit-autofill { -webkit-text-fill-color: var(--ink); box-shadow: inset 0 0 0 40px var(--bg-3); caret-color: var(--ink); }
 .join__input[aria-invalid="true"] { border-color: var(--peach); box-shadow: inset 0 0 0 1px var(--peach); }
-.join__note { margin-top: var(--s3); font-size: .875rem; line-height: 1.5; color: var(--ink-3); text-wrap: balance; }
 .join__err, .state--err { margin-top: var(--s3); padding-left: 26px; font-size: .9375rem; line-height: 1.45; font-weight: 500; color: var(--ink); }
 .join__err::before, .state--err::before { content: "!"; content: "!" / ""; display: inline-grid; place-items: center; width: 18px; height: 18px; margin: 0 var(--s2) 0 -26px; border-radius: 50%; background: var(--peach); color: var(--bg); font: 500 .75rem/1 var(--sans); vertical-align: 1px; }
 .state--err { margin: 0 0 var(--s3); }
@@ -466,8 +443,7 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 /* ---------- the demo ---------- */
 .demo { position: relative; margin-top: var(--s7); }
 /* the demo's controls are radios: each sits inside its own caption, so choosing one never moves the page */
-.demo__r, .demo__auto, .demo__p { opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
-.demo__p { position: absolute; top: 0; left: 0; }
+.demo__r, .demo__auto { opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
 .demo__r { position: sticky; top: 28px; display: block; margin: 0 0 -1px; }
 .demo__auto { position: fixed; top: 0; left: 0; }
 
@@ -614,18 +590,30 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 .y1, .y2, .y3 { color: var(--peach-2); }
 .y4 { color: var(--peach); }
 
-.demo__under { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4); margin-top: var(--s3); font-size: .8125rem; color: var(--ink-3); }
-.demo__note { margin-left: auto; text-align: right; }
-.dpause { position: relative; flex: none; }
-.dpause label { display: inline-block; margin: -6px 0; padding: 6px 0; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--field); transition: color .18s, text-decoration-color .18s; }
-.dpause label:hover { color: var(--ink); text-decoration-color: currentColor; }
-.dpause__off { display: none !important; }
-.demo__p:checked ~ .dpause__on { display: none; }
-.demo__p:checked ~ .dpause__off { display: inline-block !important; }
-.demo__p:focus-visible ~ label { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
-/* a held caption is already still */
-.demo:has(.demo__r:checked) .dpause { visibility: hidden; }
-@supports not selector(:has(*)) { .dpause { display: none; } }
+.demo-report { margin-top: var(--s4); padding: 0 var(--s4); border: 1px solid var(--line-2); border-radius: var(--r-s); background: var(--bg-2); }
+.demo-report > summary { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--s3); min-height: 48px; padding: var(--s2) 0; list-style: none; cursor: pointer; }
+.demo-report > summary::-webkit-details-marker { display: none; }
+.demo-report > summary::after { content: ""; width: .45rem; height: .45rem; justify-self: end; margin-right: 3px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; color: var(--peach); transform: rotate(45deg); }
+.demo-report[open] > summary::after { transform: rotate(225deg); }
+.demo-report__title { font-weight: 500; font-size: .9375rem; color: var(--ink); }
+.demo-report__counts { font-size: .875rem; line-height: 1.4; color: var(--ink-3); }
+.demo-report__body { display: grid; grid-template-columns: minmax(15rem, 1.1fr) repeat(2, minmax(0, 1fr)); gap: var(--gap); padding: var(--s4) 0; border-top: 1px solid var(--line-2); }
+.demo-report__body h3 { color: var(--ink); font-size: .875rem; font-weight: 500; margin: 0 0 var(--s1); }
+.demo-report__body p { font-size: .875rem; line-height: 1.5; color: var(--ink-2); }
+.demo-report code { font: 400 .8125rem/1.4 var(--mono); overflow-wrap: anywhere; }
+.demo-report__edits { list-style: none; padding: 0; margin: 0; }
+.demo-report__edits li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--s2); align-items: center; color: var(--ink-2); }
+.demo-report__delta, .demo-report__undone { color: var(--ink-3); font: 400 .75rem/1.4 var(--mono); }
+.demo-report__edits label { display: inline-flex; align-items: center; gap: .3em; min-height: 32px; color: var(--peach); font-size: .8125rem; cursor: pointer; }
+.demo-report__edits input { accent-color: var(--peach); }
+.demo-report__undone, .demo-report__edits li:has(:checked) .demo-report__delta { display: none; }
+.demo-report__edits li:has(:checked) .demo-report__undone { display: inline; }
+@media (max-width: 799px) { .demo-report__body { grid-template-columns: 1fr; gap: var(--s4); } }
+@media (max-width: 639px) {
+  .demo-report > summary { grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--s2); padding: var(--s3) 0; }
+  .demo-report__counts { grid-column: 1; }
+  .demo-report > summary::after { grid-column: 2; grid-row: 1 / 3; }
+}
 
 /* the four things it does, under the stage; each is a control for the demo */
 .demo__steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gap); row-gap: var(--s6); margin-top: var(--s5); }
@@ -684,14 +672,38 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 .demo:has(.demo__auto:focus-visible) .stage { outline: 2px solid var(--ink); outline-offset: 4px; }
 /* room for those rings when the keyboard brings one of these into view */
 .stage, .dstep { scroll-margin-block: 12px; }
-.dpause { scroll-margin-block: 20px; }
-html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the whole illustration"; position: fixed; left: var(--s4); top: var(--s4); z-index: 10; padding: var(--s3) var(--s4); border-radius: var(--r-s); background: var(--ink); color: var(--bg); }
+html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole session"; position: fixed; left: var(--s4); top: var(--s4); z-index: 10; padding: var(--s3) var(--s4); border-radius: var(--r-s); background: var(--ink); color: var(--bg); }
 
-/* ---------- the plain facts ---------- */
-.specs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap); row-gap: var(--s5); margin-top: var(--s8); }
-.specs div { padding-top: var(--s4); border-top: 1px solid var(--line-2); }
-.specs dt { font-size: .875rem; color: var(--ink-3); }
-.specs dd { margin-top: var(--s1); max-width: 30em; padding-right: var(--s4); font-size: 1.0625rem; line-height: 1.45; letter-spacing: -.01em; color: var(--ink-2); }
+/* Spending and Skill Check share the same quiet typography as the illustration. */
+.features {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap); margin-top: var(--s7);
+}
+.feature {
+  display: flex; flex-direction: column; align-items: flex-start;
+  padding: clamp(20px, 3vw, 36px); border: 1px solid var(--line-2);
+  border-radius: var(--r-l); background: var(--bg-2);
+}
+.feature__label { color: var(--peach); font: 400 .8125rem/1.4 var(--mono); }
+.feature h2 {
+  margin-block: var(--s4) var(--s3); max-width: 17em;
+  font-size: clamp(1.5rem, 3vw, 2.375rem); line-height: 1.08; letter-spacing: -.035em;
+}
+.feature__body { margin-bottom: var(--s5); color: var(--ink-2); max-width: 43ch; }
+.budget-example, .scan-example {
+  margin-top: auto; width: 100%; border-top: 1px solid var(--line-2);
+  padding-top: var(--s4); font-size: .9375rem;
+}
+.budget-example div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); }
+.budget-example div + div { margin-top: var(--s2); }
+.budget-example dd { font: 400 1rem/1.3 var(--mono); }
+.scan-example h3 { color: var(--peach); font: inherit; }
+.scan-example h3 span { display: inline-grid; place-items: center; width: 1.15em; height: 1.15em; border: 1px solid; border-radius: 50%; font-size: .84em; line-height: 1; }
+.scan-example p { margin-block: var(--s2); color: var(--ink-2); }
+.scan-example a { font-size: .875rem; }
+@media (max-width: 720px) {
+  .features { grid-template-columns: minmax(0, 1fr); gap: var(--s4); margin-top: var(--s5); }
+}
 
 /* ---------- the closing card ---------- */
 .close { padding: 0 0 var(--section); }
@@ -705,23 +717,11 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
 .get__line { margin-top: var(--s5); max-width: 24em; font-size: 1.1875rem; line-height: 1.45; color: var(--ink-2); }
 .get .signup { grid-column: 7 / 13; }
 
-/* ---------- questions ---------- */
-.faq { padding: 0 0 var(--section); }
-.faq .h2 { grid-column: 1 / 5; }
-.faq__list { grid-column: 5 / 13; border-top: 1px solid var(--line-2); }
-.faq details { border-bottom: 1px solid var(--line-2); }
-.faq summary { display: flex; align-items: center; justify-content: space-between; gap: var(--s5); padding: 20px 0; font-size: 1.125rem; font-weight: 500; letter-spacing: -.01em; color: var(--ink-2); cursor: pointer; list-style: none; transition: color .2s; }
-.faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: ""; flex: none; width: 12px; height: 12px; color: var(--ink-3); background: linear-gradient(currentColor, currentColor) 50% 50% / 100% 1.5px no-repeat, linear-gradient(currentColor, currentColor) 50% 50% / 1.5px 100% no-repeat; transition: transform .3s var(--ease), color .2s; }
-.faq summary:hover, .faq details[open] summary { color: var(--ink); }
-.faq summary:hover::after { color: var(--ink); transform: rotate(90deg); }
-.faq details[open] summary::after { color: var(--peach); transform: rotate(45deg); }
-.faq details p { max-width: 40em; padding: 0 var(--s7) var(--s5) 0; color: var(--ink-2); }
-.faq details p + p { margin-top: calc(-1 * var(--s3)); }
-.faq details code { font-size: .875rem; color: var(--ink); overflow-wrap: anywhere; }
-
 /* ---------- footer ---------- */
 .footer { padding: var(--s8) 0 var(--s6); overflow: hidden; box-shadow: inset 0 1px 0 var(--line); }
+.waitlist-privacy { flex: 0 1 auto; }
+.waitlist-privacy summary { cursor: pointer; width: fit-content; }
+.waitlist-privacy p { max-width: 30ch; margin-top: var(--s2); line-height: 1.5; }
 .wordmark { display: flex; align-items: center; gap: .0775em; padding-bottom: .1em; font: 300 calc(min(1184px, 100vw - 2 * var(--gutter)) / 2.73)/.86 var(--mono); letter-spacing: -.075em; margin-left: -.047em; white-space: nowrap; }
 .wordmark svg { position: relative; top: .118em; width: .6em; height: .6em; flex: none; stroke-width: 2.2; color: var(--peach); }
 .wordmark__t { position: relative; display: block; isolation: isolate; }
@@ -749,10 +749,9 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
 @media (max-width: 1023px) {
   .demo__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* one column from here down: twelve columns' worth of gaps is wider than a small phone */
-  .get, .faq .grid { grid-template-columns: minmax(0, 1fr); }
+  .get { grid-template-columns: minmax(0, 1fr); }
   .get { padding: var(--s7); }
-  .get__left, .get .signup, .faq .h2, .faq__list { grid-column: auto; }
-  .faq .h2 { margin-bottom: var(--s6); }
+  .get__left, .get .signup { grid-column: auto; }
 }
 
 /* ---------- narrow: the demo stacks ---------- */
@@ -801,12 +800,8 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
   .demo { margin-top: var(--s6); }
   .demo__steps { grid-template-columns: minmax(0, 1fr); row-gap: var(--s5); }
   .dstep__body { padding-right: 0; }
-  .demo__note { order: -1; margin-left: 0; text-align: left; }
-  .specs { grid-template-columns: minmax(0, 1fr); margin-top: var(--s7); }
   .get { padding: var(--s5); }
   .get__line { font-size: 1.0625rem; }
-  .faq summary { font-size: 1.0625rem; padding: var(--s4) 0; }
-  .faq details p { padding-right: 0; }
   .footer { padding-top: var(--s7); }
   .footer__row { margin-top: var(--s7); }
   .footer__row a { padding-block: var(--s3); }
@@ -850,7 +845,6 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
   html.js .hero .signup { animation: rise .8s var(--ease) .52s backwards; }
   html.js .hero .facts { animation: rise .8s var(--ease) .59s backwards; }
   html.js .stage { animation: rise-far .9s var(--ease) .5s backwards; }
-  html.js .demo__under { animation: fade .6s linear .95s backwards; }
 
   /* -- further down, each part arrives once, as it comes into view (the script marks it with .in) -- */
   html.rv [data-rv] .rv { opacity: 0; transform: translateY(14px); }
@@ -863,10 +857,8 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
   html.rv [data-rv].in .rv-o { opacity: 1; transition: opacity .7s linear calc(var(--i, 0) * 80ms); }
   html.rv [data-rv].in .w > span { transform: none; transition: transform .7s var(--ease) calc(var(--i, 0) * 80ms); }
   html.rv [data-rv].in .dstep::before { transform: none; transition: transform .3s var(--ease) calc(var(--i, 0) * 50ms), background-color .2s; }
-  html.rv [data-rv] .rv-q { opacity: 0; transform: translateY(10px); }
-  html.rv [data-rv].in .rv-q { opacity: 1; transform: none; transition: opacity .4s var(--ease) calc(var(--i, 0) * 50ms), transform .4s var(--ease) calc(var(--i, 0) * 50ms); }
   /* A section reached with the keyboard before it has scrolled into view shows at once, so the focused field is never invisible. */
-  html.rv [data-rv]:focus-within :is(.rv, .rv-o, .rv-q) { opacity: 1; transform: none; }
+  html.rv [data-rv]:focus-within :is(.rv, .rv-o) { opacity: 1; transform: none; }
   html.rv [data-rv]:focus-within .dstep__body { opacity: 1; }
   html.rv [data-rv]:focus-within .w > span, html.rv [data-rv]:focus-within .dstep::before { transform: none; }
   /* the last frame: the name waits as an outline behind a shut mark. When nearly half of it is on screen the mark
@@ -881,13 +873,6 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
   html.rv .wordmark[data-rv].in svg { color: var(--peach); transition: color .5s linear .05s; }
   html.rv .wordmark[data-rv].in .mk path { transform: none; transition: transform .9s var(--spring) .05s; }
 
-  /* -- an answer opens instead of jumping, where the browser can do that -- */
-  @supports selector(::details-content) and (interpolate-size: allow-keywords) {
-    .faq { interpolate-size: allow-keywords; }
-    .faq details::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size .45s var(--ease), opacity .35s linear, content-visibility .45s allow-discrete; }
-    .faq details[open]::details-content { block-size: auto; opacity: 1; }
-  }
-
   /* -- joining: the mark is there at once, shut, and springs open -- */
   .state--done .mk__l { animation: shut-l .7s var(--spring) .08s backwards; }
   .state--done .mk__r { animation: shut-r .7s var(--spring) .08s backwards; }
@@ -897,58 +882,55 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
   .btn[aria-busy="true"] { animation: joining .9s ease-in-out infinite alternate; }
 
   /* -- the demo plays one session on a loop until a caption is chosen -- */
-  .demo:has(.demo__auto:checked, .demo__p:checked) .stage .ev { animation: var(--at) var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .stage .ev.y1 { animation: var(--at) var(--loop) linear infinite, heat-1 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .stage .ev.y2 { animation: var(--at) var(--loop) linear infinite, heat-2 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .stage .ev.y3 { animation: var(--at) var(--loop) linear infinite, heat-3 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .stage .y1:not(.ev) { animation: heat-1 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .stage small.y3 { animation: heat-3 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .env i { animation: strike var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .win .busy { animation: turn 1.1s linear infinite, busy-w var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .plan .busy { animation: turn 1.1s linear infinite, busy-p var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) :is(.p1, .ask__done)::before { animation: wash-1 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .p2::before { animation: wash-2 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .p3::before { animation: wash-3 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .p4::before { animation: wash-4 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .p5::before { animation: wash-5 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .p6::before { animation: wash-6 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .cl { animation: var(--cl) var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .okd__s { animation: okd-s var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .u1::after { animation: undo-1 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .u2::after { animation: undo-2 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .ask__btns i + i { animation: press var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .pop__idle { animation: idle var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .mb-yolo { animation: mb-act var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .mb-yolo .mk__l { animation: mb-l var(--loop) var(--ease) infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .mb-yolo .mk__r { animation: mb-r var(--loop) var(--ease) infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .ck-1 { animation: ck-1 var(--loop) var(--ease) infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .ck-2 { animation: ck-2 var(--loop) var(--ease) infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .ck-3 { animation: ck-3 var(--loop) var(--ease) infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .ck-4 { animation: ck-4 var(--loop) var(--ease) infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--1 .dstep__body { animation: step-1 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--2 .dstep__body { animation: step-2 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--3 .dstep__body { animation: step-3 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--4 .dstep__body { animation: step-4 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--1 .dstep__body i { animation: lab-1 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--2 .dstep__body i { animation: lab-2 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--3 .dstep__body i { animation: lab-3 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--4 .dstep__body i { animation: lab-4 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--1::after { animation: bar-1 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--2::after { animation: bar-2 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--3::after { animation: bar-3 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--4::after { animation: bar-4 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .stage .ev { animation: var(--at) var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .stage .ev.y1 { animation: var(--at) var(--loop) linear infinite, heat-1 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .stage .ev.y2 { animation: var(--at) var(--loop) linear infinite, heat-2 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .stage .ev.y3 { animation: var(--at) var(--loop) linear infinite, heat-3 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .stage .y1:not(.ev) { animation: heat-1 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .stage small.y3 { animation: heat-3 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .env i { animation: strike var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .win .busy { animation: turn 1.1s linear infinite, busy-w var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .plan .busy { animation: turn 1.1s linear infinite, busy-p var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) :is(.p1, .ask__done)::before { animation: wash-1 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .p2::before { animation: wash-2 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .p3::before { animation: wash-3 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .p4::before { animation: wash-4 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .p5::before { animation: wash-5 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .p6::before { animation: wash-6 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .cl { animation: var(--cl) var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .okd__s { animation: okd-s var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .u1::after { animation: undo-1 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .u2::after { animation: undo-2 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .ask__btns i + i { animation: press var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .pop__idle { animation: idle var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .mb-yolo { animation: mb-act var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .mb-yolo .mk__l { animation: mb-l var(--loop) var(--ease) infinite; }
+  .demo:has(.demo__auto:checked) .mb-yolo .mk__r { animation: mb-r var(--loop) var(--ease) infinite; }
+  .demo:has(.demo__auto:checked) .ck-1 { animation: ck-1 var(--loop) var(--ease) infinite; }
+  .demo:has(.demo__auto:checked) .ck-2 { animation: ck-2 var(--loop) var(--ease) infinite; }
+  .demo:has(.demo__auto:checked) .ck-3 { animation: ck-3 var(--loop) var(--ease) infinite; }
+  .demo:has(.demo__auto:checked) .ck-4 { animation: ck-4 var(--loop) var(--ease) infinite; }
+  .demo:has(.demo__auto:checked) .dstep--1 .dstep__body { animation: step-1 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .dstep--2 .dstep__body { animation: step-2 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .dstep--3 .dstep__body { animation: step-3 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .dstep--4 .dstep__body { animation: step-4 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .dstep--1 .dstep__body i { animation: lab-1 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .dstep--2 .dstep__body i { animation: lab-2 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .dstep--3 .dstep__body i { animation: lab-3 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .dstep--4 .dstep__body i { animation: lab-4 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .dstep--1::after { animation: bar-1 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .dstep--2::after { animation: bar-2 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .dstep--3::after { animation: bar-3 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .dstep--4::after { animation: bar-4 var(--loop) linear infinite; }
   /* a held caption changes the picture in one short cut */
   .demo:has(.demo__r:checked) .stage .ev { transition: opacity .2s linear; }
   .demo:has(.demo__r:checked) .stage :is(.y1, .y2, .y3) { transition: opacity .2s linear, color .3s linear; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
-  .dpause { display: none; }
 }
-/* the loop rests while the illustration is off screen, and when the visitor pauses it. The picture's own
-   arrival is not part of the loop: left to finish, it is never found half faded */
-.demo.is-away :not(.stage, .demo__under), .demo.is-away *::before, .demo.is-away *::after,
-.demo:has(.demo__p:checked) :not(.stage, .demo__under), .demo:has(.demo__p:checked) *::before, .demo:has(.demo__p:checked) *::after { animation-play-state: paused !important; }
+/* The illustration rests while it is off screen. */
+.demo.is-away :not(.stage), .demo.is-away *::before, .demo.is-away *::after { animation-play-state: paused !important; }
 
 /* the page opening */
 @keyframes land { from { opacity: 0; transform: scale(.6); } }
@@ -1070,7 +1052,6 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
   .btn, .tag, .sw, .tool .hit, .undo, .join__input { border: 1px solid ButtonText; }
   .wordmark__t > span { -webkit-mask: none !important; mask: none !important; }
   .undo::after { content: none; }
-  .faq summary::after { forced-color-adjust: none; background-image: linear-gradient(CanvasText, CanvasText), linear-gradient(CanvasText, CanvasText); }
   .dstep::after { background: Highlight; }
   /* the windows' edges are shadows, which this mode drops: draw them, and what else it would leave blank */
   .stage, .win, .plan, .pop, .composer, .get { outline: 1px solid CanvasText; outline-offset: -1px; }
@@ -1080,6 +1061,79 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
   /* each line gets a backplate here, and at the usual tight leading the second line's would cover the y of "only" */
   .get h2 { line-height: 1.12; }
 }
+/* The compatible agent list is also the static reduced-motion and print layout. */
+.agents {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--s6);
+  row-gap: var(--s4);
+  margin-top: var(--s7);
+  padding-block: var(--s5);
+  border-block: 1px solid var(--line-2);
+}
+.agents__heading { display: grid; gap: var(--s1); }
+.agents__label {
+  color: var(--ink-3);
+  font: 400 .8125rem/1.3 var(--mono);
+  white-space: nowrap;
+}
+.agents__surfaces { color: var(--ink-2); font-size: .875rem; line-height: 1.4; }
+.agents__set {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-around;
+  gap: var(--s4) var(--s6);
+}
+.agents__set[aria-hidden] { display: none; }
+.agents__set li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--ink-2);
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.agents__set small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-3);
+  font-size: .75rem;
+  font-weight: 400;
+  line-height: 1.35;
+}
+.agents__set svg { width: 1.45rem; height: 1.45rem; flex: none; }
+@media (max-width: 680px) {
+  .agents { grid-template-columns: minmax(0, 1fr); padding-block: var(--s4); margin-top: var(--s6); }
+  .agents__heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s2) var(--s3); }
+  .agents__set { justify-content: flex-start; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .agents__window {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, black 20px, black calc(100% - 20px), transparent);
+    mask-image: linear-gradient(90deg, transparent, black 20px, black calc(100% - 20px), transparent);
+  }
+  .agents__track {
+    display: flex;
+    width: max-content;
+    min-width: 200%;
+    animation: agents-scroll 52s linear infinite;
+  }
+  .agents__set, .agents__set[aria-hidden] {
+    display: flex;
+    flex: 1 0 auto;
+    flex-wrap: nowrap;
+    justify-content: space-around;
+    gap: 0;
+  }
+  .agents__set li { padding-inline: clamp(1.25rem, 3vw, 2.5rem); }
+  .agents:hover .agents__track,
+  .hero:has(.demo__r:checked) .agents__track { animation-play-state: paused; }
+}
+@keyframes agents-scroll { to { transform: translateX(-50%); } }
   </style>
 </head>
 <body>
@@ -1113,7 +1167,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
       <div class="wrap hero__grid">
         <h1>
           <span class="hook" id="hero-title"><span class="hook__t">YOLO, with Undo.</span><span class="gate gate--l" aria-hidden="true"><svg class="mk" viewBox="1.5 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__l" d="M9.5 5.5 3 12l6.5 6.5"/></svg></span><span class="gate gate--r" aria-hidden="true"><svg class="mk" viewBox="13 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__r" d="M14.5 5.5 21 12l-6.5 6.5"/></svg></span></span>
-          <span class="value">A Mac menu-bar app that approves your coding agent’s eligible routine actions while you’re away, then shows what it touched, with Undo for edits.</span>
+          <span class="value"><strong>Spend less time clicking Allow.</strong> Step away while your coding agent works. Come back to the edits it made, the requests YOLO blocked, and the decisions that need you.</span>
         </h1>
 
         <div class="hero__cta">
@@ -1122,7 +1176,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
               <span class="state__tick" aria-hidden="true"><svg class="mk" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mk__l" d="M9.5 5.5 3 12l6.5 6.5"/><path class="mk__r" d="M14.5 5.5 21 12l-6.5 6.5"/></svg></span>
               <div>
                 <p class="state__title">You’re on the list.</p>
-                <p class="state__body">We’ll send one email to <span data-email>your address</span> when YOLO opens up. A short confirmation goes out once per address and can take a while to arrive.</p>
+                <p class="state__body">We’ll send one email to <span data-email>your address</span> when YOLO opens up.</p>
                 <p class="state__more"><a class="ulink" href="/yolo/">Add another address</a><span class="js-only"><button class="ulink" type="button" data-copy="https://www.millenniumresearch.ai/yolo/?utm_source=share" data-copied="Link copied">Copy the link for a friend</button></span></p>
               </div>
             </div>
@@ -1132,26 +1186,19 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
             <form class="join" method="post" action="https://dhwpmfcxmvignksdsssk.supabase.co/functions/v1/waitlist">
               <label class="vh" for="email-1">Email address</label>
               <div class="join__row">
-                <input class="join__input" id="email-1" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Email address" required aria-describedby="err-1 note-1">
+                <input class="join__input" id="email-1" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Email address" required aria-describedby="err-1">
                 <button class="btn" type="submit" data-busy="Joining…">Join the waitlist</button>
               </div>
               <div class="hp" aria-hidden="true"><label>Leave this empty <textarea name="comment" tabindex="-1" autocomplete="off" rows="1"></textarea></label></div>
               <p class="join__err" id="err-1" role="alert" hidden></p>
-              <p class="join__note" id="note-1">One confirmation, one email when YOLO opens up. Nothing else.</p>
             </form>
           </div>
-          <div class="facts">
-            <ul>
-              <li>Apple silicon Macs, macOS 14 or later</li>
-              <li>Private build today</li>
-              <li>Free plan</li>
-            </ul>
-          </div>
+          <p class="facts">Apple silicon · macOS 14 or later</p>
         </div>
 
         <div class="demo" role="group" aria-label="What YOLO does, as an illustration">
 
-          <div class="stage" role="img" aria-label="An illustration of one session while the developer is away. A coding agent asks to run npm test and YOLO approves it. The agent asks to read .env and YOLO blocks it. The turn finishes, YOLO sends the result to a planning chat and delivers the next prompt it writes. The agent then asks to force-push, and YOLO leaves that for the developer. Two hours later the developer is back: YOLO lists the two files the agent edited, each with an Undo button.">
+          <div class="stage" role="img" aria-label="An illustration of one session while the developer is away. A coding agent asks to run npm test and YOLO approves it. The agent asks to read .env and YOLO blocks it. The turn finishes, YOLO sends the result to a planning chat and brings the next prompt back to the same Claude chat. The agent then asks to force-push, and YOLO leaves that for the developer. Two hours later the developer is back: YOLO lists the two files the agent edited, each with an Undo button.">
             <div class="menubar" aria-hidden="true">
               <div class="mb-left"><b>Claude</b><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span></div>
               <div class="mb-right">
@@ -1186,7 +1233,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
                       <p class="tool ev s2" style="--at:ty-20"><b>Read</b><span class="env">.env<i class="y2"></i><span class="cl cl--l" style="--cl:clamp-26"><svg class="mk" viewBox="1.5 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__l" d="M9.5 5.5 3 12l6.5 6.5"/></svg></span><span class="cl cl--r" style="--cl:clamp-26"><svg class="mk" viewBox="13 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__r" d="M14.5 5.5 21 12l-6.5 6.5"/></svg></span></span><span class="hit ev s2 y2" style="--at:sl-26"><b>Blocked by YOLO</b></span></p>
                       <p class="tool ev s3" style="--at:ty-36"><b>Edit</b><span>src/webhook.ts</span><span class="note">+18 −4</span></p>
                       <p class="turn ev s3" style="--at:at-41">Turn finished</p>
-                      <p class="msg ev s3" style="--at:bb-60">Add tests for the retry path<small class="y3">From ChatGPT, delivered by YOLO</small></p>
+                      <p class="msg ev s3" style="--at:bb-60">Add tests for the retry path<small class="y3">ChatGPT → this Claude chat</small></p>
                       <p class="tool ev s3" style="--at:ty-66"><b>Edit</b><span>test/webhook.ts</span><span class="note">+42</span></p>
                       <p class="tool ev s4" style="--at:ty-69"><b>Run</b><span class="held"><span class="held__t">git push --force</span><span class="cl cl--l" style="--cl:free-72"><svg class="mk" viewBox="1.5 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__l" d="M9.5 5.5 3 12l6.5 6.5"/></svg></span><span class="cl cl--r" style="--cl:free-72"><svg class="mk" viewBox="13 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__r" d="M14.5 5.5 21 12l-6.5 6.5"/></svg></span></span><span class="wait ev s4" style="--at:at-72">Needs you</span></p>
                     </div>
@@ -1228,7 +1275,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
                 <div class="plan">
                   <div class="win__bar"><span class="win__dots"><i></i><i></i><i></i></span><span class="win__title">ChatGPT in Chrome</span><span class="win__role"><i class="busy"></i>Planner</span></div>
                   <div class="plan__body">
-                    <p class="plan__in ev s3" style="--at:bb-46"><small class="y3">Result from Claude, sent by YOLO</small>Retries added to the payment webhook.</p>
+                    <p class="plan__in ev s3" style="--at:bb-46"><small class="y3">From Claude · payments-api</small>Retries added to the payment webhook.</p>
                     <p class="plan__out ev s3" style="--at:ty-51">Next: add tests for the retry path.</p>
                   </div>
                   <p class="plan__box"><span>Ask anything</span><i><svg><use href="#i-next"/></svg></i></p>
@@ -1237,56 +1284,147 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
             </div>
           </div>
 
-          <div class="demo__under">
-            <div class="dpause">
-              <input class="demo__p" type="radio" name="demo" id="demo-pause" aria-label="Pause the illustration">
-              <label class="dpause__on" for="demo-pause">Pause</label>
-              <label class="dpause__off" for="demo-auto">Play</label>
+          <details class="demo-report">
+            <summary>
+              <span class="demo-report__title">Example session report</span>
+              <span class="demo-report__counts">2 files edited · 1 blocked request · 1 decision needs you</span>
+            </summary>
+            <div class="demo-report__body">
+              <div>
+                <h3>Edited files</h3>
+                <ul class="demo-report__edits">
+                  <li>
+                    <code>src/webhook.ts</code>
+                    <span class="demo-report__delta">+18 −4</span><span class="demo-report__undone">Undone</span>
+                    <label><input type="checkbox" aria-label="Undo example edit to src/webhook.ts"> Undo</label>
+                  </li>
+                  <li>
+                    <code>test/webhook.ts</code>
+                    <span class="demo-report__delta">+42</span><span class="demo-report__undone">Undone</span>
+                    <label><input type="checkbox" aria-label="Undo example edit to test/webhook.ts"> Undo</label>
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h3>Blocked request</h3>
+                <p>While adding webhook retries, Claude tried to read <code>.env</code>. YOLO blocked the read.</p>
+              </div>
+              <div>
+                <h3>Needs you</h3>
+                <p>Claude asked to run <code>git push --force</code>. The push is waiting for your approval.</p>
+              </div>
             </div>
-            <p class="demo__note">An illustration with example data, not a screen recording.</p>
-          </div>
+          </details>
 
           <div class="demo__steps" data-rv>
-            <input class="demo__auto" type="radio" name="demo" id="demo-auto" checked aria-label="Play the whole illustration">
+            <input class="demo__auto" type="radio" name="demo" id="demo-auto" checked aria-label="Whole session">
             <div class="dstep dstep--1" style="--i:0">
-              <input class="demo__r" type="radio" name="demo" id="demo-1" aria-label="Approvals: hold the illustration on an approval">
-              <label class="dstep__body" for="demo-1"><i>Approvals</i><b>Stop babysitting every approval.</b><span>YOLO approves Claude Code’s eligible project edits, commands and pushes. Force pushes, deploys, sudo and more can still need you.</span></label>
+              <input class="demo__r" type="radio" name="demo" id="demo-1" aria-label="Approvals: show a routine command being approved">
+              <label class="dstep__body" for="demo-1"><i>Approvals</i><b>Let routine work through.</b><span>Connect Claude Code to approve project reads, edits, tests and ordinary pushes. A force push still needs you. No YOLO account needed.</span></label>
               <label class="dstep__off" for="demo-auto"></label>
             </div>
             <div class="dstep dstep--2" style="--i:1">
-              <input class="demo__r" type="radio" name="demo" id="demo-2" aria-label="Credential files: hold the illustration on a blocked credential read">
-              <label class="dstep__body" for="demo-2"><i>Credential files</i><b>A leak has no Undo.</b><span>In supported sessions, YOLO blocks access to recognized .env files, SSH private keys, cloud credentials and <span class='nb'>API-key</span> files.</span></label>
+              <input class="demo__r" type="radio" name="demo" id="demo-2" aria-label="Key protection: show a blocked credential read">
+              <label class="dstep__body" for="demo-2"><i>Key protection</i><b>Keep your keys out of the chat.</b><span>YOLO blocks recognized .env files, SSH keys and cloud credentials in supported sessions. See how often it stepped in and which task made the request.</span></label>
               <label class="dstep__off" for="demo-auto"></label>
             </div>
             <div class="dstep dstep--3" style="--i:2">
-              <input class="demo__r" type="radio" name="demo" id="demo-3" aria-label="Hand-off: hold the illustration on the hand-off to a planning chat">
-              <label class="dstep__body" for="demo-3"><i>Hand-off</i><b>Keep a longer loop moving.</b><span>YOLO sends the result to your planning chat and brings back the next prompt. It pauses when the decision is yours.</span></label>
+              <input class="demo__r" type="radio" name="demo" id="demo-3" aria-label="Chat handoff: follow a result out and the next prompt back">
+              <label class="dstep__body" for="demo-3"><i>Chat handoff</i><b>Send the next prompt back to the same chat.</b><span>Claude finishes the fix. ChatGPT suggests a test. YOLO brings it back to the same Claude chat. Pair ChatGPT, Claude, Grok or Copilot in Chrome or Safari, or give YOLO your own steps.</span></label>
               <label class="dstep__off" for="demo-auto"></label>
             </div>
             <div class="dstep dstep--4" style="--i:3">
-              <input class="demo__r" type="radio" name="demo" id="demo-4" aria-label="Review and Undo: hold the illustration on the list of files touched">
-              <label class="dstep__body" for="demo-4"><i>Review and Undo</i><b>See what it did without you.</b><span>YOLO lists the files it saw the agent read or edit. Undo covers edits unchanged since YOLO verified them.</span></label>
+              <input class="demo__r" type="radio" name="demo" id="demo-4" aria-label="Review and Undo: show the two edited files">
+              <label class="dstep__body" for="demo-4"><i>Review and Undo</i><b>See what changed while you were away.</b><span>Review the files YOLO saw your agent read or edit. Undo a verified edit while the file still matches what the agent left behind.</span></label>
               <label class="dstep__off" for="demo-auto"></label>
             </div>
           </div>
         </div>
 
-        <dl class="specs" data-rv>
-          <div class="rv" style="--i:0"><dt>Coding agents</dt><dd>Claude Code, Codex, Google Antigravity and GitHub Copilot. Coverage varies by agent.</dd></div>
-          <div class="rv" style="--i:1"><dt>Free plan</dt><dd>Routine approvals, credential blocking, activity reports and Undo. No YOLO account needed.</dd></div>
-        </dl>
-      </div>
-    </section>
+<section class="agents" aria-labelledby="agents-label">
+          <div class="agents__heading">
+            <h2 id="agents-label" class="agents__label">Works with</h2>
+            <p class="agents__surfaces">Desktop · CLI · Browser</p>
+          </div>
+          <!-- Icons from LobeHub/lobe-icons, revision 5034719d101444e1e5931831bdc1a858c9111f8a.
+MIT License
 
-    <section class="faq" id="questions" aria-labelledby="faq-title">
-      <div class="wrap grid" data-rv>
-        <h2 class="h2 rv-q" id="faq-title">Questions</h2>
-        <div class="faq__list rv-q" style="--i:1">
-          <details><summary><span>Is this YOLO mode?</span></summary><p>No. YOLO approves only eligible routine actions: for Claude Code, that includes project reads, edits, commands and ordinary Git pushes. Force pushes, deployment, publishing, sudo and work outside the project can still require you.</p></details>
-          <details><summary><span>My agent already <span class='nb'>auto-approves.</span> Why this?</span></summary><p>In supported sessions YOLO blocks recognized credential files and reports the files it saw your agent read or edit, with Undo for edits. It can also carry results to a planning chat (ChatGPT, Claude, Grok or GitHub Copilot Ask, in Chrome or Safari) and bring back the next prompt. And it is one app across Claude Code, Codex, Google Antigravity and GitHub Copilot, though coverage varies by agent.</p></details>
-          <details><summary><span>What won’t YOLO do?</span></summary><p>It won’t approve everything or stop every leak: existing Codex chats, GitHub Copilot, and Antigravity’s terminal commands and extensions keep their own permissions. Undo covers edits unchanged since YOLO verified them, and in Codex only tasks started from YOLO. Claude automation shuts off after 12 hours or when YOLO quits.</p></details>
-          <details><summary><span>What leaves my Mac?</span></summary><p>Activity records and review snapshots stay on your Mac, and today’s private build has no external reporting destination. A <span class='nb'>hand-off</span> sends context to the planning chat you chose, under your own account. YOLO needs no separate model API key.</p></details>
-          <details><summary><span>Why a waitlist, and what happens to my email?</span></summary><p>YOLO is a private build from Millennium Research, with no public download and no date yet. We store your address and the site or link that brought you here. You get one confirmation and one email when YOLO opens up, each with a link to remove your address.</p></details>
+Copyright (c) 2023 LobeHub
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+          -->
+          <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+            <defs>
+              <symbol id="agent-claudecode" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"/></symbol>
+              <symbol id="agent-codex" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path clip-rule="evenodd" d="M8.086.457a6.105 6.105 0 013.046-.415c1.333.153 2.521.72 3.564 1.7a.117.117 0 00.107.029c1.408-.346 2.762-.224 4.061.366l.063.03.154.076c1.357.703 2.33 1.77 2.918 3.198.278.679.418 1.388.421 2.126a5.655 5.655 0 01-.18 1.631.167.167 0 00.04.155 5.982 5.982 0 011.578 2.891c.385 1.901-.01 3.615-1.183 5.14l-.182.22a6.063 6.063 0 01-2.934 1.851.162.162 0 00-.108.102c-.255.736-.511 1.364-.987 1.992-1.199 1.582-2.962 2.462-4.948 2.451-1.583-.008-2.986-.587-4.21-1.736a.145.145 0 00-.14-.032c-.518.167-1.04.191-1.604.185a5.924 5.924 0 01-2.595-.622 6.058 6.058 0 01-2.146-1.781c-.203-.269-.404-.522-.551-.821a7.74 7.74 0 01-.495-1.283 6.11 6.11 0 01-.017-3.064.166.166 0 00.008-.074.115.115 0 00-.037-.064 5.958 5.958 0 01-1.38-2.202 5.196 5.196 0 01-.333-1.589 6.915 6.915 0 01.188-2.132c.45-1.484 1.309-2.648 2.577-3.493.282-.188.55-.334.802-.438.286-.12.573-.22.861-.304a.129.129 0 00.087-.087A6.016 6.016 0 015.635 2.31C6.315 1.464 7.132.846 8.086.457zm-.804 7.85a.848.848 0 00-1.473.842l1.694 2.965-1.688 2.848a.849.849 0 001.46.864l1.94-3.272a.849.849 0 00.007-.854l-1.94-3.393zm5.446 6.24a.849.849 0 000 1.695h4.848a.849.849 0 000-1.696h-4.848z"/></symbol>
+              <symbol id="agent-antigravity" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M21.751 22.607c1.34 1.005 3.35.335 1.508-1.508C17.73 15.74 18.904 1 12.037 1 5.17 1 6.342 15.74.815 21.1c-2.01 2.009.167 2.511 1.507 1.506 5.192-3.517 4.857-9.714 9.715-9.714 4.857 0 4.522 6.197 9.714 9.715z"/></symbol>
+              <symbol id="agent-githubcopilot" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M19.245 5.364c1.322 1.36 1.877 3.216 2.11 5.817.622 0 1.2.135 1.592.654l.73.964c.21.278.323.61.323.955v2.62c0 .339-.173.669-.453.868C20.239 19.602 16.157 21.5 12 21.5c-4.6 0-9.205-2.583-11.547-4.258-.28-.2-.452-.53-.453-.868v-2.62c0-.345.113-.679.321-.956l.73-.963c.392-.517.974-.654 1.593-.654l.029-.297c.25-2.446.81-4.213 2.082-5.52 2.461-2.54 5.71-2.851 7.146-2.864h.198c1.436.013 4.685.323 7.146 2.864zm-7.244 4.328c-.284 0-.613.016-.962.05-.123.447-.305.85-.57 1.108-1.05 1.023-2.316 1.18-2.994 1.18-.638 0-1.306-.13-1.851-.464-.516.165-1.012.403-1.044.996a65.882 65.882 0 00-.063 2.884l-.002.48c-.002.563-.005 1.126-.013 1.69.002.326.204.63.51.765 2.482 1.102 4.83 1.657 6.99 1.657 2.156 0 4.504-.555 6.985-1.657a.854.854 0 00.51-.766c.03-1.682.006-3.372-.076-5.053-.031-.596-.528-.83-1.046-.996-.546.333-1.212.464-1.85.464-.677 0-1.942-.157-2.993-1.18-.266-.258-.447-.661-.57-1.108-.32-.032-.64-.049-.96-.05zm-2.525 4.013c.539 0 .976.426.976.95v1.753c0 .525-.437.95-.976.95a.964.964 0 01-.976-.95v-1.752c0-.525.437-.951.976-.951zm5 0c.539 0 .976.426.976.95v1.753c0 .525-.437.95-.976.95a.964.964 0 01-.976-.95v-1.752c0-.525.437-.951.976-.951zM7.635 5.087c-1.05.102-1.935.438-2.385.906-.975 1.037-.765 3.668-.21 4.224.405.394 1.17.657 1.995.657h.09c.649-.013 1.785-.176 2.73-1.11.435-.41.705-1.433.675-2.47-.03-.834-.27-1.52-.63-1.813-.39-.336-1.275-.482-2.265-.394zm6.465.394c-.36.292-.6.98-.63 1.813-.03 1.037.24 2.06.675 2.47.968.957 2.136 1.104 2.776 1.11h.044c.825 0 1.59-.263 1.995-.657.555-.556.765-3.187-.21-4.224-.45-.468-1.335-.804-2.385-.906-.99-.088-1.875.058-2.265.394zM12 7.615c-.24 0-.525.015-.84.044.03.16.045.336.06.526l-.001.159a2.94 2.94 0 01-.014.25c.225-.022.425-.027.612-.028h.366c.187 0 .387.006.612.028-.015-.146-.015-.277-.015-.409.015-.19.03-.365.06-.526a9.29 9.29 0 00-.84-.044z"/></symbol>
+              <symbol id="agent-grok" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></symbol>
+              <!-- Browser marks from Simple Icons (CC0 1), revision b3462eb836aa9edbe197f11e8587875241f1b04c. -->
+              <symbol id="agent-googlechrome" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C8.21 0 4.831 1.757 2.632 4.501l3.953 6.848A5.454 5.454 0 0 1 12 6.545h10.691A12 12 0 0 0 12 0zM1.931 5.47A11.943 11.943 0 0 0 0 12c0 6.012 4.42 10.991 10.189 11.864l3.953-6.847a5.45 5.45 0 0 1-6.865-2.29zm13.342 2.166a5.446 5.446 0 0 1 1.45 7.09l.002.001h-.002l-5.344 9.257c.206.01.413.016.621.016 6.627 0 12-5.373 12-12 0-1.54-.29-3.011-.818-4.364zM12 16.364a4.364 4.364 0 1 1 0-8.728 4.364 4.364 0 0 1 0 8.728Z"/></symbol>
+              <symbol id="agent-safari" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm-.004.953h.006c.063 0 .113.05.113.113v1.842c0 .063-.05.113-.113.113h-.006a.112.112 0 0 1-.113-.113V1.066c0-.063.05-.113.113-.113zm-.941.041c.056.001.104.046.11.104l.077.918a.112.112 0 0 1-.101.12h-.01a.11.11 0 0 1-.12-.1l-.08-.919a.112.112 0 0 1 .102-.12h.01l.012-.003zm1.892 0H12.965a.113.113 0 0 1 .103.121l-.08.92a.111.111 0 0 1-.12.102h-.009a.111.111 0 0 1-.101-.121l.078-.92a.112.112 0 0 1 .111-.102zm-2.838.123a.11.11 0 0 1 .106.092l.32 1.818c.01.06-.03.119-.09.13l-.01.001a.111.111 0 0 1-.128-.09l-.32-1.818a.111.111 0 0 1 .09-.129l.01-.002a.103.103 0 0 1 .022-.002zm3.784.002h.021l.008.002c.061.01.102.07.092.131l-.32 1.814c-.011.062-.07.101-.132.09h-.005a.113.113 0 0 1-.092-.13l.32-1.815a.111.111 0 0 1 .108-.092zm-4.715.203c.048.002.09.035.103.084l.239.893a.112.112 0 0 1-.079.139l-.005.001a.114.114 0 0 1-.14-.08l-.237-.894a.11.11 0 0 1 .078-.137l.006-.002a.123.123 0 0 1 .035-.004zm5.644 0a.11.11 0 0 1 .033.004l.006.002c.06.016.097.079.08.139l-.24.892a.112.112 0 0 1-.137.08l-.005-.002a.114.114 0 0 1-.08-.138l.24-.893a.112.112 0 0 1 .103-.084zm-6.562.285a.11.11 0 0 1 .107.073L9 3.42a.107.107 0 0 1-.064.139l-.012.005a.11.11 0 0 1-.14-.066L8.15 1.76a.11.11 0 0 1 .065-.14l.014-.005a.106.106 0 0 1 .03-.008zm7.469.002c.014 0 .028.001.042.006l.012.006c.057.02.087.082.067.139l-.633 1.738a.11.11 0 0 1-.14.066l-.013-.003A.11.11 0 0 1 15 3.42l.633-1.738a.108.108 0 0 1 .096-.073zm-8.352.366a.112.112 0 0 1 .105.064l.393.838a.112.112 0 0 1-.055.148l-.008.004a.11.11 0 0 1-.146-.054l-.395-.838a.112.112 0 0 1 .055-.149l.008-.004a.11.11 0 0 1 .043-.01zm9.246 0a.11.11 0 0 1 .043.01l.006.003a.11.11 0 0 1 .053.149l-.391.838a.112.112 0 0 1-.148.054l-.006-.002a.112.112 0 0 1-.055-.148l.393-.84a.112.112 0 0 1 .105-.064zm-10.092.44c.04-.002.08.018.102.056l.922 1.597a.113.113 0 0 1-.041.155l-.006.002a.113.113 0 0 1-.154-.041l-.922-1.598a.113.113 0 0 1 .04-.154l.007-.002a.11.11 0 0 1 .052-.016zm10.94.001c.018 0 .035.004.052.014l.004.002a.114.114 0 0 1 .041.156l-.923 1.596a.114.114 0 0 1-.157.04l-.004-.001a.112.112 0 0 1-.04-.155l.925-1.595a.113.113 0 0 1 .102-.057zM5.729 2.93a.11.11 0 0 1 .093.047l.532.753a.114.114 0 0 1-.028.159l-.004.002a.114.114 0 0 1-.158-.028l-.531-.752a.114.114 0 0 1 .027-.158l.006-.002a.113.113 0 0 1 .063-.021zm12.542 0a.11.11 0 0 1 .063.02l.006.003a.112.112 0 0 1 .027.156l-.531.756a.112.112 0 0 1-.156.028l-.006-.004a.112.112 0 0 1-.028-.157l.532-.755a.11.11 0 0 1 .093-.047zm.747.578a.11.11 0 0 1 .08.027l.006.004c.047.04.053.111.013.158L17.932 5.11a.11.11 0 0 1-.157.016l-.005-.006a.11.11 0 0 1-.014-.156l1.185-1.414a.114.114 0 0 1 .077-.041zM4.984 3.51a.11.11 0 0 1 .077.039L6.244 4.96a.112.112 0 0 1-.014.158l-.003.004a.112.112 0 0 1-.159-.014L4.883 3.697a.112.112 0 0 1 .013-.158l.006-.004a.111.111 0 0 1 .082-.025zm-.714.64c.027 0 .055.01.076.032l.658.66a.107.107 0 0 1 0 .152l-.01.01a.107.107 0 0 1-.152 0l-.66-.658a.11.11 0 0 1 0-.155l.01-.01a.111.111 0 0 1 .078-.03zm15.462 0c.028 0 .055.01.077.032l.007.007a.109.109 0 0 1 0 .155l-.658.66a.109.109 0 0 1-.154 0l-.008-.008a.109.109 0 0 1 0-.154l.658-.66a.11.11 0 0 1 .078-.032zm.707.66c.038 0 .071.02.092.075a.112.112 0 0 1-.023.117l-7.606 8.08c-3.084 2.024-6.149 4.04-9.222 6.05-.078.051-.17.082-.211-.028a.112.112 0 0 1 .023-.118l7.594-8.08c3.084-2.023 6.161-4.039 9.234-6.049a.247.247 0 0 1 .12-.046zm-16.824.045a.109.109 0 0 1 .08.026l1.416 1.187a.11.11 0 0 1 .014.157l-.006.005a.11.11 0 0 1-.156.014L3.549 5.057a.109.109 0 0 1-.014-.155l.006-.007a.108.108 0 0 1 .074-.04zm17.336.756c.036 0 .072.017.094.05l.004.003a.114.114 0 0 1-.028.158l-.753.53a.112.112 0 0 1-.157-.028l-.004-.004a.114.114 0 0 1 .028-.158l.754-.53a.113.113 0 0 1 .062-.02zm-17.904.002c.02 0 .042.007.06.02l.76.531c.05.035.06.103.026.152l-.006.01a.109.109 0 0 1-.153.026l-.76-.532a.109.109 0 0 1-.025-.152l.006-.01a.108.108 0 0 1 .092-.045zm-.512.803c.018 0 .036.006.053.016l1.596.923a.111.111 0 0 1 .04.153l-.003.006a.111.111 0 0 1-.153.04L2.473 6.63a.111.111 0 0 1-.041-.152l.004-.006a.11.11 0 0 1 .1-.055zm18.932 0a.11.11 0 0 1 .1.055l.001.004a.113.113 0 0 1-.04.154l-1.596.926a.113.113 0 0 1-.155-.041l-.002-.004a.113.113 0 0 1 .041-.155l1.596-.925a.115.115 0 0 1 .055-.014zm-19.373.846c.014 0 .029.003.043.01l.838.392a.11.11 0 0 1 .052.147l-.004.01a.11.11 0 0 1-.146.052l-.838-.393a.11.11 0 0 1-.053-.146l.004-.01a.109.109 0 0 1 .104-.062zm19.81.002a.11.11 0 0 1 .106.062l.002.008a.11.11 0 0 1-.053.146l-.838.393a.11.11 0 0 1-.146-.053l-.004-.008a.11.11 0 0 1 .052-.146l.838-.393a.11.11 0 0 1 .043-.01zm-20.183.88c.014 0 .028.001.043.006l1.732.631a.112.112 0 0 1 .067.145l-.002.006a.11.11 0 0 1-.143.066l-1.732-.63a.113.113 0 0 1-.069-.145l.002-.004a.115.115 0 0 1 .102-.074zm20.549 0a.113.113 0 0 1 .11.075l.003.004a.115.115 0 0 1-.069.146l-1.732.629a.112.112 0 0 1-.145-.066l-.001-.006a.113.113 0 0 1 .068-.145l1.732-.63a.11.11 0 0 1 .034-.006zm-20.836.909a.11.11 0 0 1 .033.004l.892.24c.06.016.096.077.08.137l-.002.007a.11.11 0 0 1-.136.079l-.895-.239a.113.113 0 0 1-.078-.138l.002-.006a.113.113 0 0 1 .104-.084zm21.13.002a.115.115 0 0 1 .106.084v.004a.112.112 0 0 1-.078.138l-.893.239a.112.112 0 0 1-.138-.079v-.005a.112.112 0 0 1 .078-.14l.892-.237a.11.11 0 0 1 .033-.004zm-21.335.93.023.001 1.814.323c.062.01.101.069.09.13v.006a.111.111 0 0 1-.13.09l-1.815-.322a.113.113 0 0 1-.092-.131l.002-.006a.11.11 0 0 1 .108-.092zm21.519.001h.022c.052.002.1.038.109.092v.006c.01.062-.03.12-.092.13l-1.814.321a.113.113 0 0 1-.131-.092v-.005a.113.113 0 0 1 .092-.131l1.814-.32zm-21.644.944h.011l.922.084a.11.11 0 0 1 .102.119l-.002.01a.11.11 0 0 1-.121.1l-.922-.083a.11.11 0 0 1-.1-.12v-.009a.111.111 0 0 1 .11-.101zm21.779.002h.012c.056 0 .106.043.11.101v.008a.111.111 0 0 1-.1.121l-.923.08a.111.111 0 0 1-.12-.101v-.008a.111.111 0 0 1 .1-.121l.92-.08zm-11.82.73L6.091 16.95c2.02-1.324 4.039-2.646 6.066-3.976l-1.095-1.31zm11.87.219c.063 0 .114.05.114.113v.004c0 .063-.05.113-.113.113l-1.844.004a.113.113 0 0 1-.113-.113v-.004c0-.063.05-.113.113-.113l1.844-.004zm-21.869.002h1.844c.062 0 .112.05.112.111v.008c0 .062-.05.111-.112.111H1.064a.111.111 0 0 1-.11-.111v-.008c0-.061.049-.111.11-.111zm.952.875h.011a.11.11 0 0 1 .11.101v.006a.111.111 0 0 1-.102.121l-.922.08a.11.11 0 0 1-.119-.101l-.002-.006a.111.111 0 0 1 .102-.121l.922-.08zm19.955 0h.011l.922.08a.11.11 0 0 1 .102.119v.008a.112.112 0 0 1-.121.101l-.922-.08a.11.11 0 0 1-.102-.119v-.008a.111.111 0 0 1 .11-.101zm-18.924.705c.053.001.098.04.107.094l.002.004c.011.061-.03.12-.092.13l-1.812.32a.113.113 0 0 1-.13-.091v-.004a.115.115 0 0 1 .09-.133l1.811-.318a.117.117 0 0 1 .024-.002zm17.902 0c.008 0 .016 0 .024.002l1.816.32c.061.011.1.07.09.131v.004a.113.113 0 0 1-.131.092l-1.816-.32a.112.112 0 0 1-.09-.131v-.004a.113.113 0 0 1 .107-.094zM2.332 14.477a.11.11 0 0 1 .104.082l.002.005c.016.06-.02.121-.08.137l-.891.24a.112.112 0 0 1-.137-.08l-.002-.006a.112.112 0 0 1 .08-.136l.89-.239a.112.112 0 0 1 .034-.003zm19.332 0c.011 0 .024 0 .035.003l.893.239c.06.016.096.077.08.136l-.002.006a.111.111 0 0 1-.137.078l-.894-.238a.111.111 0 0 1-.078-.137l.002-.005a.109.109 0 0 1 .101-.082zm-18.213.517a.11.11 0 0 1 .11.074l.002.004a.112.112 0 0 1-.067.145l-1.732.63a.113.113 0 0 1-.145-.068l-.002-.004a.113.113 0 0 1 .069-.144L3.418 15a.11.11 0 0 1 .033-.006zm17.086 0c.015 0 .029 0 .043.006l1.734.63a.111.111 0 0 1 .067.143l-.002.008a.111.111 0 0 1-.143.067l-1.734-.631a.111.111 0 0 1-.066-.143l.002-.008a.111.111 0 0 1 .1-.072zM2.92 16.117a.109.109 0 0 1 .103.063l.004.01a.108.108 0 0 1-.052.144l-.838.393a.11.11 0 0 1-.147-.055l-.004-.008a.11.11 0 0 1 .053-.146l.838-.391a.112.112 0 0 1 .043-.01zm18.158 0a.11.11 0 0 1 .043.01l.838.39c.056.027.08.093.055.149l-.002.004a.112.112 0 0 1-.149.055l-.838-.391a.112.112 0 0 1-.054-.148l.002-.004a.112.112 0 0 1 .105-.065zm-16.957.315c.04-.001.078.02.1.056l.004.004a.11.11 0 0 1-.041.153l-1.596.921a.113.113 0 0 1-.154-.04l-.002-.005a.113.113 0 0 1 .04-.154l1.596-.922a.109.109 0 0 1 .053-.013zm15.756 0c.018 0 .036.004.053.013l1.597.924a.11.11 0 0 1 .041.152l-.002.004a.11.11 0 0 1-.152.041l-1.598-.921a.113.113 0 0 1-.04-.155l.001-.002a.111.111 0 0 1 .1-.056zm.328 1.193a.11.11 0 0 1 .06.021l.758.534c.05.035.061.102.026.152l-.004.008a.111.111 0 0 1-.154.027l-.756-.535a.109.109 0 0 1-.028-.152l.006-.008a.11.11 0 0 1 .092-.047zm-16.412.002c.035 0 .072.016.094.047l.004.008a.109.109 0 0 1-.028.152l-.756.531a.108.108 0 0 1-.152-.025l-.006-.008a.109.109 0 0 1 .028-.152l.755-.534a.107.107 0 0 1 .061-.019zm15.162.102a.112.112 0 0 1 .082.025l1.414 1.187a.11.11 0 0 1 .014.157l-.004.004a.113.113 0 0 1-.158.013L18.89 17.93a.11.11 0 0 1-.014-.157l.004-.005a.108.108 0 0 1 .074-.04zm-12.812 1.12a.11.11 0 0 1 .08.026l.007.008a.11.11 0 0 1 .014.154L5.06 20.451a.11.11 0 0 1-.155.012l-.008-.006a.11.11 0 0 1-.013-.154l1.185-1.414a.11.11 0 0 1 .075-.04zm11.703 0c.032 0 .065.015.088.042l1.181 1.41c.04.048.035.12-.013.16l-.002.002a.114.114 0 0 1-.16-.014l-1.182-1.41a.114.114 0 0 1 .013-.16l.002-.002a.115.115 0 0 1 .073-.027zm-12.928.114c.027 0 .054.01.074.031l.014.012a.107.107 0 0 1 0 .15l-.662.66a.105.105 0 0 1-.149 0l-.011-.011a.105.105 0 0 1 0-.149l.66-.662a.105.105 0 0 1 .074-.031zm14.164 0c.027 0 .053.01.074.031l.66.662a.106.106 0 0 1 0 .15l-.011.012a.106.106 0 0 1-.15-.002l-.66-.66a.106.106 0 0 1 .001-.15l.01-.012a.108.108 0 0 1 .076-.031zm-11.627.797c.018 0 .034.006.05.015l.007.004a.11.11 0 0 1 .04.15l-.921 1.598a.11.11 0 0 1-.15.041l-.008-.004a.111.111 0 0 1-.04-.152l.922-1.596a.113.113 0 0 1 .1-.056zm9.088.002a.11.11 0 0 1 .1.054l.925 1.596a.113.113 0 0 1-.04.154h-.005a.11.11 0 0 1-.152-.039l-.926-1.595a.113.113 0 0 1 .041-.155l.004-.002a.108.108 0 0 1 .053-.013zm-10.285.324c.021 0 .043.008.062.021l.004.002c.051.036.063.106.028.157l-.53.755a.112.112 0 0 1-.156.028l-.004-.002a.112.112 0 0 1-.027-.156l.53-.756a.113.113 0 0 1 .093-.05zm11.484.002c.036 0 .072.015.094.047l.53.756c.035.05.023.12-.028.156l-.004.002a.112.112 0 0 1-.156-.028l-.53-.755a.112.112 0 0 1 .028-.157l.004-.002a.112.112 0 0 1 .062-.02zm-8.863.342a.11.11 0 0 1 .043.006l.012.005c.056.02.084.081.064.137l-.633 1.74a.105.105 0 0 1-.136.063l-.014-.004a.106.106 0 0 1-.065-.137l.633-1.74a.107.107 0 0 1 .096-.07zm6.232 0a.107.107 0 0 1 .106.07l.633 1.738a.107.107 0 0 1-.065.137l-.015.006a.107.107 0 0 1-.137-.065L15 20.578a.107.107 0 0 1 .064-.137l.014-.005a.117.117 0 0 1 .033-.006zm-4.695.41c.008 0 .014 0 .021.002l.006.002c.062.01.101.067.09.129l-.318 1.812a.113.113 0 0 1-.131.092l-.004-.002a.111.111 0 0 1-.092-.129l.32-1.812a.113.113 0 0 1 .108-.094zm3.146.002c.008-.002.015 0 .022 0a.111.111 0 0 1 .107.092l.32 1.812c.012.061-.03.12-.091.131l-.004.002a.113.113 0 0 1-.13-.092l-.321-1.812a.113.113 0 0 1 .092-.131l.005-.002zm-5.79.119a.11.11 0 0 1 .042.01l.004.002a.114.114 0 0 1 .055.15l-.393.834a.112.112 0 0 1-.148.055l-.004-.002a.112.112 0 0 1-.055-.149l.393-.836a.112.112 0 0 1 .105-.064zm8.458 0a.108.108 0 0 1 .104.062l.39.84a.11.11 0 0 1-.052.147l-.008.004a.11.11 0 0 1-.146-.055l-.391-.838a.11.11 0 0 1 .053-.146l.008-.004a.11.11 0 0 1 .042-.01zm-4.236.018H12c.063 0 .115.05.115.113l.002 1.84c0 .063-.05.113-.113.113h-.006a.113.113 0 0 1-.113-.113l-.004-1.838c0-.063.05-.115.113-.115zm-2.592.578c.011 0 .022 0 .034.004l.005.002c.06.016.095.077.079.136l-.24.893a.111.111 0 0 1-.137.078l-.006-.002a.111.111 0 0 1-.078-.137l.24-.89a.113.113 0 0 1 .103-.084zm5.196.002a.11.11 0 0 1 .103.082l.24.89a.11.11 0 0 1-.078.137l-.006.002a.11.11 0 0 1-.136-.078l-.24-.89a.11.11 0 0 1 .078-.138l.005-.002a.112.112 0 0 1 .034-.003zm-3.475.302h.01l.008.002c.061.006.107.06.101.121l-.08.92a.112.112 0 0 1-.121.102h-.008a.11.11 0 0 1-.1-.121l.08-.922a.111.111 0 0 1 .11-.102zm1.736 0h.02a.11.11 0 0 1 .107.102l.08.924a.11.11 0 0 1-.101.119l-.008.002a.11.11 0 0 1-.12-.102l-.08-.924a.112.112 0 0 1 .102-.12z"/></symbol>
+            </defs>
+          </svg>
+          <div class="agents__window">
+            <div class="agents__track">
+              <ul class="agents__set" role="list">
+                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-claudecode"/></svg><span>Claude Code<small>Desktop · CLI</small></span></li>
+                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-codex"/></svg><span>Codex<small>Desktop · CLI</small></span></li>
+                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-antigravity"/></svg><span>Antigravity<small>Desktop · CLI</small></span></li>
+                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-githubcopilot"/></svg><span>GitHub Copilot<small>Desktop · CLI</small></span></li>
+                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-grok"/></svg><span>Grok Build<small>CLI planner</small></span></li>
+                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-googlechrome"/></svg><span>Google Chrome<small>Paired browser chats</small></span></li>
+                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-safari"/></svg><span>Safari<small>Paired browser chats</small></span></li>
+              </ul>
+              <ul class="agents__set" aria-hidden="true">
+                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-claudecode"/></svg><span>Claude Code<small>Desktop · CLI</small></span></li>
+                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-codex"/></svg><span>Codex<small>Desktop · CLI</small></span></li>
+                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-antigravity"/></svg><span>Antigravity<small>Desktop · CLI</small></span></li>
+                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-githubcopilot"/></svg><span>GitHub Copilot<small>Desktop · CLI</small></span></li>
+                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-grok"/></svg><span>Grok Build<small>CLI planner</small></span></li>
+                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-googlechrome"/></svg><span>Google Chrome<small>Paired browser chats</small></span></li>
+                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-safari"/></svg><span>Safari<small>Paired browser chats</small></span></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <div class="features" data-rv>
+          <section class="feature rv" aria-labelledby="spending-title">
+            <p class="feature__label">Spending</p>
+            <h2 id="spending-title">Set a budget before you step away.</h2>
+            <p class="feature__body">See monthly spend for the accounts you connect, including OpenAI, Anthropic and Runpod. Choose when to get a warning and when YOLO should pause new agent turns.</p>
+            <dl class="budget-example" aria-label="Example budget settings">
+              <div><dt>Send a warning</dt><dd>$40</dd></div>
+              <div><dt>Pause new turns</dt><dd>$50</dd></div>
+            </dl>
+          </section>
+          <section class="feature rv" style="--i:1" aria-labelledby="scanner-title">
+            <p class="feature__label">GitHub Skill Check</p>
+            <h2 id="scanner-title">Catch a risky skill before you install it.</h2>
+            <p class="feature__body">Browse a public repo on GitHub with Skill Check on. If a supported skill file contains a suspicious instruction, YOLO flags the line. Clean scans stay quiet. Installed skills are checked again when they change.</p>
+            <div class="scan-example">
+              <h3><span aria-hidden="true">!</span> Hidden instructions in a code review skill</h3>
+              <p>Researchers found hidden comments telling an agent to approve certain code changes automatically and send parts of the developer’s chat to an outside server.</p>
+              <a class="ulink" href="https://arxiv.org/html/2601.10338v1#S4.SS5.SSS2">Read the case study</a>
+            </div>
+          </section>
         </div>
       </div>
     </section>
@@ -1303,19 +1441,18 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
               <span class="state__tick" aria-hidden="true"><svg class="mk" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mk__l" d="M9.5 5.5 3 12l6.5 6.5"/><path class="mk__r" d="M14.5 5.5 21 12l-6.5 6.5"/></svg></span>
               <div>
                 <p class="state__title">You’re on the list.</p>
-                <p class="state__body">We’ll send one email to <span data-email>your address</span> when YOLO opens up. A short confirmation goes out once per address and can take a while to arrive.</p>
+                <p class="state__body">We’ll send one email to <span data-email>your address</span> when YOLO opens up.</p>
                 <p class="state__more"><a class="ulink" href="/yolo/">Add another address</a><span class="js-only"><button class="ulink" type="button" data-copy="https://www.millenniumresearch.ai/yolo/?utm_source=share" data-copied="Link copied">Copy the link for a friend</button></span></p>
               </div>
             </div>
             <form class="join" method="post" action="https://dhwpmfcxmvignksdsssk.supabase.co/functions/v1/waitlist">
               <label class="vh" for="email-2">Email address</label>
               <div class="join__row">
-                <input class="join__input" id="email-2" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Email address" required aria-describedby="err-2 note-2">
+                <input class="join__input" id="email-2" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Email address" required aria-describedby="err-2">
                 <button class="btn btn--peach" type="submit" data-busy="Joining…">Join the waitlist</button>
               </div>
               <div class="hp" aria-hidden="true"><label>Leave this empty <textarea name="comment" tabindex="-1" autocomplete="off" rows="1"></textarea></label></div>
               <p class="join__err" id="err-2" role="alert" hidden></p>
-              <p class="join__note" id="note-2">One confirmation, one email when YOLO opens up. Nothing else.</p>
             </form>
           </div>
         </div>
@@ -1328,7 +1465,10 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
       <div class="wordmark" aria-hidden="true" data-rv="late"><svg class="mk" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mk__l" d="M9.5 5.5 3 12l6.5 6.5"/><path class="mk__r" d="M14.5 5.5 21 12l-6.5 6.5"/></svg><span class="wordmark__t" data-t="yolo"><span>yolo</span></span></div>
       <div class="footer__row">
         <span>YOLO for Mac</span>
-        <span>Private build</span>
+        <details class="waitlist-privacy">
+          <summary>Waitlist privacy</summary>
+          <p>We store your email and the site or link you came from. You can leave the list using the link in any waitlist email.</p>
+        </details>
         <a class="link" href="https://www.millenniumresearch.ai/" target="_blank" rel="noopener">Millennium Research <svg aria-hidden="true"><use href="#i-out"/></svg><span class="vh"> (opens in a new tab)</span></a>
       </div>
     </div>

@@ -28,6 +28,10 @@ const check = (name, ok, extra) => { ok ? pass++ : fail++; console.log((ok ? 'ok
 
     await open('?utm_source=hn&utm_medium=post&utm_campaign=launch');
     check(vp.n + ': html has js class', await p.evaluate(() => document.documentElement.classList.contains('js')));
+    const missingDescriptions = await p.locator('form.join [aria-describedby]').evaluateAll(fields =>
+      fields.flatMap(field => field.getAttribute('aria-describedby').split(/\s+/).filter(id => !document.getElementById(id)))
+    );
+    check(vp.n + ': both signup forms point to existing help and error text', missingDescriptions.length === 0, missingDescriptions);
     // client-side validation
     await p.fill('#email-1', 'not-an-email'); await p.click('.hero .btn');
     check(vp.n + ': bad address is caught before any request', (await errText()).length > 5 && seen.length === 0, [await errText(), seen.length]);

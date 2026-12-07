@@ -113,8 +113,6 @@ const over = (top, a, under) => top.map((c, i) => c * a + under[i] * (1 - a));
     report(`${w} at rest`, await audit(p));
     for (const n of [1, 2, 3, 4]) { await p.evaluate(i => { document.getElementById('demo-' + i).checked = true; }, n); await p.waitForTimeout(60); report(`${w} caption ${n} held`, await audit(p)); }
     await p.evaluate(() => { document.getElementById('demo-auto').checked = true; });
-    for (const d of await p.$$('.faq details')) await d.evaluate(e => { e.open = true; });
-    report(`${w} every question open`, await audit(p));
     await p.fill('#email-1', 'not an address'); await p.click('.hero .btn'); await p.waitForTimeout(250);
     report(`${w} invalid address`, await audit(p));
     await p.fill('#email-1', 'dev@example.com'); await p.click('.hero .btn'); await p.waitForTimeout(600);

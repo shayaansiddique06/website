@@ -9,17 +9,25 @@ const check = (name, ok, detail) => { ok ? pass++ : fail++; console.log((ok ? 'o
     const p = await ctx.newPage();
     await p.goto((process.env.YOLO_BASE || 'http://localhost:8765') + '/yolo/', { waitUntil: 'networkidle' });
     await p.waitForTimeout(400);
-    const st = () => p.evaluate(() => ({ away: document.querySelector('.demo').classList.contains('is-away'), running: document.getAnimations().filter(a => a.playState === 'running').length, paused: document.getAnimations().filter(a => a.playState === 'paused').length }));
+    const st = () => p.locator('.stage').evaluate(stage => {
+      const animations = stage.getAnimations({ subtree: true });
+      return {
+        away: stage.closest('.demo').classList.contains('is-away'),
+        running: animations.filter(a => a.playState === 'running').length,
+        paused: animations.filter(a => a.playState === 'paused').length
+      };
+    });
     const a = await st();
     await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(400);
     const c = await st();
     await p.evaluate(() => document.querySelector('.stage').scrollIntoView()); await p.waitForTimeout(400);
     const e = await st();
-    // keyboard: focus on the play-all control brings the picture into view
+    // keyboard: focus on the whole-session control brings the picture into view
     await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(200);
-    await p.focus('.faq summary'); await p.keyboard.press('Shift+Tab'); await p.waitForTimeout(300);
+    await p.focus('#demo-auto');
+    await p.waitForTimeout(300);
     const f = await p.evaluate(() => { const r = document.querySelector('.stage').getBoundingClientRect(); return { active: document.activeElement.id, visiblePx: Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(0, r.top)), vh: innerHeight }; });
-    console.log(vp.width, 'at top', JSON.stringify(a), '| at footer', JSON.stringify(c), '| back', JSON.stringify(e), '| shift+tab', JSON.stringify(f));
+    console.log(vp.width, 'at top', JSON.stringify(a), '| at footer', JSON.stringify(c), '| back', JSON.stringify(e), '| focus', JSON.stringify(f));
     check(`${vp.width}: the loop runs while the picture is in view`, !a.away && a.running > 0 && a.paused === 0, a);
     check(`${vp.width}: it rests at the foot of the page`, c.away && c.paused > 0, c);
     check(`${vp.width}: it runs again on the way back`, !e.away && e.running > 0 && e.paused === 0, e);

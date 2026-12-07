@@ -8,9 +8,10 @@ files in `yolo/` are committed next to these sources.
 
 | To change | Edit |
 | --- | --- |
-| Any words on either page, the questions, the share text | `copy.py` |
+| Main copy on either page and the share text | `copy.py` |
 | Colours, spacing, type, motion | `page.css` (the palette and spacing are at the top) |
 | The page's structure and the illustration | `body.html`, `part-mb.html`, `part-defs.html`, `head.html` |
+| Supported-agent logo strip | `part-agents.html`, `agents.css` |
 | What the form does | `script.js` |
 | The remove-me page | `leave.html`, `leave.js` |
 
@@ -75,7 +76,7 @@ every 20 seconds (`--loop` in `page.css`).
 - `--cl:<what>-<NN>` is the mark's two brackets around a word: `clamp` closes on it, `free`
   lets it go.
 - The four captions under the desktop are radio buttons. Choosing one holds the picture on
-  that moment; Pause freezes the loop. Both work with scripts off.
+  that moment. Choose it again to resume the whole session. This also works with scripts off.
 - With reduced motion asked for, nothing on the page moves and the desktop shows its last frame.
 
 ## The mark
@@ -94,7 +95,7 @@ above). The form checks answer the page's requests themselves; nothing reaches t
 bash yolo-src/checks/run.sh
 ```
 
-About five minutes: the form's states at two sizes, the remove-me page, Pause, the keyboard,
+About five minutes: the form's states at two sizes, the remove-me page, the demo captions, the keyboard,
 216 caption clicks that must not move the page (scripts on and off), and 21 widths with nothing
 outside the viewport and the headline on one line clear of the form. The widths are measured
 again with a scrollbar that takes up room (Windows, Linux, a Mac with a mouse), and once more

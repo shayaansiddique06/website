@@ -7,10 +7,11 @@ export YOLO_SHOTS="${2:-$D/shots/}"
 mkdir -p "$YOLO_SHOTS"
 cd "$D"
 bad=0
-for t in "states.js" "leave-test.js" "pause.js" "keys.js" "jump.js 1" "jump.js 0" "away.js"; do
+for t in "product.js" "states.js" "leave-test.js" "illustration.js" "keys.js" "jump.js 1" "jump.js 0" "away.js"; do
   echo "=== $t"; node $t 2>&1 | grep -E "^(not ok|FAIL|fail)|passed|failed|moved the page|Error|error:" | tail -12
   [ "${PIPESTATUS[0]}" = 0 ] || bad=1
 done
+set -o pipefail
 echo "=== widths.js"; node widths.js 2>&1 | python3 -c "
 import sys,json,re
 bad=0;n=0
@@ -29,5 +30,5 @@ for line in sys.stdin:
         if [x for x in d['wide'] if x not in ('UL','LI')]: why.append('something is outside the window')
     if why: bad+=1; print('PROBLEM',w,kind,'; '.join(why),d)
 print(n,'widths checked, problems:',bad)
-sys.exit(1 if bad else 0)" || bad=1
+sys.exit(1 if bad or n == 0 else 0)" || bad=1
 exit $bad

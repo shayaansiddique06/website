@@ -79,7 +79,6 @@ button, input, textarea { font: inherit; color: inherit; }
 .skip { position: absolute; left: var(--s4); top: var(--s4); z-index: 10; padding: var(--s3) var(--s4); background: var(--ink); color: var(--bg); border-radius: var(--r-s); }
 .skip:not(:focus) { width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.h2 { font-size: clamp(2rem, 3.1vw, 2.75rem); line-height: 1.08; letter-spacing: -.03em; }
 
 /* ---------- nav ---------- */
 .nav { height: var(--nav); }
@@ -140,11 +139,8 @@ button, input, textarea { font: inherit; color: inherit; }
 .gate--r svg { left: .055em; }
 .value { display: block; margin-top: var(--s6); max-width: 26em; font-size: clamp(1.25rem, 1.62vw, 1.4375rem); line-height: 1.34; letter-spacing: -.015em; color: var(--ink-2); text-wrap: balance; }
 .hero__cta { margin-top: var(--s6); }
-/* a row of plain facts; a dot sits before each one and is clipped away at the start of a line */
-.facts { overflow: hidden; margin-top: var(--s2); font-size: .875rem; line-height: 1.5; color: var(--ink-3); }
-.facts ul { display: flex; flex-wrap: wrap; justify-content: flex-start; margin-left: -21px; }
-.facts li { position: relative; padding-left: 21px; }
-.facts li::before { content: "·"; content: "·" / ""; position: absolute; left: 8px; }
+.value strong { display: block; font-weight: 500; color: var(--ink); margin-bottom: var(--s1); }
+.facts { margin-top: var(--s3); font-size: .875rem; line-height: 1.5; color: var(--ink-3); }
 /* wide screens: the sentence on the left, the form on the right, both hanging from the hook */
 @media (min-width: 1024px) {
   .value { width: calc((100% - 11 * var(--gap)) / 12 * 6 + 5 * var(--gap)); max-width: none; }
@@ -152,11 +148,6 @@ button, input, textarea { font: inherit; color: inherit; }
   /* the form hangs one line below the top, so here the hook stays on one line whatever it is set in */
   .hook__t { white-space: nowrap; }
 }
-/* while the line is too short for all three facts, break after the first rather than strand the last */
-@media (max-width: 519px), (min-width: 1024px) and (max-width: 1239px) {
-  .facts ul { max-width: calc(20rem + 21px); }
-}
-
 /* ---------- the signup ---------- */
 .signup { min-width: 0; max-width: 520px; }
 .join__row { display: flex; gap: var(--s2); }
@@ -173,7 +164,6 @@ button, input, textarea { font: inherit; color: inherit; }
 .join__input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: var(--r-s); border-color: var(--ink); background: var(--bg-2); }
 .join__input:-webkit-autofill { -webkit-text-fill-color: var(--ink); box-shadow: inset 0 0 0 40px var(--bg-3); caret-color: var(--ink); }
 .join__input[aria-invalid="true"] { border-color: var(--peach); box-shadow: inset 0 0 0 1px var(--peach); }
-.join__note { margin-top: var(--s3); font-size: .875rem; line-height: 1.5; color: var(--ink-3); text-wrap: balance; }
 .join__err, .state--err { margin-top: var(--s3); padding-left: 26px; font-size: .9375rem; line-height: 1.45; font-weight: 500; color: var(--ink); }
 .join__err::before, .state--err::before { content: "!"; content: "!" / ""; display: inline-grid; place-items: center; width: 18px; height: 18px; margin: 0 var(--s2) 0 -26px; border-radius: 50%; background: var(--peach); color: var(--bg); font: 500 .75rem/1 var(--sans); vertical-align: 1px; }
 .state--err { margin: 0 0 var(--s3); }
@@ -205,8 +195,7 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 /* ---------- the demo ---------- */
 .demo { position: relative; margin-top: var(--s7); }
 /* the demo's controls are radios: each sits inside its own caption, so choosing one never moves the page */
-.demo__r, .demo__auto, .demo__p { opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
-.demo__p { position: absolute; top: 0; left: 0; }
+.demo__r, .demo__auto { opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
 .demo__r { position: sticky; top: 28px; display: block; margin: 0 0 -1px; }
 .demo__auto { position: fixed; top: 0; left: 0; }
 
@@ -353,18 +342,30 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 .y1, .y2, .y3 { color: var(--peach-2); }
 .y4 { color: var(--peach); }
 
-.demo__under { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4); margin-top: var(--s3); font-size: .8125rem; color: var(--ink-3); }
-.demo__note { margin-left: auto; text-align: right; }
-.dpause { position: relative; flex: none; }
-.dpause label { display: inline-block; margin: -6px 0; padding: 6px 0; cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--field); transition: color .18s, text-decoration-color .18s; }
-.dpause label:hover { color: var(--ink); text-decoration-color: currentColor; }
-.dpause__off { display: none !important; }
-.demo__p:checked ~ .dpause__on { display: none; }
-.demo__p:checked ~ .dpause__off { display: inline-block !important; }
-.demo__p:focus-visible ~ label { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
-/* a held caption is already still */
-.demo:has(.demo__r:checked) .dpause { visibility: hidden; }
-@supports not selector(:has(*)) { .dpause { display: none; } }
+.demo-report { margin-top: var(--s4); padding: 0 var(--s4); border: 1px solid var(--line-2); border-radius: var(--r-s); background: var(--bg-2); }
+.demo-report > summary { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--s3); min-height: 48px; padding: var(--s2) 0; list-style: none; cursor: pointer; }
+.demo-report > summary::-webkit-details-marker { display: none; }
+.demo-report > summary::after { content: ""; width: .45rem; height: .45rem; justify-self: end; margin-right: 3px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; color: var(--peach); transform: rotate(45deg); }
+.demo-report[open] > summary::after { transform: rotate(225deg); }
+.demo-report__title { font-weight: 500; font-size: .9375rem; color: var(--ink); }
+.demo-report__counts { font-size: .875rem; line-height: 1.4; color: var(--ink-3); }
+.demo-report__body { display: grid; grid-template-columns: minmax(15rem, 1.1fr) repeat(2, minmax(0, 1fr)); gap: var(--gap); padding: var(--s4) 0; border-top: 1px solid var(--line-2); }
+.demo-report__body h3 { color: var(--ink); font-size: .875rem; font-weight: 500; margin: 0 0 var(--s1); }
+.demo-report__body p { font-size: .875rem; line-height: 1.5; color: var(--ink-2); }
+.demo-report code { font: 400 .8125rem/1.4 var(--mono); overflow-wrap: anywhere; }
+.demo-report__edits { list-style: none; padding: 0; margin: 0; }
+.demo-report__edits li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--s2); align-items: center; color: var(--ink-2); }
+.demo-report__delta, .demo-report__undone { color: var(--ink-3); font: 400 .75rem/1.4 var(--mono); }
+.demo-report__edits label { display: inline-flex; align-items: center; gap: .3em; min-height: 32px; color: var(--peach); font-size: .8125rem; cursor: pointer; }
+.demo-report__edits input { accent-color: var(--peach); }
+.demo-report__undone, .demo-report__edits li:has(:checked) .demo-report__delta { display: none; }
+.demo-report__edits li:has(:checked) .demo-report__undone { display: inline; }
+@media (max-width: 799px) { .demo-report__body { grid-template-columns: 1fr; gap: var(--s4); } }
+@media (max-width: 639px) {
+  .demo-report > summary { grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--s2); padding: var(--s3) 0; }
+  .demo-report__counts { grid-column: 1; }
+  .demo-report > summary::after { grid-column: 2; grid-row: 1 / 3; }
+}
 
 /* the four things it does, under the stage; each is a control for the demo */
 .demo__steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gap); row-gap: var(--s6); margin-top: var(--s5); }
@@ -423,14 +424,38 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 .demo:has(.demo__auto:focus-visible) .stage { outline: 2px solid var(--ink); outline-offset: 4px; }
 /* room for those rings when the keyboard brings one of these into view */
 .stage, .dstep { scroll-margin-block: 12px; }
-.dpause { scroll-margin-block: 20px; }
-html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the whole illustration"; position: fixed; left: var(--s4); top: var(--s4); z-index: 10; padding: var(--s3) var(--s4); border-radius: var(--r-s); background: var(--ink); color: var(--bg); }
+html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole session"; position: fixed; left: var(--s4); top: var(--s4); z-index: 10; padding: var(--s3) var(--s4); border-radius: var(--r-s); background: var(--ink); color: var(--bg); }
 
-/* ---------- the plain facts ---------- */
-.specs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap); row-gap: var(--s5); margin-top: var(--s8); }
-.specs div { padding-top: var(--s4); border-top: 1px solid var(--line-2); }
-.specs dt { font-size: .875rem; color: var(--ink-3); }
-.specs dd { margin-top: var(--s1); max-width: 30em; padding-right: var(--s4); font-size: 1.0625rem; line-height: 1.45; letter-spacing: -.01em; color: var(--ink-2); }
+/* Spending and Skill Check share the same quiet typography as the illustration. */
+.features {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap); margin-top: var(--s7);
+}
+.feature {
+  display: flex; flex-direction: column; align-items: flex-start;
+  padding: clamp(20px, 3vw, 36px); border: 1px solid var(--line-2);
+  border-radius: var(--r-l); background: var(--bg-2);
+}
+.feature__label { color: var(--peach); font: 400 .8125rem/1.4 var(--mono); }
+.feature h2 {
+  margin-block: var(--s4) var(--s3); max-width: 17em;
+  font-size: clamp(1.5rem, 3vw, 2.375rem); line-height: 1.08; letter-spacing: -.035em;
+}
+.feature__body { margin-bottom: var(--s5); color: var(--ink-2); max-width: 43ch; }
+.budget-example, .scan-example {
+  margin-top: auto; width: 100%; border-top: 1px solid var(--line-2);
+  padding-top: var(--s4); font-size: .9375rem;
+}
+.budget-example div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); }
+.budget-example div + div { margin-top: var(--s2); }
+.budget-example dd { font: 400 1rem/1.3 var(--mono); }
+.scan-example h3 { color: var(--peach); font: inherit; }
+.scan-example h3 span { display: inline-grid; place-items: center; width: 1.15em; height: 1.15em; border: 1px solid; border-radius: 50%; font-size: .84em; line-height: 1; }
+.scan-example p { margin-block: var(--s2); color: var(--ink-2); }
+.scan-example a { font-size: .875rem; }
+@media (max-width: 720px) {
+  .features { grid-template-columns: minmax(0, 1fr); gap: var(--s4); margin-top: var(--s5); }
+}
 
 /* ---------- the closing card ---------- */
 .close { padding: 0 0 var(--section); }
@@ -444,23 +469,11 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
 .get__line { margin-top: var(--s5); max-width: 24em; font-size: 1.1875rem; line-height: 1.45; color: var(--ink-2); }
 .get .signup { grid-column: 7 / 13; }
 
-/* ---------- questions ---------- */
-.faq { padding: 0 0 var(--section); }
-.faq .h2 { grid-column: 1 / 5; }
-.faq__list { grid-column: 5 / 13; border-top: 1px solid var(--line-2); }
-.faq details { border-bottom: 1px solid var(--line-2); }
-.faq summary { display: flex; align-items: center; justify-content: space-between; gap: var(--s5); padding: 20px 0; font-size: 1.125rem; font-weight: 500; letter-spacing: -.01em; color: var(--ink-2); cursor: pointer; list-style: none; transition: color .2s; }
-.faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: ""; flex: none; width: 12px; height: 12px; color: var(--ink-3); background: linear-gradient(currentColor, currentColor) 50% 50% / 100% 1.5px no-repeat, linear-gradient(currentColor, currentColor) 50% 50% / 1.5px 100% no-repeat; transition: transform .3s var(--ease), color .2s; }
-.faq summary:hover, .faq details[open] summary { color: var(--ink); }
-.faq summary:hover::after { color: var(--ink); transform: rotate(90deg); }
-.faq details[open] summary::after { color: var(--peach); transform: rotate(45deg); }
-.faq details p { max-width: 40em; padding: 0 var(--s7) var(--s5) 0; color: var(--ink-2); }
-.faq details p + p { margin-top: calc(-1 * var(--s3)); }
-.faq details code { font-size: .875rem; color: var(--ink); overflow-wrap: anywhere; }
-
 /* ---------- footer ---------- */
 .footer { padding: var(--s8) 0 var(--s6); overflow: hidden; box-shadow: inset 0 1px 0 var(--line); }
+.waitlist-privacy { flex: 0 1 auto; }
+.waitlist-privacy summary { cursor: pointer; width: fit-content; }
+.waitlist-privacy p { max-width: 30ch; margin-top: var(--s2); line-height: 1.5; }
 .wordmark { display: flex; align-items: center; gap: .0775em; padding-bottom: .1em; font: 300 calc(min(1184px, 100vw - 2 * var(--gutter)) / 2.73)/.86 var(--mono); letter-spacing: -.075em; margin-left: -.047em; white-space: nowrap; }
 .wordmark svg { position: relative; top: .118em; width: .6em; height: .6em; flex: none; stroke-width: 2.2; color: var(--peach); }
 .wordmark__t { position: relative; display: block; isolation: isolate; }
@@ -488,10 +501,9 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
 @media (max-width: 1023px) {
   .demo__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* one column from here down: twelve columns' worth of gaps is wider than a small phone */
-  .get, .faq .grid { grid-template-columns: minmax(0, 1fr); }
+  .get { grid-template-columns: minmax(0, 1fr); }
   .get { padding: var(--s7); }
-  .get__left, .get .signup, .faq .h2, .faq__list { grid-column: auto; }
-  .faq .h2 { margin-bottom: var(--s6); }
+  .get__left, .get .signup { grid-column: auto; }
 }
 
 /* ---------- narrow: the demo stacks ---------- */
@@ -540,12 +552,8 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
   .demo { margin-top: var(--s6); }
   .demo__steps { grid-template-columns: minmax(0, 1fr); row-gap: var(--s5); }
   .dstep__body { padding-right: 0; }
-  .demo__note { order: -1; margin-left: 0; text-align: left; }
-  .specs { grid-template-columns: minmax(0, 1fr); margin-top: var(--s7); }
   .get { padding: var(--s5); }
   .get__line { font-size: 1.0625rem; }
-  .faq summary { font-size: 1.0625rem; padding: var(--s4) 0; }
-  .faq details p { padding-right: 0; }
   .footer { padding-top: var(--s7); }
   .footer__row { margin-top: var(--s7); }
   .footer__row a { padding-block: var(--s3); }
@@ -589,7 +597,6 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
   html.js .hero .signup { animation: rise .8s var(--ease) .52s backwards; }
   html.js .hero .facts { animation: rise .8s var(--ease) .59s backwards; }
   html.js .stage { animation: rise-far .9s var(--ease) .5s backwards; }
-  html.js .demo__under { animation: fade .6s linear .95s backwards; }
 
   /* -- further down, each part arrives once, as it comes into view (the script marks it with .in) -- */
   html.rv [data-rv] .rv { opacity: 0; transform: translateY(14px); }
@@ -602,10 +609,8 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
   html.rv [data-rv].in .rv-o { opacity: 1; transition: opacity .7s linear calc(var(--i, 0) * 80ms); }
   html.rv [data-rv].in .w > span { transform: none; transition: transform .7s var(--ease) calc(var(--i, 0) * 80ms); }
   html.rv [data-rv].in .dstep::before { transform: none; transition: transform .3s var(--ease) calc(var(--i, 0) * 50ms), background-color .2s; }
-  html.rv [data-rv] .rv-q { opacity: 0; transform: translateY(10px); }
-  html.rv [data-rv].in .rv-q { opacity: 1; transform: none; transition: opacity .4s var(--ease) calc(var(--i, 0) * 50ms), transform .4s var(--ease) calc(var(--i, 0) * 50ms); }
   /* A section reached with the keyboard before it has scrolled into view shows at once, so the focused field is never invisible. */
-  html.rv [data-rv]:focus-within :is(.rv, .rv-o, .rv-q) { opacity: 1; transform: none; }
+  html.rv [data-rv]:focus-within :is(.rv, .rv-o) { opacity: 1; transform: none; }
   html.rv [data-rv]:focus-within .dstep__body { opacity: 1; }
   html.rv [data-rv]:focus-within .w > span, html.rv [data-rv]:focus-within .dstep::before { transform: none; }
   /* the last frame: the name waits as an outline behind a shut mark. When nearly half of it is on screen the mark
@@ -620,13 +625,6 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
   html.rv .wordmark[data-rv].in svg { color: var(--peach); transition: color .5s linear .05s; }
   html.rv .wordmark[data-rv].in .mk path { transform: none; transition: transform .9s var(--spring) .05s; }
 
-  /* -- an answer opens instead of jumping, where the browser can do that -- */
-  @supports selector(::details-content) and (interpolate-size: allow-keywords) {
-    .faq { interpolate-size: allow-keywords; }
-    .faq details::details-content { block-size: 0; overflow: clip; opacity: 0; transition: block-size .45s var(--ease), opacity .35s linear, content-visibility .45s allow-discrete; }
-    .faq details[open]::details-content { block-size: auto; opacity: 1; }
-  }
-
   /* -- joining: the mark is there at once, shut, and springs open -- */
   .state--done .mk__l { animation: shut-l .7s var(--spring) .08s backwards; }
   .state--done .mk__r { animation: shut-r .7s var(--spring) .08s backwards; }
@@ -636,58 +634,55 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
   .btn[aria-busy="true"] { animation: joining .9s ease-in-out infinite alternate; }
 
   /* -- the demo plays one session on a loop until a caption is chosen -- */
-  .demo:has(.demo__auto:checked, .demo__p:checked) .stage .ev { animation: var(--at) var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .stage .ev.y1 { animation: var(--at) var(--loop) linear infinite, heat-1 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .stage .ev.y2 { animation: var(--at) var(--loop) linear infinite, heat-2 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .stage .ev.y3 { animation: var(--at) var(--loop) linear infinite, heat-3 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .stage .y1:not(.ev) { animation: heat-1 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .stage small.y3 { animation: heat-3 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .env i { animation: strike var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .win .busy { animation: turn 1.1s linear infinite, busy-w var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .plan .busy { animation: turn 1.1s linear infinite, busy-p var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) :is(.p1, .ask__done)::before { animation: wash-1 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .p2::before { animation: wash-2 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .p3::before { animation: wash-3 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .p4::before { animation: wash-4 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .p5::before { animation: wash-5 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .p6::before { animation: wash-6 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .cl { animation: var(--cl) var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .okd__s { animation: okd-s var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .u1::after { animation: undo-1 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .u2::after { animation: undo-2 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .ask__btns i + i { animation: press var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .pop__idle { animation: idle var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .mb-yolo { animation: mb-act var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .mb-yolo .mk__l { animation: mb-l var(--loop) var(--ease) infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .mb-yolo .mk__r { animation: mb-r var(--loop) var(--ease) infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .ck-1 { animation: ck-1 var(--loop) var(--ease) infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .ck-2 { animation: ck-2 var(--loop) var(--ease) infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .ck-3 { animation: ck-3 var(--loop) var(--ease) infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .ck-4 { animation: ck-4 var(--loop) var(--ease) infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--1 .dstep__body { animation: step-1 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--2 .dstep__body { animation: step-2 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--3 .dstep__body { animation: step-3 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--4 .dstep__body { animation: step-4 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--1 .dstep__body i { animation: lab-1 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--2 .dstep__body i { animation: lab-2 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--3 .dstep__body i { animation: lab-3 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--4 .dstep__body i { animation: lab-4 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--1::after { animation: bar-1 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--2::after { animation: bar-2 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--3::after { animation: bar-3 var(--loop) linear infinite; }
-  .demo:has(.demo__auto:checked, .demo__p:checked) .dstep--4::after { animation: bar-4 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .stage .ev { animation: var(--at) var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .stage .ev.y1 { animation: var(--at) var(--loop) linear infinite, heat-1 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .stage .ev.y2 { animation: var(--at) var(--loop) linear infinite, heat-2 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .stage .ev.y3 { animation: var(--at) var(--loop) linear infinite, heat-3 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .stage .y1:not(.ev) { animation: heat-1 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .stage small.y3 { animation: heat-3 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .env i { animation: strike var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .win .busy { animation: turn 1.1s linear infinite, busy-w var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .plan .busy { animation: turn 1.1s linear infinite, busy-p var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) :is(.p1, .ask__done)::before { animation: wash-1 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .p2::before { animation: wash-2 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .p3::before { animation: wash-3 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .p4::before { animation: wash-4 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .p5::before { animation: wash-5 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .p6::before { animation: wash-6 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .cl { animation: var(--cl) var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .okd__s { animation: okd-s var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .u1::after { animation: undo-1 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .u2::after { animation: undo-2 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .ask__btns i + i { animation: press var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .pop__idle { animation: idle var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .mb-yolo { animation: mb-act var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .mb-yolo .mk__l { animation: mb-l var(--loop) var(--ease) infinite; }
+  .demo:has(.demo__auto:checked) .mb-yolo .mk__r { animation: mb-r var(--loop) var(--ease) infinite; }
+  .demo:has(.demo__auto:checked) .ck-1 { animation: ck-1 var(--loop) var(--ease) infinite; }
+  .demo:has(.demo__auto:checked) .ck-2 { animation: ck-2 var(--loop) var(--ease) infinite; }
+  .demo:has(.demo__auto:checked) .ck-3 { animation: ck-3 var(--loop) var(--ease) infinite; }
+  .demo:has(.demo__auto:checked) .ck-4 { animation: ck-4 var(--loop) var(--ease) infinite; }
+  .demo:has(.demo__auto:checked) .dstep--1 .dstep__body { animation: step-1 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .dstep--2 .dstep__body { animation: step-2 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .dstep--3 .dstep__body { animation: step-3 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .dstep--4 .dstep__body { animation: step-4 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .dstep--1 .dstep__body i { animation: lab-1 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .dstep--2 .dstep__body i { animation: lab-2 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .dstep--3 .dstep__body i { animation: lab-3 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .dstep--4 .dstep__body i { animation: lab-4 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .dstep--1::after { animation: bar-1 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .dstep--2::after { animation: bar-2 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .dstep--3::after { animation: bar-3 var(--loop) linear infinite; }
+  .demo:has(.demo__auto:checked) .dstep--4::after { animation: bar-4 var(--loop) linear infinite; }
   /* a held caption changes the picture in one short cut */
   .demo:has(.demo__r:checked) .stage .ev { transition: opacity .2s linear; }
   .demo:has(.demo__r:checked) .stage :is(.y1, .y2, .y3) { transition: opacity .2s linear, color .3s linear; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
-  .dpause { display: none; }
 }
-/* the loop rests while the illustration is off screen, and when the visitor pauses it. The picture's own
-   arrival is not part of the loop: left to finish, it is never found half faded */
-.demo.is-away :not(.stage, .demo__under), .demo.is-away *::before, .demo.is-away *::after,
-.demo:has(.demo__p:checked) :not(.stage, .demo__under), .demo:has(.demo__p:checked) *::before, .demo:has(.demo__p:checked) *::after { animation-play-state: paused !important; }
+/* The illustration rests while it is off screen. */
+.demo.is-away :not(.stage), .demo.is-away *::before, .demo.is-away *::after { animation-play-state: paused !important; }
 
 /* the page opening */
 @keyframes land { from { opacity: 0; transform: scale(.6); } }
@@ -789,7 +784,6 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
   .btn, .tag, .sw, .tool .hit, .undo, .join__input { border: 1px solid ButtonText; }
   .wordmark__t > span { -webkit-mask: none !important; mask: none !important; }
   .undo::after { content: none; }
-  .faq summary::after { forced-color-adjust: none; background-image: linear-gradient(CanvasText, CanvasText), linear-gradient(CanvasText, CanvasText); }
   .dstep::after { background: Highlight; }
   /* the windows' edges are shadows, which this mode drops: draw them, and what else it would leave blank */
   .stage, .win, .plan, .pop, .composer, .get { outline: 1px solid CanvasText; outline-offset: -1px; }
