@@ -37,6 +37,14 @@ const base = process.env.YOLO_BASE || 'http://localhost:8765';
         assert.deepEqual(frames, ['1', '1', '0', '0'], 'the second caption should hold the credential-block frame');
         await caption.locator('.dstep__off').click();
         assert.equal(await auto.isChecked(), true);
+        await demo.locator('.dstep--4 .dstep__body').click();
+        const row = stage.locator('.tool').filter({ hasText: 'git push --force' });
+        const command = row.locator('.held__t');
+        // Removing the command's ellipsis mask must not reveal any clipped letter tails.
+        const masked = await row.screenshot({ animations: 'disabled' });
+        await command.evaluate(el => { el.style.overflow = 'visible'; });
+        const unmasked = await row.screenshot({ animations: 'disabled' });
+        assert.ok(masked.equals(unmasked), 'the command mask clips ink in git push --force');
         console.log(`passed illustration at ${width}px, scripts ${scripts ? 'enabled' : 'disabled'}`);
         await context.close();
       }
