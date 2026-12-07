@@ -223,7 +223,7 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 .ck { grid-area: 1 / 1; font-style: normal; opacity: 0; }
 .ck-4 { opacity: 1; }
 /* the mark in the menu bar: it opens to allow, shuts to block, and points each way for a hand-off */
-.mb-yolo { display: grid; place-items: center; width: 30px; height: 22px; border-radius: 5px; background: rgba(241, 236, 229, .14); color: var(--ink); transition: background-color .25s, color .25s; }
+.mb-yolo { display: grid; place-items: center; width: 30px; height: 22px; border-radius: 5px; background: rgba(241, 236, 229, .14); color: var(--ink); transition: background-color .25s, color 0s linear .125s; }
 .mb-yolo svg { width: 16px; height: 16px; }
 .mb-yolo path { transition: transform .3s var(--ease); }
 
@@ -559,12 +559,16 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
 @media (prefers-reduced-motion: no-preference) {
   /* -- the page opens: the mark's two brackets part across the hook, then everything else arrives in step.
         Scoped to html.js, so a page without scripts is simply there. -- */
+  /* nothing starts until the hook's typeface has arrived, so the opening never plays on stand-in letters.
+     The script lifts this, after a second at the latest. */
+  html.js:not(.lit) *, html.js:not(.lit) *::before, html.js:not(.lit) *::after { animation-play-state: paused !important; }
   @supports (overflow: clip) {
     html.js .gate--l { animation: gate-on 1.05s linear both, gate-l .65s var(--part) .1s both; }
     html.js .gate--r { animation: gate-on 1.05s linear both, gate-r .65s var(--part) .1s both; }
     html.js .gate svg { animation: gate-mark 1.05s linear both; }
-    /* on a narrow screen the brackets would come to rest half off its edges: there they are gone before they arrive */
-    @media (max-width: 559px) { html.js .gate svg { animation-name: gate-mark-s; } }
+    /* only a wide screen has room for the brackets to rest beside the hook. Anywhere narrower they would stop
+       half off its edges: there they are gone before they arrive */
+    @media (max-width: 1439px) { html.js .gate svg { animation-name: gate-mark-s; } }
   }
   html.js .nav .brand .mk__l { animation: shut-l .7s var(--spring) .12s backwards; }
   html.js .nav .brand .mk__r { animation: shut-r .7s var(--spring) .12s backwards; }
@@ -620,6 +624,9 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
   .state--done .mk__l { animation: shut-l .7s var(--spring) .08s backwards; }
   .state--done .mk__r { animation: shut-r .7s var(--spring) .08s backwards; }
   .state--done > div { animation: rise .6s var(--ease) .15s backwards; }
+  .state--done .state__tick { animation: land .5s var(--spring) backwards; }
+  /* while the address is on its way the button breathes between its two peaches */
+  .btn[aria-busy="true"] { animation: joining .9s ease-in-out infinite alternate; }
 
   /* -- the demo plays one session on a loop until a caption is chosen -- */
   .demo:has(.demo__auto:checked, .demo__p:checked) .stage .ev { animation: var(--at) var(--loop) linear infinite; }
@@ -670,11 +677,14 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .dpause { display: none; }
 }
-/* the loop rests while the illustration is off screen, and when the visitor pauses it */
-.demo.is-away *, .demo.is-away *::before, .demo.is-away *::after,
-.demo:has(.demo__p:checked) *, .demo:has(.demo__p:checked) *::before, .demo:has(.demo__p:checked) *::after { animation-play-state: paused !important; }
+/* the loop rests while the illustration is off screen, and when the visitor pauses it. The picture's own
+   arrival is not part of the loop: left to finish, it is never found half faded */
+.demo.is-away :not(.stage, .demo__under), .demo.is-away *::before, .demo.is-away *::after,
+.demo:has(.demo__p:checked) :not(.stage, .demo__under), .demo:has(.demo__p:checked) *::before, .demo:has(.demo__p:checked) *::after { animation-play-state: paused !important; }
 
 /* the page opening */
+@keyframes land { from { opacity: 0; transform: scale(.6); } }
+@keyframes joining { to { background-color: var(--peach); } }
 @keyframes gate-on { 0%, 99.9% { visibility: visible; } 100% { visibility: hidden; } }
 @keyframes gate-mark { 0% { opacity: 0; } 10%, 78% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes gate-mark-s { 0% { opacity: 0; } 10%, 42% { opacity: 1; } 56%, 100% { opacity: 0; } }
@@ -723,6 +733,10 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
   0%, 9.6%, 21%, 25.6%, 37%, 45.6%, 61%, 71.6%, 96.4%, 100% { background-color: rgba(241, 236, 229, .14); color: var(--ink); }
   10.6%, 20%, 46.6%, 60% { background-color: rgba(214, 162, 140, .22); color: var(--peach); }
   26.4%, 36% { background-color: var(--peach); color: var(--bg); }
+  /* the mark changes colour in one step, half way through the tile's fade: fading both would pass through
+     a moment where mark and tile are the same tone */
+  25.99%, 36.51% { color: var(--ink); }
+  26.01%, 36.49% { color: var(--bg); }
   72.6%, 95% { background-color: rgba(241, 236, 229, .26); color: var(--ink); }
 }
 @keyframes mb-l {

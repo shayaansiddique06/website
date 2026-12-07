@@ -2,6 +2,11 @@
   if (!window.fetch || !window.URLSearchParams || !document.documentElement.classList) return;
   var d = document, root = d.documentElement;
   root.classList.add("js");
+  // The page opens when the headline's typeface is in, or after a second without it. Until then
+  // every animation waits at its start: see html.js:not(.lit) in the page's CSS.
+  var openedAt = 0;
+  function lit() { if (!openedAt) { openedAt = Date.now(); root.classList.add("lit"); } }
+  setTimeout(lit, 1000);
   // Parts further down the page arrive as they come into view. Marked here, before anything is
   // drawn, and only where the browser can tell us what is in view; taken back if that ever fails.
   var io = "IntersectionObserver" in window;
@@ -31,6 +36,7 @@
   };
 
   d.addEventListener("DOMContentLoaded", function () {
+    if (d.fonts && d.fonts.load) d.fonts.load('400 1em "IBM Plex Sans"').then(lit, lit); else lit();
     // These anchors are how a plain form post reports back when scripts are off. With scripts on
     // they mean nothing, so a copied link shows the page as usual.
     if (STATES[location.hash.slice(1)] && history.replaceState) {
@@ -93,15 +99,23 @@
     });
     try {
       if (io) {
+        // A part that is already in view as the page loads (a tall screen) waits for the opening
+        // to pass, so the captions never arrive before the picture above them. Only at the top of
+        // the page: after a link to a section, or a reload further down, there is no opening in view.
+        var arrive = function (el) {
+          var wait = openedAt ? 1050 - (Date.now() - openedAt) : 1050;
+          if (wait > 0 && !(window.pageYOffset > 0)) setTimeout(function () { arrive(el); }, wait);
+          else el.classList.add("in");
+        };
         var seen = new IntersectionObserver(function (entries) {
           entries.forEach(function (entry) {
-            if (entry.isIntersecting) { entry.target.classList.add("in"); seen.unobserve(entry.target); }
+            if (entry.isIntersecting) { arrive(entry.target); seen.unobserve(entry.target); }
           });
         }, { rootMargin: "0px 0px -8% 0px" });
         // The name at the foot of the page waits until nearly half of it is showing.
         var late = new IntersectionObserver(function (entries) {
           entries.forEach(function (entry) {
-            if (entry.isIntersecting) { entry.target.classList.add("in"); late.unobserve(entry.target); }
+            if (entry.isIntersecting) { arrive(entry.target); late.unobserve(entry.target); }
           });
         }, { threshold: .45 });
         [].forEach.call(d.querySelectorAll("[data-rv]"), function (el) {

@@ -45,6 +45,14 @@ pages ask for `/yolo/fonts/...`, so the copy has to sit in a folder named `yolo`
 python3 yolo-src/build.py /tmp/preview/yolo
 ```
 
+## The opening
+
+On load the mark's two brackets part across the headline and the rest of the page follows. It
+waits for the headline's typeface: `script.js` adds `lit` to `<html>` when the font is in, or
+after one second without it, and until then every animation is held at its start
+(`html.js:not(.lit)` in `page.css`). With scripts off, or with reduced motion asked for, the page
+is simply there.
+
 ## The illustration
 
 The desktop at the top of the page is HTML and CSS: no video, no image, no script. It loops

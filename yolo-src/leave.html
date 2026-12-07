@@ -78,7 +78,10 @@ html:not([data-state]) [data-when="plain"] { display: block; }
   .brand .mk__r { animation: shut-r .7s cubic-bezier(.3, 1.5, .45, 1) .12s backwards; }
   .brand:hover .mk__l, .brand:focus-visible .mk__l { animation: shut-l .7s cubic-bezier(.3, 1.5, .45, 1) .12s backwards, blink-l .46s cubic-bezier(.2, .7, .2, 1); }
   .brand:hover .mk__r, .brand:focus-visible .mk__r { animation: shut-r .7s cubic-bezier(.3, 1.5, .45, 1) .12s backwards, blink-r .46s cubic-bezier(.2, .7, .2, 1); }
+  /* while the request is on its way the button breathes between its two peaches, as on the main page */
+  .btn[aria-busy="true"] { animation: waiting .9s ease-in-out infinite alternate; }
 }
+@keyframes waiting { to { background-color: var(--peach); } }
 @keyframes shut-l { from { transform: translateX(2.5px); } }
 @keyframes shut-r { from { transform: translateX(-2.5px); } }
 @keyframes blink-l { 35% { transform: translateX(2.5px); } }
