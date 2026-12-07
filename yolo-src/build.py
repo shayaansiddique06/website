@@ -89,7 +89,8 @@ def page():
     mb=''.join('    '+l+'\n' for l in open(W+'part-mb.html',encoding='utf-8').read().rstrip('\n').split('\n'))
     closing_line=('            <p class="get__line rv" style="--i:4">%s</p>\n'%c.CLOSING_LINE) if c.CLOSING_LINE else ''
     rep={
-      '{{HOOK}}':c.HOOK,'{{VALUE}}':c.VALUE,'{{REQUIREMENTS}}':c.REQUIREMENTS,
+      '{{HOOK}}':' '.join('<span class="hook__line">%s</span>' % html.escape(line) for line in c.HOOK_LINES),
+      '{{VALUE}}':c.VALUE,'{{REQUIREMENTS}}':c.REQUIREMENTS,
       '{{SUCCESS_HEADING}}':c.SUCCESS_HEADING,'{{SUCCESS_BODY}}':c.SUCCESS_BODY,'{{SUCCESS_MORE}}':c.SUCCESS_MORE,
       '{{ERROR_INVALID}}':c.ERROR_INVALID,'{{ERROR_RATE}}':c.ERROR_RATE,'{{ERROR_FAILED}}':c.ERROR_FAILED,
       '{{STAGE_LABEL}}':html.escape(c.STAGE_LABEL,quote=True),'{{DEMO_OVERVIEW}}':c.DEMO_OVERVIEW,
@@ -149,7 +150,7 @@ lv=leave_page()
 open(OUT+'/leave/index.html','w',encoding='utf-8').write(lv)
 # the share image is drawn from the page that was just written, so it needs that page to be served
 if OG:
-    r=subprocess.run(['node', W+'og.js', OG, OUT+'/og.png', re.sub(r'<[^>]+>','',c.HOOK), c.OG_LINE], capture_output=True, text=True)
+    r=subprocess.run(['node', W+'og.js', OG, OUT+'/og.png'], capture_output=True, text=True)
     print((r.stdout or r.stderr).strip()[:300])
 print(OUT+'/index.html', len(out.encode()), 'bytes', digest)
 print(OUT+'/leave/index.html', len(lv.encode()), 'bytes')

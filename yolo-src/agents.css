@@ -47,6 +47,13 @@
   .agents__heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s2) var(--s3); }
   .agents__set { justify-content: flex-start; }
 }
+@media (prefers-reduced-motion: reduce) {
+  .agents__set:not([aria-hidden]) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+    justify-items: start;
+  }
+}
 @media screen and (prefers-reduced-motion: no-preference) {
   .agents__window {
     overflow: hidden;
@@ -68,6 +75,6 @@
   }
   .agents__set li { padding-inline: clamp(1.25rem, 3vw, 2.5rem); }
   .agents:hover .agents__track,
-  .hero:has(.demo__r:checked) .agents__track { animation-play-state: paused; }
+  main:has(.demo__r:checked) .agents__track { animation-play-state: paused; }
 }
 @keyframes agents-scroll { to { transform: translateX(-50%); } }

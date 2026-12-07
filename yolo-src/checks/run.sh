@@ -20,10 +20,10 @@ for line in sys.stdin:
     if not m: print(line.rstrip()); bad+=1; continue
     n+=1; w=int(m.group(1)); kind=m.group(2); d=json.loads(m.group(3))
     why=[]
-    # The headline can occupy two lines on phones, and must always clear the form.
+    # The split hero gives the headline up to two lines beside or above the example.
     if d['formClear']<20: why.append('the headline reaches the form')
-    max_lines = 2 if w<=600 else 1
-    if not 1<=d['hookLines']<=max_lines and (w>=1024 or kind!='bar-nofont'): why.append('the headline is on %d lines'%d['hookLines'])
+    if d['headlineOverlapsExample']: why.append('the headline overlaps the permission example')
+    if not 1<=d['hookLines']<=2 and (w>=1024 or kind!='bar-nofont'): why.append('the headline is on %d lines'%d['hookLines'])
     if kind!='bar-nofont':
         # (without the page's fonts the rest depends on which fonts the machine has, so it is not judged)
         if d['sw']>d['cw']: why.append('the page scrolls sideways')

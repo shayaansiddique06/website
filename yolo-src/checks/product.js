@@ -37,15 +37,37 @@ const engine = process.argv[2] || 'chromium';
         const subheading = page.locator('.hero .value');
         assert.equal(await subheading.evaluate(el => el.closest('h1') === null), true);
         const subheadingText = await subheading.innerText();
-        assert.equal(subheadingText.trim(), 'You only live once. Spend less of it babysitting agents.');
-        assert.equal(await page.locator('.features .feature').count(), 3);
+        assert.equal(subheadingText.trim(), 'Let your agent run the tests. Keep your keys off limits.');
+        const permissionCheck = page.locator('.permission-check');
+        const requests = [
+          ['SSH key', 'Blocked'], ['Project test', 'Allowed'], ['Force push', 'Needs you']
+        ];
+        assert.equal(await permissionCheck.getByRole('radio').count(), requests.length);
+        const firstRequest = permissionCheck.getByRole('radio', { name: requests[0][0], exact: true });
+        assert.equal(await firstRequest.isChecked(), true);
+        await firstRequest.focus();
+        for (const [index, [request, decision]] of requests.entries()) {
+          if (index > 0) await page.keyboard.press('ArrowRight');
+          const selected = permissionCheck.getByRole('radio', { name: request, exact: true });
+          assert.equal(await selected.isChecked(), true);
+          const description = await selected.evaluate(input => input.ariaDescribedByElements.map(el => el.textContent.trim()));
+          assert.equal(description[0], decision, 'the selected request must announce its decision');
+          assert.ok(description[1]?.length > 10, 'the selected request should explain its decision');
+          assert.equal(await permissionCheck.getByText(decision, { exact: true }).filter({ visible: true }).count(), 1);
+        }
+        const features = page.locator('.features .feature');
+        assert.equal(await features.count(), 4);
+        const signInExample = features.filter({ hasText: /1Password/i });
+        assert.equal(await signInExample.count(), 1);
+        assert.match(await signInExample.innerText(), /in development/i);
+        assert.match(await signInExample.innerText(), /phone/i);
         assert.equal(await page.locator('.features .feature__body, footer .waitlist-privacy').count(), 0);
         assert.equal(await page.getByRole('contentinfo').getByText('Waitlist privacy', { exact: true }).count(), 0);
         assert.doesNotMatch(body, /\b(?:free plan|pro plan|private build today)\b/i);
         assert.equal(await page.locator('#questions, .faq, .hero .join__note').count(), 0);
         assert.doesNotMatch(body, /12[ -]hours?|twelve[ -]hours?|an illustration with example data/i);
         assert.match(await page.locator('.hero .facts').innerText(), /Apple silicon/i);
-        assert.match(await page.locator('#spending-title').innerText(), /budget/i);
+        assert.match(await page.locator('#spending-title').innerText(), /pause new turns/i);
         const budget = await page.locator('.budget-example').innerText();
         assert.match(budget, /warn[\s\S]*\$40/i);
         assert.match(budget, /pause[\s\S]*\$50/i);

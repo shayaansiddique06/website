@@ -1,4 +1,4 @@
-// Nothing outside the viewport, nothing cut, and the headline on one line clear of the form, at a run of widths.
+// Nothing outside the viewport, nothing cut, and the headline clear of the request example and form.
 // Three passes: as most phones and Macs draw the page; with a scrollbar that takes up room (Windows,
 // Linux, a Mac with a mouse); and with that scrollbar and the web fonts missing.
 const { chromium } = require('playwright');
@@ -29,6 +29,13 @@ const BAR = { ignoreDefaultArgs: ['--hide-scrollbars'] };
           if (e.children.length === 0 && e.textContent.trim() && (e.scrollWidth > e.clientWidth + 1) && cs.overflow !== 'visible' && cs.textOverflow !== 'ellipsis') out.clipped.push((e.className || e.tagName) + ':' + e.textContent.trim().slice(0, 24));
         }
         const hook = document.querySelector('.hook').getBoundingClientRect();
+        const panel = document.querySelector('.permission-check').getBoundingClientRect();
+        const headlineText = document.createRange();
+        headlineText.selectNodeContents(document.querySelector('.hook__t'));
+        out.headlineOverlapsExample = [...headlineText.getClientRects()].some(rect =>
+          rect.width > 0 && rect.height > 0 && rect.right > panel.left + 1 &&
+          rect.left < panel.right - 1 && rect.bottom > panel.top + 1 && rect.top < panel.bottom - 1
+        );
         const form = document.querySelector('.join__row').getBoundingClientRect();
         const stage = document.querySelector('.stage').getBoundingClientRect();
         out.hookLines = Math.round(hook.height / parseFloat(getComputedStyle(document.querySelector('.hook')).lineHeight));
