@@ -24,8 +24,6 @@ const BAR = { ignoreDefaultArgs: ['--hide-scrollbars'] };
           const r = e.getBoundingClientRect();
           if (!r.width || !r.height) continue;
           if (e.closest('.hp, .vh, .skip, .demo__r, .demo__auto, svg[width="0"]')) continue;
-          // padded on the right so its mask clears the letters; the letters end where .wordmark__t does, and that is judged
-          if (e.matches('.wordmark__t > span')) continue;
           if (r.right > de.clientWidth + 0.5 || r.left < -0.5) { if (!e.closest('.stage')) out.wide.push(e.className || e.tagName); }
           // text that does not fit its own box
           if (e.children.length === 0 && e.textContent.trim() && (e.scrollWidth > e.clientWidth + 1) && cs.overflow !== 'visible' && cs.textOverflow !== 'ellipsis') out.clipped.push((e.className || e.tagName) + ':' + e.textContent.trim().slice(0, 24));
