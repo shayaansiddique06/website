@@ -1,7 +1,7 @@
 # Every word on the page, the remove page and the share image.
 # Each product claim here is taken from the owner's description of the app (work/yolo-facts.md).
 HOOK = "YOLO, with Undo."
-VALUE = "<strong>Spend less time clicking Allow.</strong> Step away while your coding agent works. When you’re back, see what it changed and undo the file edits you don’t want."
+VALUE = "<strong>accelerating agentic coding</strong> See what your agent changed. Undo the file edits you don’t want."
 REQUIREMENTS = "Apple silicon · macOS 14 or later"
 SUCCESS_HEADING = "You’re on the list."
 SUCCESS_BODY = "We’ll send one email to <span data-email>your address</span> when YOLO opens up."
@@ -19,16 +19,13 @@ STEPS = [
   ("Review and Undo", "See what changed while you were away.", "Review the files YOLO saw your agent read or edit. Undo a verified edit while the file still matches what the agent left behind.", "Review and Undo: show the two edited files"),
 ]
 SPENDING_TITLE = "Set a budget before you step away."
-SPENDING_BODY = "See monthly spend for the accounts you connect, including OpenAI, Anthropic and Runpod. Choose when to get a warning and when YOLO should pause new agent turns."
 SCANNER_TITLE = "Catch a risky skill before you install it."
-SCANNER_BODY = "Browse a public repo on GitHub with Skill Check on. If a supported skill file contains a suspicious instruction, YOLO flags the line. Clean scans stay quiet. Installed skills are checked again when they change."
 UNDO_TITLE = "Keep the fix. Undo the test change."
-UNDO_BODY = "In Task Activity, pick a file to restore the version YOLO saved before your agent edited it. If the file has changed since, YOLO leaves the newer work alone."
 CLOSING_HEADING = "You only live once."
 CLOSING_LINE = "Spend less of it clicking Allow."
 META_TITLE = "YOLO, with Undo. A Mac menu-bar app for coding agents"
 META_DESCRIPTION = "Let your coding agent work while you’re away. Review its edits, protect your keys, check GitHub skills and set a budget in YOLO for Mac. Join the waitlist."
-OG_ALT = "YOLO, with Undo. Spend less time clicking Allow. Come back to a record of what your coding agent changed. Beside the words, an example session in the YOLO menu."
+OG_ALT = "YOLO, with Undo. Accelerating agentic coding. An example session in the YOLO menu."
 
 # ---- the remove-me page
 LEAVE_TITLE = "Leave the YOLO waitlist"
@@ -43,4 +40,4 @@ LEAVE_MISSING = "Open the link from your confirmation email again, or reply to t
 LEAVE_PLAIN = "Removing your address on this page needs JavaScript. You can also reply to the confirmation email and we’ll remove you by hand."
 
 # ---- the share image: the hook, then this line
-OG_LINE = "Spend less time clicking Allow. Come back to a record of what your coding agent changed."
+OG_LINE = "accelerating agentic coding"

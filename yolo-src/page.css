@@ -82,16 +82,7 @@ button, input, textarea { font: inherit; color: inherit; }
 
 /* ---------- nav ---------- */
 .nav { height: var(--nav); }
-.nav .wrap { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--s5); }
-/* the mark is drawn 2px inside its box: pull it out so its tip sits on the page's left edge */
-.brand { display: inline-flex; align-items: center; gap: 9px; margin-left: -2px; }
-.brand__tile { display: grid; place-items: center; width: 24px; height: 28px; }
-.brand__tile svg { width: 24px; height: 24px; }
-.brand__word { font: 300 1.5rem/1 var(--mono); letter-spacing: -.07em; padding-bottom: 2px; }
-/* the mark's two brackets part a little under the pointer */
-.brand .mk path { transition: transform .32s var(--ease); }
-.brand:hover .mk__l { transform: translateX(-2px); }
-.brand:hover .mk__r { transform: translateX(2px); }
+.nav .wrap { height: 100%; display: flex; align-items: center; justify-content: flex-end; gap: var(--s5); }
 .nav__links { display: flex; align-items: center; gap: var(--s6); font-size: .9375rem; color: var(--ink-3); }
 .nav__links a { display: inline-flex; align-items: center; gap: 6px; padding-block: var(--s2); }
 .nav__links a svg { width: 10px; height: 10px; transition: transform .28s var(--ease); }
@@ -139,7 +130,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .gate--r svg { left: .055em; }
 .value { display: block; margin-top: var(--s6); max-width: 26em; font-size: clamp(1.25rem, 1.62vw, 1.4375rem); line-height: 1.34; letter-spacing: -.015em; color: var(--ink-2); text-wrap: balance; }
 .hero__cta { margin-top: var(--s6); }
-.value strong { display: block; font-weight: 500; color: var(--ink); margin-bottom: var(--s1); }
+.value strong { display: block; font-size: clamp(1.5rem, 2.5vw, 2rem); line-height: 1.15; letter-spacing: -.03em; font-weight: 500; color: var(--ink); margin-bottom: var(--s1); }
 .facts { margin-top: var(--s3); font-size: .875rem; line-height: 1.5; color: var(--ink-3); }
 /* wide screens: the sentence on the left, the form on the right, both hanging from the hook */
 @media (min-width: 1024px) {
@@ -438,10 +429,9 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 }
 .feature__label { color: var(--peach); font: 400 .8125rem/1.4 var(--mono); }
 .feature h2 {
-  margin-block: var(--s4) var(--s3); max-width: 17em;
+  margin-block: var(--s4) var(--s5); max-width: 17em;
   font-size: clamp(1.5rem, 3vw, 2.375rem); line-height: 1.08; letter-spacing: -.035em;
 }
-.feature__body { margin-bottom: var(--s5); color: var(--ink-2); max-width: 43ch; }
 .budget-example, .scan-example, .undo-example {
   margin-top: auto; width: 100%; border-top: 1px solid var(--line-2);
   padding-top: var(--s4); font-size: .9375rem;
@@ -461,8 +451,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
     column-gap: var(--s7);
   }
   .feature--undo > :is(h2, p) { grid-column: 1; }
-  .feature--undo .feature__body { margin-bottom: 0; }
-  .undo-example { grid-column: 2; grid-row: 1 / span 3; align-self: center; margin: 0; }
+  .undo-example { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin: 0; }
 }
 @media (max-width: 720px) {
   .features { grid-template-columns: minmax(0, 1fr); gap: var(--s4); margin-top: var(--s5); }
@@ -482,9 +471,6 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 
 /* ---------- footer ---------- */
 .footer { padding: var(--s8) 0 var(--s6); overflow: hidden; box-shadow: inset 0 1px 0 var(--line); }
-.waitlist-privacy { flex: 0 1 auto; }
-.waitlist-privacy summary { cursor: pointer; width: fit-content; }
-.waitlist-privacy p { max-width: 30ch; margin-top: var(--s2); line-height: 1.5; }
 .wordmark { display: flex; align-items: center; gap: .0775em; padding-bottom: .1em; font: 300 calc(min(1184px, 100vw - 2 * var(--gutter)) / 2.73)/.86 var(--mono); letter-spacing: -.075em; margin-left: -.047em; white-space: nowrap; }
 .wordmark svg { position: relative; top: .118em; width: .6em; height: .6em; flex: none; stroke-width: 2.2; color: var(--peach); }
 .wordmark__t { position: relative; display: block; isolation: isolate; }
@@ -529,7 +515,6 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   .win__body { min-height: 0; }
   .chat { padding: 14px 14px 10px; }
   .ask { margin-left: 0; }
-  .brand { padding-block: var(--s2); }
 }
 /* on a phone the demo is one tall column: drop two rows that say nothing new */
 @media (max-width: 639px) {
@@ -596,14 +581,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
        half off its edges: there they are gone before they arrive */
     @media (max-width: 1439px) { html.js .gate svg { animation-name: gate-mark-s; } }
   }
-  html.js .nav .brand .mk__l { animation: shut-l .7s var(--spring) .12s backwards; }
-  html.js .nav .brand .mk__r { animation: shut-r .7s var(--spring) .12s backwards; }
-  /* the mark blinks when the pointer or the keyboard reaches the home link */
-  .brand:hover .mk__l, .brand:focus-visible .mk__l { animation: blink-l .46s var(--ease); }
-  .brand:hover .mk__r, .brand:focus-visible .mk__r { animation: blink-r .46s var(--ease); }
-  html.js .nav .brand:hover .mk__l, html.js .nav .brand:focus-visible .mk__l { animation: shut-l .7s var(--spring) .12s backwards, blink-l .46s var(--ease); }
-  html.js .nav .brand:hover .mk__r, html.js .nav .brand:focus-visible .mk__r { animation: shut-r .7s var(--spring) .12s backwards, blink-r .46s var(--ease); }
-  html.js .brand__word, html.js .nav__links { animation: fade .6s linear .25s backwards; }
+  html.js .nav__links { animation: fade .6s linear .25s backwards; }
   html.js .value { animation: rise .8s var(--ease) .45s backwards; }
   html.js .hero .signup { animation: rise .8s var(--ease) .52s backwards; }
   html.js .hero .facts { animation: rise .8s var(--ease) .59s backwards; }
@@ -705,8 +683,6 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 @keyframes gate-r { to { transform: translateX(100%); } }
 @keyframes shut-l { from { transform: translateX(2.5px); } }
 @keyframes shut-r { from { transform: translateX(-2.5px); } }
-@keyframes blink-l { 35% { transform: translateX(2.5px); } }
-@keyframes blink-r { 35% { transform: translateX(-2.5px); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes rise-far { from { opacity: 0; transform: translateY(28px); } }

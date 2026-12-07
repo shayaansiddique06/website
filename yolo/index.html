@@ -19,7 +19,7 @@
   <meta property="og:image" content="https://www.millenniumresearch.ai/yolo/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="YOLO, with Undo. Spend less time clicking Allow. Come back to a record of what your coding agent changed. Beside the words, an example session in the YOLO menu.">
+  <meta property="og:image:alt" content="YOLO, with Undo. Accelerating agentic coding. An example session in the YOLO menu.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="/yolo/favicon.png">
   <link rel="preload" href="/yolo/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -330,16 +330,7 @@ button, input, textarea { font: inherit; color: inherit; }
 
 /* ---------- nav ---------- */
 .nav { height: var(--nav); }
-.nav .wrap { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--s5); }
-/* the mark is drawn 2px inside its box: pull it out so its tip sits on the page's left edge */
-.brand { display: inline-flex; align-items: center; gap: 9px; margin-left: -2px; }
-.brand__tile { display: grid; place-items: center; width: 24px; height: 28px; }
-.brand__tile svg { width: 24px; height: 24px; }
-.brand__word { font: 300 1.5rem/1 var(--mono); letter-spacing: -.07em; padding-bottom: 2px; }
-/* the mark's two brackets part a little under the pointer */
-.brand .mk path { transition: transform .32s var(--ease); }
-.brand:hover .mk__l { transform: translateX(-2px); }
-.brand:hover .mk__r { transform: translateX(2px); }
+.nav .wrap { height: 100%; display: flex; align-items: center; justify-content: flex-end; gap: var(--s5); }
 .nav__links { display: flex; align-items: center; gap: var(--s6); font-size: .9375rem; color: var(--ink-3); }
 .nav__links a { display: inline-flex; align-items: center; gap: 6px; padding-block: var(--s2); }
 .nav__links a svg { width: 10px; height: 10px; transition: transform .28s var(--ease); }
@@ -387,7 +378,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .gate--r svg { left: .055em; }
 .value { display: block; margin-top: var(--s6); max-width: 26em; font-size: clamp(1.25rem, 1.62vw, 1.4375rem); line-height: 1.34; letter-spacing: -.015em; color: var(--ink-2); text-wrap: balance; }
 .hero__cta { margin-top: var(--s6); }
-.value strong { display: block; font-weight: 500; color: var(--ink); margin-bottom: var(--s1); }
+.value strong { display: block; font-size: clamp(1.5rem, 2.5vw, 2rem); line-height: 1.15; letter-spacing: -.03em; font-weight: 500; color: var(--ink); margin-bottom: var(--s1); }
 .facts { margin-top: var(--s3); font-size: .875rem; line-height: 1.5; color: var(--ink-3); }
 /* wide screens: the sentence on the left, the form on the right, both hanging from the hook */
 @media (min-width: 1024px) {
@@ -686,10 +677,9 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 }
 .feature__label { color: var(--peach); font: 400 .8125rem/1.4 var(--mono); }
 .feature h2 {
-  margin-block: var(--s4) var(--s3); max-width: 17em;
+  margin-block: var(--s4) var(--s5); max-width: 17em;
   font-size: clamp(1.5rem, 3vw, 2.375rem); line-height: 1.08; letter-spacing: -.035em;
 }
-.feature__body { margin-bottom: var(--s5); color: var(--ink-2); max-width: 43ch; }
 .budget-example, .scan-example, .undo-example {
   margin-top: auto; width: 100%; border-top: 1px solid var(--line-2);
   padding-top: var(--s4); font-size: .9375rem;
@@ -709,8 +699,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
     column-gap: var(--s7);
   }
   .feature--undo > :is(h2, p) { grid-column: 1; }
-  .feature--undo .feature__body { margin-bottom: 0; }
-  .undo-example { grid-column: 2; grid-row: 1 / span 3; align-self: center; margin: 0; }
+  .undo-example { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin: 0; }
 }
 @media (max-width: 720px) {
   .features { grid-template-columns: minmax(0, 1fr); gap: var(--s4); margin-top: var(--s5); }
@@ -730,9 +719,6 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 
 /* ---------- footer ---------- */
 .footer { padding: var(--s8) 0 var(--s6); overflow: hidden; box-shadow: inset 0 1px 0 var(--line); }
-.waitlist-privacy { flex: 0 1 auto; }
-.waitlist-privacy summary { cursor: pointer; width: fit-content; }
-.waitlist-privacy p { max-width: 30ch; margin-top: var(--s2); line-height: 1.5; }
 .wordmark { display: flex; align-items: center; gap: .0775em; padding-bottom: .1em; font: 300 calc(min(1184px, 100vw - 2 * var(--gutter)) / 2.73)/.86 var(--mono); letter-spacing: -.075em; margin-left: -.047em; white-space: nowrap; }
 .wordmark svg { position: relative; top: .118em; width: .6em; height: .6em; flex: none; stroke-width: 2.2; color: var(--peach); }
 .wordmark__t { position: relative; display: block; isolation: isolate; }
@@ -777,7 +763,6 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   .win__body { min-height: 0; }
   .chat { padding: 14px 14px 10px; }
   .ask { margin-left: 0; }
-  .brand { padding-block: var(--s2); }
 }
 /* on a phone the demo is one tall column: drop two rows that say nothing new */
 @media (max-width: 639px) {
@@ -844,14 +829,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
        half off its edges: there they are gone before they arrive */
     @media (max-width: 1439px) { html.js .gate svg { animation-name: gate-mark-s; } }
   }
-  html.js .nav .brand .mk__l { animation: shut-l .7s var(--spring) .12s backwards; }
-  html.js .nav .brand .mk__r { animation: shut-r .7s var(--spring) .12s backwards; }
-  /* the mark blinks when the pointer or the keyboard reaches the home link */
-  .brand:hover .mk__l, .brand:focus-visible .mk__l { animation: blink-l .46s var(--ease); }
-  .brand:hover .mk__r, .brand:focus-visible .mk__r { animation: blink-r .46s var(--ease); }
-  html.js .nav .brand:hover .mk__l, html.js .nav .brand:focus-visible .mk__l { animation: shut-l .7s var(--spring) .12s backwards, blink-l .46s var(--ease); }
-  html.js .nav .brand:hover .mk__r, html.js .nav .brand:focus-visible .mk__r { animation: shut-r .7s var(--spring) .12s backwards, blink-r .46s var(--ease); }
-  html.js .brand__word, html.js .nav__links { animation: fade .6s linear .25s backwards; }
+  html.js .nav__links { animation: fade .6s linear .25s backwards; }
   html.js .value { animation: rise .8s var(--ease) .45s backwards; }
   html.js .hero .signup { animation: rise .8s var(--ease) .52s backwards; }
   html.js .hero .facts { animation: rise .8s var(--ease) .59s backwards; }
@@ -953,8 +931,6 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 @keyframes gate-r { to { transform: translateX(100%); } }
 @keyframes shut-l { from { transform: translateX(2.5px); } }
 @keyframes shut-r { from { transform: translateX(-2.5px); } }
-@keyframes blink-l { 35% { transform: translateX(2.5px); } }
-@keyframes blink-r { 35% { transform: translateX(-2.5px); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes rise-far { from { opacity: 0; transform: translateY(28px); } }
@@ -1163,10 +1139,6 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 
   <header class="nav">
     <div class="wrap">
-      <a class="brand" href="/yolo/" aria-label="YOLO">
-        <span class="brand__tile"><svg class="mk" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mk__l" d="M9.5 5.5 3 12l6.5 6.5"/><path class="mk__r" d="M14.5 5.5 21 12l-6.5 6.5"/></svg></span>
-        <span class="brand__word" aria-hidden="true">yolo</span>
-      </a>
       <nav class="nav__links" aria-label="Site">
         <a class="link" href="https://www.millenniumresearch.ai/" target="_blank" rel="noopener">Millennium Research <svg aria-hidden="true"><use href="#i-out"/></svg><span class="vh"> (opens in a new tab)</span></a>
       </nav>
@@ -1178,7 +1150,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
       <div class="wrap hero__grid">
         <h1>
           <span class="hook" id="hero-title"><span class="hook__t">YOLO, with Undo.</span><span class="gate gate--l" aria-hidden="true"><svg class="mk" viewBox="1.5 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__l" d="M9.5 5.5 3 12l6.5 6.5"/></svg></span><span class="gate gate--r" aria-hidden="true"><svg class="mk" viewBox="13 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__r" d="M14.5 5.5 21 12l-6.5 6.5"/></svg></span></span>
-          <span class="value"><strong>Spend less time clicking Allow.</strong> Step away while your coding agent works. When you’re back, see what it changed and undo the file edits you don’t want.</span>
+          <span class="value"><strong>accelerating agentic coding</strong> See what your agent changed. Undo the file edits you don’t want.</span>
         </h1>
 
         <div class="hero__cta">
@@ -1420,7 +1392,6 @@ SOFTWARE.
           <section class="feature rv" aria-labelledby="spending-title">
             <p class="feature__label">Spending</p>
             <h2 id="spending-title">Set a budget before you step away.</h2>
-            <p class="feature__body">See monthly spend for the accounts you connect, including OpenAI, Anthropic and Runpod. Choose when to get a warning and when YOLO should pause new agent turns.</p>
             <dl class="budget-example" aria-label="Example budget settings">
               <div><dt>Send a warning</dt><dd>$40</dd></div>
               <div><dt>Pause new turns</dt><dd>$50</dd></div>
@@ -1429,7 +1400,6 @@ SOFTWARE.
           <section class="feature rv" style="--i:1" aria-labelledby="scanner-title">
             <p class="feature__label">GitHub Skill Check</p>
             <h2 id="scanner-title">Catch a risky skill before you install it.</h2>
-            <p class="feature__body">Browse a public repo on GitHub with Skill Check on. If a supported skill file contains a suspicious instruction, YOLO flags the line. Clean scans stay quiet. Installed skills are checked again when they change.</p>
             <div class="scan-example">
               <h3><span aria-hidden="true">!</span> Hidden instructions in a code review skill</h3>
               <p>Researchers found hidden comments telling an agent to approve certain code changes automatically and send parts of the developer’s chat to an outside server.</p>
@@ -1439,7 +1409,6 @@ SOFTWARE.
           <section class="feature feature--undo rv" style="--i:2" aria-labelledby="undo-title">
             <p class="feature__label">File Undo</p>
             <h2 id="undo-title">Keep the fix. Undo the test change.</h2>
-            <p class="feature__body">In Task Activity, pick a file to restore the version YOLO saved before your agent edited it. If the file has changed since, YOLO leaves the newer work alone.</p>
             <dl class="undo-example" aria-label="Example result after undoing one file edit">
               <div><dt><code>src/webhook.ts</code></dt><dd>Kept</dd></div>
               <div><dt><code>test/webhook.ts</code></dt><dd>Restored</dd></div>
@@ -1485,10 +1454,6 @@ SOFTWARE.
       <div class="wordmark" aria-hidden="true" data-rv="late"><svg class="mk" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mk__l" d="M9.5 5.5 3 12l6.5 6.5"/><path class="mk__r" d="M14.5 5.5 21 12l-6.5 6.5"/></svg><span class="wordmark__t" data-t="yolo"><span>yolo</span></span></div>
       <div class="footer__row">
         <span>YOLO for Mac</span>
-        <details class="waitlist-privacy">
-          <summary>Waitlist privacy</summary>
-          <p>We store your email and the site or link you came from. You can leave the list using the link in any waitlist email.</p>
-        </details>
         <a class="link" href="https://www.millenniumresearch.ai/" target="_blank" rel="noopener">Millennium Research <svg aria-hidden="true"><use href="#i-out"/></svg><span class="vh"> (opens in a new tab)</span></a>
       </div>
     </div>
