@@ -57,8 +57,8 @@ button { font: inherit; color: inherit; }
 .btn:active { transform: translateY(1px); }
 .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: var(--r-s); }
 .btn[aria-busy="true"] { cursor: progress; background: var(--peach-2); }
-.err { font-weight: 500; color: var(--ink) !important; }
-.err::before { content: "!"; content: "!" / ""; display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: var(--s2); border-radius: 50%; background: var(--peach); color: var(--paper); font: 500 .75rem/1 var(--sans); vertical-align: 2px; }
+.err { padding-left: 26px; font-weight: 500; color: var(--ink) !important; }
+.err::before { content: "!"; content: "!" / ""; display: inline-grid; place-items: center; width: 18px; height: 18px; margin: 0 var(--s2) 0 -26px; border-radius: 50%; background: var(--peach); color: var(--paper); font: 500 .75rem/1 var(--sans); vertical-align: 2px; }
 [data-when] { display: none; }
 [data-when]:focus { outline: none; }
 html[data-state="ready"] [data-when="ready"],

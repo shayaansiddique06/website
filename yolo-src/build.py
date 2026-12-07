@@ -88,7 +88,7 @@ def page():
     body=R('body.html')
     mb=''.join('    '+l+'\n' for l in open(W+'part-mb.html',encoding='utf-8').read().rstrip('\n').split('\n'))
     specs='\n'.join('          <div class="rv" style="--i:%d"><dt>%s</dt><dd>%s</dd></div>'%(i,k,v) for i,(k,v) in enumerate(c.SPECS))
-    faq='\n'.join('          <details><summary>%s</summary>%s</details>'%(q,''.join('<p>%s</p>'%p for p in a)) for q,a in c.FAQ)
+    faq='\n'.join('          <details><summary><span>%s</span></summary>%s</details>'%(q,''.join('<p>%s</p>'%p for p in a)) for q,a in c.FAQ)
     facts='\n'.join('              <li>%s</li>'%f for f in c.FACTS)
     closing_line=('            <p class="get__line rv" style="--i:4">%s</p>\n'%c.CLOSING_LINE) if c.CLOSING_LINE else ''
     rep={

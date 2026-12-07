@@ -339,7 +339,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .hero__grid > * { grid-column: 1 / -1; min-width: 0; }
 .hero h1 { grid-row: 1; }
 /* the hook is as wide as the page allows; the brackets that open it are only there while it loads */
-.hook { position: relative; display: inline-block; vertical-align: top; font-size: var(--hook); line-height: .94; letter-spacing: -.045em; margin: 0 -.06em 0 -.03em; }
+.hook { position: relative; display: block; width: fit-content; font-size: var(--hook); line-height: .94; letter-spacing: -.045em; margin: 0 -.06em 0 -.03em; }
 .hook__t { display: block; }
 /* two covers the colour of the page, each with one bracket on its inner edge: they start shut over the
    middle of the hook and slide apart. One transform moves cover and bracket together. */
@@ -383,8 +383,8 @@ button, input, textarea { font: inherit; color: inherit; }
 .join__input:-webkit-autofill { -webkit-text-fill-color: var(--ink); box-shadow: inset 0 0 0 40px var(--bg-3); caret-color: var(--ink); }
 .join__input[aria-invalid="true"] { border-color: var(--peach); box-shadow: inset 0 0 0 1px var(--peach); }
 .join__note { margin-top: var(--s3); font-size: .875rem; line-height: 1.5; color: var(--ink-3); text-wrap: balance; }
-.join__err, .state--err { margin-top: var(--s3); font-size: .9375rem; line-height: 1.45; font-weight: 500; color: var(--ink); }
-.join__err::before, .state--err::before { content: "!"; content: "!" / ""; display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: var(--s2); border-radius: 50%; background: var(--peach); color: var(--bg); font: 500 .75rem/1 var(--sans); vertical-align: 1px; }
+.join__err, .state--err { margin-top: var(--s3); padding-left: 26px; font-size: .9375rem; line-height: 1.45; font-weight: 500; color: var(--ink); }
+.join__err::before, .state--err::before { content: "!"; content: "!" / ""; display: inline-grid; place-items: center; width: 18px; height: 18px; margin: 0 var(--s2) 0 -26px; border-radius: 50%; background: var(--peach); color: var(--bg); font: 500 .75rem/1 var(--sans); vertical-align: 1px; }
 .state--err { margin: 0 0 var(--s3); }
 .hp { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 
@@ -449,6 +449,7 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 .plan { box-shadow: 0 0 0 1px var(--edge), 0 24px 48px -22px rgba(0, 0, 0, .9), 0 8px 18px -10px rgba(0, 0, 0, .6); }
 .win__bar { position: relative; display: flex; align-items: center; height: 40px; padding: 0 14px; box-shadow: inset 0 1px 0 rgba(241, 236, 229, .045), inset 0 -1px 0 var(--line); }
 .win__dots { display: flex; gap: 8px; }
+@media (min-width: 860px) { .win > .win__bar { padding: 0 20px; } }
 .win__dots i { width: 12px; height: 12px; border-radius: 50%; background: #34302c; }
 .win__title { position: absolute; left: 50%; transform: translateX(-50%); font-weight: 500; color: var(--ink-3); white-space: nowrap; }
 .win__role { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: .6875rem; line-height: 1.2; color: var(--ink-4); }
@@ -467,7 +468,7 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 .tool > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .tool .note { flex: none; margin-left: auto; color: var(--ink-4); }
 /* the one request that waits for a person: plain white, not YOLO's colour */
-.tool .wait { flex: none; margin-left: auto; padding: 3px 7px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--ink-3); color: var(--ink); font: 500 .75rem/1.2 var(--sans); overflow: visible; }
+.tool .wait { flex: none; margin-left: auto; padding: 4px 8px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--ink-3); color: var(--ink); font: 500 .75rem/1.2 var(--sans); overflow: visible; }
 /* the block is the one solid piece of peach in the picture */
 .tool .hit { flex: none; margin-left: auto; padding: 4px 8px; border-radius: 4px; background: currentColor; font: 500 .75rem/1.2 var(--sans); overflow: visible; }
 .tool .hit > b { font-weight: 500; color: var(--bg); }
@@ -532,8 +533,10 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 .pop__rows .pop__idle::before { content: none; }
 .tag { flex: none; padding: 3px 7px; border-radius: 4px; background: currentColor; font-size: .75rem; font-weight: 500; line-height: 1.2; white-space: nowrap; }
 .tag b { font-weight: 500; color: var(--bg-4); }
-.pop__files { margin: 0 calc(-1 * var(--s2)); padding-top: var(--s2); box-shadow: inset 0 1px 0 var(--line-2); }
-.pop__files .pop__label { height: 28px; padding-top: 2px; color: var(--ink-3); font-size: .8125rem; }
+.pop__files { margin: var(--s2) calc(-1 * var(--s2)) 0; padding-top: var(--s2); }
+.pop__files .pop__label { height: 24px; padding-top: 2px; color: var(--ink-3); font-size: .8125rem; }
+/* the rule over the list belongs to its label, so an empty popover has no line across it */
+.pop__files .pop__label::after { content: ""; position: absolute; left: 0; right: 0; top: calc(-1 * var(--s2)); height: 1px; background: var(--line-2); }
 .pop__files .delta { flex: none; font: 400 .75rem/1 var(--mono); color: var(--ink-3); }
 .undo { position: relative; flex: none; padding: 4px 9px; border-radius: 5px; box-shadow: inset 0 0 0 1px currentColor; color: var(--peach); font-size: .75rem; font-weight: 500; line-height: 1.2; }
 .undo::after { content: "Undo"; position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit; background: var(--peach); color: var(--bg-4); }
@@ -578,12 +581,15 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 .dstep::before, .dstep::after { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--line-2); pointer-events: none; transform-origin: 0 50%; transition: background-color .2s; }
 .dstep::after { background: var(--peach); transform: scaleX(0); }
 .dstep__body { display: block; padding: var(--s4) var(--s4) 0 0; color: var(--ink-3); cursor: pointer; }
-.dstep i { display: flex; align-items: center; margin-bottom: var(--s1); font-style: normal; font-size: .8125rem; }
+.dstep i { display: flex; align-items: center; margin-bottom: var(--s1); font-style: normal; font-size: .875rem; }
 /* two small bars before the label say the picture is held here; they take no room until then */
 .dstep i::before { content: ""; flex: none; width: 0; height: 9px; background: linear-gradient(90deg, var(--peach) 0 2px, transparent 2px 5px, var(--peach) 5px 7px) 0 0 / 7px 100% no-repeat; transition: width .22s var(--ease), margin-right .22s var(--ease); }
 /* the bold line is always a step brighter than the caption it sits in */
 .dstep b { display: block; font-size: 1.1875rem; line-height: 1.3; letter-spacing: -.015em; font-weight: 500; color: var(--ink-2); color: color-mix(in srgb, currentColor 46%, var(--ink)); transition: color .2s; }
 .dstep span { display: block; margin-top: var(--s1); font-size: .9375rem; line-height: 1.5; }
+/* a word joined by a hyphen stays on one line (the fonts here have no non-breaking hyphen of their own) */
+.nb, .dstep span.nb { white-space: nowrap; }
+.dstep span.nb { display: inline; margin: 0; }
 .dstep:hover b { color: var(--ink); }
 .dstep:hover::before { background: var(--field); }
 .dstep__off { display: none; position: absolute; inset: 0; cursor: pointer; }
@@ -661,8 +667,8 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
 
 /* ---------- footer ---------- */
 .footer { padding: var(--s8) 0 var(--s6); overflow: hidden; box-shadow: inset 0 1px 0 var(--line); }
-.wordmark { display: flex; align-items: center; gap: .085em; padding-bottom: .1em; font: 300 calc(min(1184px, 100vw - 2 * var(--gutter)) / 2.73)/.86 var(--mono); letter-spacing: -.075em; margin-left: -.0545em; white-space: nowrap; }
-.wordmark svg { width: .6em; height: .6em; flex: none; stroke-width: 1.6; color: var(--peach); }
+.wordmark { display: flex; align-items: center; gap: .0775em; padding-bottom: .1em; font: 300 calc(min(1184px, 100vw - 2 * var(--gutter)) / 2.73)/.86 var(--mono); letter-spacing: -.075em; margin-left: -.047em; white-space: nowrap; }
+.wordmark svg { position: relative; top: .118em; width: .6em; height: .6em; flex: none; stroke-width: 2.2; color: var(--peach); }
 .wordmark__t { position: relative; display: block; isolation: isolate; }
 /* room for the tail of the y inside the letters' own box, so nothing that covers that box cuts it */
 .wordmark__t > span { display: block; padding: .12em .08em .26em 0; margin: -.12em -.08em -.26em 0; }
@@ -696,7 +702,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
 
 /* ---------- narrow: the demo stacks ---------- */
 @media (max-width: 859px) {
-  .desk { grid-template-columns: minmax(0, 1fr); row-gap: var(--s4); padding: 28px 12px 16px; }
+  .desk { grid-template-columns: minmax(0, 1fr); row-gap: var(--s4); padding: 28px 12px 12px; }
   .desk__side { order: -1; align-items: flex-end; }
   .pop { width: min(320px, 100%); margin-top: -18px; }
   .pop::before { left: auto; right: var(--mark-r, 141px); }
@@ -930,8 +936,8 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
 /* the answer: the right bracket crosses the row and the words appear behind it */
 @keyframes okd-s { 0%, 10% { transform: none; animation-timing-function: cubic-bezier(.77, 0, .18, 1); } 13%, 100% { transform: translateX(calc(100% + 13px)); } }
 /* the last beat: the two Undo buttons light in turn, wiped on from the left, and stay lit until the loop resets */
-@keyframes undo-1 { 0%, 86% { clip-path: inset(0 100% 0 0); animation-timing-function: cubic-bezier(.2, .7, .2, 1); } 87.6%, 100% { clip-path: inset(0 0 0 0); } }
-@keyframes undo-2 { 0%, 88.2% { clip-path: inset(0 100% 0 0); animation-timing-function: cubic-bezier(.2, .7, .2, 1); } 89.8%, 100% { clip-path: inset(0 0 0 0); } }
+@keyframes undo-1 { 0%, 80.5% { clip-path: inset(0 100% 0 0); animation-timing-function: cubic-bezier(.2, .7, .2, 1); } 82.1%, 100% { clip-path: inset(0 0 0 0); } }
+@keyframes undo-2 { 0%, 83.5% { clip-path: inset(0 100% 0 0); animation-timing-function: cubic-bezier(.2, .7, .2, 1); } 85.1%, 100% { clip-path: inset(0 0 0 0); } }
 /* each agent's ring: on while it works, off while it waits for an answer or has finished its turn */
 @keyframes turn { to { transform: rotate(1turn); } }
 @keyframes busy-w { 0%, 3.6% { opacity: 1; } 4.4%, 9.8% { opacity: 0; } 10.6%, 40.6% { opacity: 1; } 41.4%, 59.8% { opacity: 0; } 60.6%, 70.6% { opacity: 1; } 71.4%, 100% { opacity: 0; } }
@@ -1004,8 +1010,8 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
       <symbol id="i-out" viewBox="0 0 10 10"><path d="M2 8 8 2M3.5 2H8v4.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-      <symbol id="i-check" viewBox="0 0 10 10"><path d="M2 5.3 4.2 7.5 8.2 2.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-      <symbol id="i-pause" viewBox="0 0 10 10"><path d="M3 1.5v7M7 1.5v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+      <symbol id="i-check" viewBox="0 0 10 10"><path d="M2 5.3 4.2 7.5 8.2 2.8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 10 10"><path d="M3 1.5v7M7 1.5v7" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></symbol>
       <symbol id="i-next" viewBox="0 0 14 14"><path d="M2.5 7h8.5M7.5 3.5 11 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="i-block" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3.2 10.8 10.8 3.2" stroke="currentColor" stroke-width="1.3"/></symbol>
     </defs>
@@ -1021,7 +1027,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
         <span class="brand__word" aria-hidden="true">yolo</span>
       </a>
       <nav class="nav__links" aria-label="Site">
-        <a class="link" href="https://www.millenniumresearch.ai/">Millennium Research <svg aria-hidden="true"><use href="#i-out"/></svg></a>
+        <a class="link" href="https://www.millenniumresearch.ai/" target="_blank" rel="noopener">Millennium Research <svg aria-hidden="true"><use href="#i-out"/></svg><span class="vh"> (opens in a new tab)</span></a>
       </nav>
     </div>
   </header>
@@ -1173,7 +1179,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
             </div>
             <div class="dstep dstep--2" style="--i:1">
               <input class="demo__r" type="radio" name="demo" id="demo-2" aria-label="Credential files: hold the illustration on a blocked credential read">
-              <label class="dstep__body" for="demo-2"><i>Credential files</i><b>A leak has no Undo.</b><span>In supported sessions, YOLO blocks access to recognized .env files, SSH private keys, cloud credentials and API-key files.</span></label>
+              <label class="dstep__body" for="demo-2"><i>Credential files</i><b>A leak has no Undo.</b><span>In supported sessions, YOLO blocks access to recognized .env files, SSH private keys, cloud credentials and <span class='nb'>API-key</span> files.</span></label>
               <label class="dstep__off" for="demo-auto"></label>
             </div>
             <div class="dstep dstep--3" style="--i:2">
@@ -1183,7 +1189,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
             </div>
             <div class="dstep dstep--4" style="--i:3">
               <input class="demo__r" type="radio" name="demo" id="demo-4" aria-label="Review and Undo: hold the illustration on the list of files touched">
-              <label class="dstep__body" for="demo-4"><i>Review and Undo</i><b>See what it did without you.</b><span>YOLO lists the files it saw the agent read or edit. Undo covers edits unchanged since it verified them.</span></label>
+              <label class="dstep__body" for="demo-4"><i>Review and Undo</i><b>See what it did without you.</b><span>YOLO lists the files it saw the agent read or edit. Undo covers edits unchanged since YOLO verified them.</span></label>
               <label class="dstep__off" for="demo-auto"></label>
             </div>
           </div>
@@ -1191,8 +1197,21 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
 
         <dl class="specs" data-rv>
           <div class="rv" style="--i:0"><dt>Coding agents</dt><dd>Claude Code, Codex, Google Antigravity and GitHub Copilot. Coverage varies by agent.</dd></div>
-          <div class="rv" style="--i:1"><dt>Free plan</dt><dd>Routine approvals, credential blocking, activity reports, Undo and one managed Codex task. No YOLO account needed.</dd></div>
+          <div class="rv" style="--i:1"><dt>Free plan</dt><dd>Routine approvals, credential blocking, activity reports and Undo. No YOLO account needed.</dd></div>
         </dl>
+      </div>
+    </section>
+
+    <section class="faq" id="questions" aria-labelledby="faq-title">
+      <div class="wrap grid" data-rv>
+        <h2 class="h2 rv-q" id="faq-title">Questions</h2>
+        <div class="faq__list rv-q" style="--i:1">
+          <details><summary><span>Is this YOLO mode?</span></summary><p>No. YOLO approves only eligible routine actions: for Claude Code, that includes project reads, edits, commands and ordinary Git pushes. Force pushes, deployment, publishing, sudo and work outside the project can still require you.</p></details>
+          <details><summary><span>My agent already <span class='nb'>auto-approves.</span> Why this?</span></summary><p>In supported sessions YOLO blocks recognized credential files and reports the files it saw your agent read or edit, with Undo for edits. It can also carry results to a planning chat (ChatGPT, Claude, Grok or GitHub Copilot Ask, in Chrome or Safari) and bring back the next prompt. And it is one app across Claude Code, Codex, Google Antigravity and GitHub Copilot, though coverage varies by agent.</p></details>
+          <details><summary><span>What won’t YOLO do?</span></summary><p>It won’t approve everything or stop every leak: existing Codex chats, GitHub Copilot, and Antigravity’s terminal commands and extensions keep their own permissions. Undo covers edits unchanged since YOLO verified them, and in Codex only tasks started from YOLO. Claude automation shuts off after 12 hours or when YOLO quits.</p></details>
+          <details><summary><span>What leaves my Mac?</span></summary><p>Activity records and review snapshots stay on your Mac, and today’s private build has no external reporting destination. A <span class='nb'>hand-off</span> sends context to the planning chat you chose, under your own account. YOLO needs no separate model API key.</p></details>
+          <details><summary><span>Why a waitlist, and what happens to my email?</span></summary><p>YOLO is a private build from Millennium Research, with no public download and no date yet. We store your address and the site or link that brought you here. You get one confirmation and one email when YOLO opens up, each with a link to remove your address.</p></details>
+        </div>
       </div>
     </section>
 
@@ -1226,19 +1245,6 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
         </div>
       </div>
     </section>
-
-    <section class="faq" id="questions" aria-labelledby="faq-title">
-      <div class="wrap grid" data-rv>
-        <h2 class="h2 rv-q" id="faq-title">Questions</h2>
-        <div class="faq__list rv-q" style="--i:1">
-          <details><summary>Is this YOLO mode?</summary><p>No. YOLO approves only eligible routine actions: for Claude Code, that includes project reads, edits, commands and ordinary Git pushes. Force pushes, deployment, publishing, sudo and work outside the project can still require you.</p></details>
-          <details><summary>My agent already auto-approves. Why this?</summary><p>YOLO is one app across Claude Code, Codex, Google Antigravity and GitHub Copilot, though coverage varies by agent. In supported sessions it blocks recognized credential files and reports the files it saw your agent read or edit, with Undo for edits. It can also carry results to a planning chat (ChatGPT, Claude, Grok or GitHub Copilot Ask, in Chrome or Safari) and bring back the next prompt.</p></details>
-          <details><summary>What won’t YOLO do?</summary><p>It won’t approve everything or stop every leak: existing Codex chats, GitHub Copilot, and Antigravity’s terminal commands and extensions keep their own permissions. Undo covers edits unchanged since YOLO verified them, and in Codex only tasks started from YOLO. Claude automation shuts off after 12 hours or when YOLO quits.</p></details>
-          <details><summary>What leaves my Mac?</summary><p>Activity records and review snapshots stay on your Mac, and today’s private build has no external reporting destination. A hand-off sends context to the planning chat you chose, under your own account. YOLO needs no separate model API key.</p></details>
-          <details><summary>Why a waitlist, and what happens to my email?</summary><p>YOLO is a private build from Millennium Research, with no public download and no date yet. We store your address and the site or link that brought you here. You get one confirmation and one email when YOLO opens up, each with a link to remove your address.</p></details>
-        </div>
-      </div>
-    </section>
   </main>
 
   <footer class="footer">
@@ -1247,7 +1253,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Play the wh
       <div class="footer__row">
         <span>YOLO for Mac</span>
         <span>Private build</span>
-        <a class="link" href="https://www.millenniumresearch.ai/">Millennium Research <svg aria-hidden="true"><use href="#i-out"/></svg></a>
+        <a class="link" href="https://www.millenniumresearch.ai/" target="_blank" rel="noopener">Millennium Research <svg aria-hidden="true"><use href="#i-out"/></svg><span class="vh"> (opens in a new tab)</span></a>
       </div>
     </div>
   </footer>

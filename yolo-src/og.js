@@ -21,9 +21,9 @@ const { chromium } = require('playwright');
       html, body { width: 1200px; height: 630px; overflow: hidden; }
       body { position: relative; background: var(--bg); }
       .og-left { position: absolute; left: 72px; top: 64px; width: 620px; }
-      .og-left .brand { gap: 14px; }
-      .og-left .brand__tile { width: 40px; height: 40px; border-radius: 10px; }
-      .og-left .brand__tile svg { width: 26px; height: 26px; }
+      .og-left .brand { display: flex; gap: 13px; }
+      .og-left .brand__tile { width: 34px; height: 40px; border-radius: 0; }
+      .og-left .brand__tile svg { width: 34px; height: 34px; }
       .og-left .brand__word { font-size: 34px; }
       .og-hook { margin-top: 64px; font: 400 92px/.96 var(--sans); letter-spacing: -.045em; text-wrap: balance; color: var(--ink); }
       .og-line { margin-top: 28px; max-width: 580px; font-size: 27px; line-height: 1.32; letter-spacing: -.01em; color: var(--ink-2); text-wrap: balance; }

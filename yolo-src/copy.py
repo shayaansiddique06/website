@@ -18,21 +18,21 @@ DEMO_PLAY = ("Play", "Play the whole illustration")
 STEPS = [
   # (label, bold line, sentence, radio aria-label)
   ("Approvals", "Stop babysitting every approval.", "YOLO approves Claude Code’s eligible project edits, commands and pushes. Force pushes, deploys, sudo and more can still need you.", "Approvals: hold the illustration on an approval"),
-  ("Credential files", "A leak has no Undo.", "In supported sessions, YOLO blocks access to recognized .env files, SSH private keys, cloud credentials and API-key files.", "Credential files: hold the illustration on a blocked credential read"),
+  ("Credential files", "A leak has no Undo.", "In supported sessions, YOLO blocks access to recognized .env files, SSH private keys, cloud credentials and <span class='nb'>API-key</span> files.", "Credential files: hold the illustration on a blocked credential read"),
   ("Hand-off", "Keep a longer loop moving.", "YOLO sends the result to your planning chat and brings back the next prompt. It pauses when the decision is yours.", "Hand-off: hold the illustration on the hand-off to a planning chat"),
-  ("Review and Undo", "See what it did without you.", "YOLO lists the files it saw the agent read or edit. Undo covers edits unchanged since it verified them.", "Review and Undo: hold the illustration on the list of files touched"),
+  ("Review and Undo", "See what it did without you.", "YOLO lists the files it saw the agent read or edit. Undo covers edits unchanged since YOLO verified them.", "Review and Undo: hold the illustration on the list of files touched"),
 ]
 SPECS = [
   ("Coding agents", "Claude Code, Codex, Google Antigravity and GitHub Copilot. Coverage varies by agent."),
-  ("Free plan", "Routine approvals, credential blocking, activity reports, Undo and one managed Codex task. No YOLO account needed."),
+  ("Free plan", "Routine approvals, credential blocking, activity reports and Undo. No YOLO account needed."),
 ]
 CLOSING_HEADING = "You only live once."
 CLOSING_LINE = "Spend less of it clicking Allow."
 FAQ = [
   ("Is this YOLO mode?", ["No. YOLO approves only eligible routine actions: for Claude Code, that includes project reads, edits, commands and ordinary Git pushes. Force pushes, deployment, publishing, sudo and work outside the project can still require you."]),
-  ("My agent already auto-approves. Why this?", ["YOLO is one app across Claude Code, Codex, Google Antigravity and GitHub Copilot, though coverage varies by agent. In supported sessions it blocks recognized credential files and reports the files it saw your agent read or edit, with Undo for edits. It can also carry results to a planning chat (ChatGPT, Claude, Grok or GitHub Copilot Ask, in Chrome or Safari) and bring back the next prompt."]),
+  ("My agent already <span class='nb'>auto-approves.</span> Why this?", ["In supported sessions YOLO blocks recognized credential files and reports the files it saw your agent read or edit, with Undo for edits. It can also carry results to a planning chat (ChatGPT, Claude, Grok or GitHub Copilot Ask, in Chrome or Safari) and bring back the next prompt. And it is one app across Claude Code, Codex, Google Antigravity and GitHub Copilot, though coverage varies by agent."]),
   ("What won’t YOLO do?", ["It won’t approve everything or stop every leak: existing Codex chats, GitHub Copilot, and Antigravity’s terminal commands and extensions keep their own permissions. Undo covers edits unchanged since YOLO verified them, and in Codex only tasks started from YOLO. Claude automation shuts off after 12 hours or when YOLO quits."]),
-  ("What leaves my Mac?", ["Activity records and review snapshots stay on your Mac, and today’s private build has no external reporting destination. A hand-off sends context to the planning chat you chose, under your own account. YOLO needs no separate model API key."]),
+  ("What leaves my Mac?", ["Activity records and review snapshots stay on your Mac, and today’s private build has no external reporting destination. A <span class='nb'>hand-off</span> sends context to the planning chat you chose, under your own account. YOLO needs no separate model API key."]),
   ("Why a waitlist, and what happens to my email?", ["YOLO is a private build from Millennium Research, with no public download and no date yet. We store your address and the site or link that brought you here. You get one confirmation and one email when YOLO opens up, each with a link to remove your address."]),
 ]
 FOOTER_NOTE = "Private build"

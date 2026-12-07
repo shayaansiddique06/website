@@ -14,6 +14,9 @@ files in `yolo/` are committed next to these sources.
 | What the form does | `script.js` |
 | The remove-me page | `leave.html`, `leave.js` |
 
+In `copy.py`, a hyphenated word that must stay on one line is wrapped in
+`<span class='nb'>...</span>`: the page's fonts have no non-breaking hyphen.
+
 Then build, from the repository root:
 
 ```bash

@@ -18,7 +18,7 @@ const { chromium } = require('playwright');
       // the caret is a 12px square turned 45 degrees: its centre is its box centre
       let cx;
       if (cs.left !== 'auto' && cs.right !== 'auto') cx = pop.left + parseFloat(cs.left) + 6; else cx = NaN;
-      const caps = [...document.querySelectorAll('.dstep span')].map(e => Math.round(bx(e).top * 10) / 10);
+      const caps = [...document.querySelectorAll('.dstep__body > span')].map(e => Math.round(bx(e).top * 10) / 10);
       const heads = [...document.querySelectorAll('.dstep b')].map(e => Math.round(bx(e).height));
       const inputs = [...document.querySelectorAll('.join__input')].map(e => Math.round(bx(e).width));
       const btns = [...document.querySelectorAll('.join .btn')].map(e => Math.round(bx(e).width));

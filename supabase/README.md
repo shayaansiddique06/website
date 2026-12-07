@@ -1,7 +1,7 @@
 # YOLO waitlist backend
 
 The page at `/yolo/` collects email addresses. This folder is everything behind the form:
-one Supabase Edge Function and three SQL files. Nothing here is served by the website.
+one Supabase Edge Function and four SQL files. Nothing here is served by the website.
 
 ## What happens when someone joins
 
@@ -52,7 +52,7 @@ update waitlist.config set value = '30' where key = 'alert_min_interval_min';
 | `max_confirm_per_hour` | Confirmations sent per hour, at most |
 | `alert_min_interval_min` | Signups closer together than this share one alert |
 | `alert_max_per_day` | Alerts per day (UTC), at most. Later signups are in the next day's first alert |
-| `confirm_max_age_days` | An unsent confirmation is given up on after this many days. 0: never |
+| `confirm_max_age_days` | An unsent confirmation is given up on after this many days. 0, the setting here: never |
 
 `reply_to`, `notify_to`, `function_url` and `extra_origins` are set in the live database only.
 They are personal or specific to one deployment, so the SQL files leave them empty.
@@ -120,7 +120,10 @@ mail service refused the address outright. Only `dead` addresses are left out of
   capped per day so they cannot use up the allowance. A paid Resend plan removes the daily limit.
 - Sending stops by itself when Resend refuses mail for a reason that affects everyone (an
   unverified domain, a bad key, an empty quota) and starts again when the reason is gone.
-  Nobody is dropped while it is stopped.
+  Nobody is taken off the list while it is stopped, and the confirmations that could not go out
+  are sent once it starts again, however long the stop was. That holds while
+  `confirm_max_age_days` is 0. Give it a number of days and a confirmation that has waited
+  longer is given up on, whether or not sending was stopped.
 - The form is limited per network address, per wider network block and, as a last resort, per
   hour for everyone. The first two need the visitor's address as Supabase's edge reports it. If
   the function ever logs `no_network_limit`, that address is missing and only the hourly limit
@@ -178,7 +181,7 @@ the form off the page, and delete the Supabase project and the `yolo-waitlist` A
 
 ## Changing things
 
-The three SQL files in `migrations/` are the whole database side, as it is live. On a new
+The four SQL files in `migrations/` are the whole database side, as it is live. On a new
 project, run them in order. The function has no dependencies. With the Supabase CLI:
 
 ```bash

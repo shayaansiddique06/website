@@ -14,7 +14,7 @@ const { chromium } = require('playwright');
     const e = await st();
     // keyboard: focus on the play-all control brings the picture into view
     await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(200);
-    await p.focus('#email-2'); await p.keyboard.press('Shift+Tab'); await p.waitForTimeout(300);
+    await p.focus('.faq summary'); await p.keyboard.press('Shift+Tab'); await p.waitForTimeout(300);
     const f = await p.evaluate(() => { const r = document.querySelector('.stage').getBoundingClientRect(); return { active: document.activeElement.id, visiblePx: Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(0, r.top)), vh: innerHeight }; });
     console.log(vp.width, 'at top', JSON.stringify(a), '| at footer', JSON.stringify(c), '| back', JSON.stringify(e), '| shift+tab', JSON.stringify(f));
     await ctx.close();
