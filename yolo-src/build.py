@@ -11,10 +11,6 @@ Each page names its script by hash in its Content-Security-Policy tag; this buil
 import re, sys, os, base64, hashlib, shutil, importlib.util, html, subprocess
 W=os.path.dirname(os.path.abspath(__file__))+'/'
 SITE=os.path.abspath(W+'../yolo')   # the served folder; the fonts live there and are not rebuilt
-ARGS=[a for a in sys.argv[1:] if not a.startswith('--')]
-OUT=os.path.abspath(ARGS[0]) if ARGS else SITE
-# the share image is drawn from a served copy of the page: --og=http://localhost:PORT/yolo/
-OG=next((a.split('=',1)[1] for a in sys.argv[1:] if a.startswith('--og=')),'')
 ENDPOINT='https://dhwpmfcxmvignksdsssk.supabase.co/functions/v1/waitlist'
 ORIGIN='https://dhwpmfcxmvignksdsssk.supabase.co'
 R=lambda n: open(W+n,encoding='utf-8').read()
@@ -84,7 +80,9 @@ def steps():
             </div>'''%(i,i-1,i,aria,i,label,line,sentence))
     return '\n'.join(out)
 
-def page():
+def page(*, preview=False):
+    endpoint = '/yolo/preview-signup' if preview else ENDPOINT
+    origin = "'self'" if preview else ORIGIN
     body=R('body.html')
     mb=''.join('    '+l+'\n' for l in open(W+'part-mb.html',encoding='utf-8').read().rstrip('\n').split('\n'))
     closing_line=('            <p class="get__line rv" style="--i:4">%s</p>\n'%c.CLOSING_LINE) if c.CLOSING_LINE else ''
@@ -100,16 +98,24 @@ def page():
       '{{UNDO_TITLE}}':c.UNDO_TITLE,
       '{{CLOSING_HEADING}}':words(c.CLOSING_HEADING),'{{CLOSING_PLAIN}}':html.escape(c.CLOSING_HEADING,quote=True),
       '{{CLOSING_LINE}}':closing_line,
-      '{{ENDPOINT}}':ENDPOINT,'{{MARK}}':MARK,'{{MARK_L}}':MARK_L,'{{MARK_R}}':MARK_R,
+      '{{FORM_NOTE}}':'<p class="facts">Preview only · Test signups stay on this Mac.</p>' if preview else '',
+      '{{ENDPOINT}}':endpoint,'{{MARK}}':MARK,'{{MARK_L}}':MARK_L,'{{MARK_R}}':MARK_R,
     }
+    if preview:
+        rep.update({
+            '{{SUCCESS_HEADING}}':'Test signup complete.',
+            '{{SUCCESS_BODY}}':'The preview accepted the form. To join the waitlist today, use the live site.',
+            '{{SUCCESS_MORE}}':'<a class="ulink" href="https://www.millenniumresearch.ai/yolo/#join">Join on the live site</a>',
+        })
     for k,v in rep.items():
         assert k in body, k
         body=body.replace(k,v)
-    script=R('script.js').strip().replace('{{ENDPOINT}}',ENDPOINT)
+    script=R('script.js').strip()
     assert '</script' not in script
     digest="sha256-"+base64.b64encode(hashlib.sha256(script.encode('utf-8')).digest()).decode()
     head=R('head.html')
-    for k,v in {'{{SCRIPT}}':script,'{{SCRIPT_HASH}}':digest,'{{ENDPOINT_ORIGIN}}':ORIGIN,
+    for k,v in {'{{SCRIPT}}':script,'{{SCRIPT_HASH}}':digest,'{{ENDPOINT_ORIGIN}}':origin,
+                '{{FORM_ORIGINS}}':"'self'" if preview else f"'self' {origin}",
                 '{{META_TITLE}}':html.escape(c.META_TITLE,quote=True),'{{META_DESCRIPTION}}':html.escape(c.META_DESCRIPTION,quote=True),
                 '{{OG_ALT}}':html.escape(c.OG_ALT,quote=True)}.items():
         assert k in head, k
@@ -140,18 +146,23 @@ def leave_page():
     assert '{{' not in t, re.findall(r'\{\{[A-Z_]+\}\}',t)
     return t
 
-os.makedirs(OUT+'/leave',exist_ok=True)
-out,digest=page()
-open(OUT+'/index.html','w',encoding='utf-8').write(out)
-# a copy built somewhere else gets the fonts too, so it can be looked at
-if OUT!=SITE: shutil.copytree(SITE+'/fonts', OUT+'/fonts', dirs_exist_ok=True)
-shutil.copyfile(W+'favicon.png', OUT+'/favicon.png')
-lv=leave_page()
-open(OUT+'/leave/index.html','w',encoding='utf-8').write(lv)
-# the share image is drawn from the page that was just written, so it needs that page to be served
-if OG:
-    r=subprocess.run(['node', W+'og.js', OG, OUT+'/og.png'], capture_output=True, text=True)
-    print((r.stdout or r.stderr).strip()[:300])
-print(OUT+'/index.html', len(out.encode()), 'bytes', digest)
-print(OUT+'/leave/index.html', len(lv.encode()), 'bytes')
-if OG and r.returncode: sys.exit('The share image was not drawn. Is the page being served at '+OG+' ?')
+if __name__ == "__main__":
+    ARGS=[a for a in sys.argv[1:] if not a.startswith('--')]
+    OUT=os.path.abspath(ARGS[0]) if ARGS else SITE
+    # the share image is drawn from a served copy of the page: --og=http://localhost:PORT/yolo/
+    OG=next((a.split('=',1)[1] for a in sys.argv[1:] if a.startswith('--og=')),'')
+    os.makedirs(OUT+'/leave',exist_ok=True)
+    out,digest=page()
+    open(OUT+'/index.html','w',encoding='utf-8').write(out)
+    # a copy built somewhere else gets the fonts too, so it can be looked at
+    if OUT!=SITE: shutil.copytree(SITE+'/fonts', OUT+'/fonts', dirs_exist_ok=True)
+    shutil.copyfile(W+'favicon.png', OUT+'/favicon.png')
+    lv=leave_page()
+    open(OUT+'/leave/index.html','w',encoding='utf-8').write(lv)
+    # the share image is drawn from the page that was just written, so it needs that page to be served
+    if OG:
+        r=subprocess.run(['node', W+'og.js', OG, OUT+'/og.png'], capture_output=True, text=True)
+        print((r.stdout or r.stderr).strip()[:300])
+    print(OUT+'/index.html', len(out.encode()), 'bytes', digest)
+    print(OUT+'/leave/index.html', len(lv.encode()), 'bytes')
+    if OG and r.returncode: sys.exit('The share image was not drawn. Is the page being served at '+OG+' ?')

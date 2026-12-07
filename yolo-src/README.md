@@ -52,6 +52,11 @@ pages ask for `/yolo/fonts/...`, so the copy has to sit in a folder named `yolo`
 python3 yolo-src/build.py /tmp/preview/yolo
 ```
 
+For an interactive local signup preview, run `python3 yolo-src/preview.py` and open
+`http://localhost:4317/yolo/`. Both email forms use the same markup and submit handler as the
+release. The loopback server validates test submissions in memory and discards them. The release
+continues to submit to the existing Supabase waitlist from the production domain.
+
 ## The opening
 
 On load the mark's two brackets part across the headline and the rest of the page follows. It

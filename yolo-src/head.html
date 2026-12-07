@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- The policy below names the one script on this page by its hash. If you edit that script, put its new
        sha256 here, or the browser will skip it; the form still works without it, as a plain form post. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '{{SCRIPT_HASH}}'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src {{ENDPOINT_ORIGIN}}; form-action 'self' {{ENDPOINT_ORIGIN}}; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '{{SCRIPT_HASH}}'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src {{ENDPOINT_ORIGIN}}; form-action {{FORM_ORIGINS}}; base-uri 'none'">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0b0a09">
   <title>YOLO</title>

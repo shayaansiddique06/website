@@ -12,7 +12,6 @@
   var io = "IntersectionObserver" in window;
   if (io) root.classList.add("rv");
 
-  var ENDPOINT = "{{ENDPOINT}}";
   var STATES = { "joined": 1, "check-email": 1, "slow-down": 1, "try-again": 1 };
 
   // Tags from the link, cut to length: no control characters, and never half of a character pair.
@@ -212,7 +211,7 @@
         var body = { email: email, comment: form.elements.comment.value };
         for (var k in meta) body[k] = meta[k];
 
-        fetch(ENDPOINT, {
+        fetch(form.action, {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify(body),

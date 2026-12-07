@@ -7,7 +7,7 @@ export YOLO_SHOTS="${2:-$D/shots/}"
 mkdir -p "$YOLO_SHOTS"
 cd "$D"
 bad=0
-for t in "product.js" "states.js" "leave-test.js" "illustration.js" "keys.js" "jump.js 1" "jump.js 0" "away.js"; do
+for t in "product.js" "hero-reveal.js" "hero-reveal.js webkit" "states.js" "leave-test.js" "illustration.js" "keys.js" "jump.js 1" "jump.js 0" "away.js"; do
   echo "=== $t"; node $t 2>&1 | grep -E "^(not ok|FAIL|fail)|passed|failed|moved the page|Error|error:" | tail -12
   [ "${PIPESTATUS[0]}" = 0 ] || bad=1
 done

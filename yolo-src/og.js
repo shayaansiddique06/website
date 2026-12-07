@@ -23,12 +23,11 @@ const { chromium } = require('playwright');
       const intro = document.createElement('div');
       intro.className = 'og-intro';
       const headline = document.querySelector('.hook').cloneNode(true);
-      headline.querySelectorAll('.gate').forEach(gate => gate.remove());
+      headline.querySelector('.hook__marks').remove();
       const address = document.createElement('p');
       address.className = 'og-url';
       address.textContent = 'millenniumresearch.ai/yolo';
-      intro.append(document.querySelector('.hero__product').cloneNode(true), headline,
-        document.querySelector('.value').cloneNode(true), address);
+      intro.append(headline, document.querySelector('.value').cloneNode(true), address);
       const example = document.querySelector('.permission-check').cloneNode(true);
       example.querySelector('.permission__choices').remove();
       document.head.append(styles);

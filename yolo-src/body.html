@@ -12,8 +12,7 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="wrap hero__grid">
         <div class="hero__intro">
-          <p class="hero__product">YOLO <span aria-hidden="true">/</span> AI agent security for Mac</p>
-          <h1 class="hook" id="hero-title"><span class="hook__t">{{HOOK}}</span><span class="gate gate--l" aria-hidden="true">{{MARK_L}}</span><span class="gate gate--r" aria-hidden="true">{{MARK_R}}</span></h1>
+          <h1 class="hook" id="hero-title"><span class="hook__t">{{HOOK}}</span><span class="hook__marks" aria-hidden="true"><span class="gate gate--l">{{MARK_L}}</span><span class="gate gate--r">{{MARK_R}}</span></span></h1>
           <p class="value">{{VALUE}}</p>
 
           <div class="hero__cta">
@@ -36,7 +35,7 @@
                   <button class="btn" type="submit" data-busy="Joining…">Join the waitlist</button>
                 </div>
                 <div class="hp" aria-hidden="true"><label>Leave this empty <textarea name="comment" tabindex="-1" autocomplete="off" rows="1"></textarea></label></div>
-                <p class="join__err" id="err-1" role="alert" hidden></p>
+                <p class="join__err" id="err-1" role="alert" hidden></p>{{FORM_NOTE}}
               </form>
             </div>
             <p class="facts">{{REQUIREMENTS}}</p>
@@ -278,7 +277,7 @@
                 <button class="btn btn--peach" type="submit" data-busy="Joining…">Join the waitlist</button>
               </div>
               <div class="hp" aria-hidden="true"><label>Leave this empty <textarea name="comment" tabindex="-1" autocomplete="off" rows="1"></textarea></label></div>
-              <p class="join__err" id="err-2" role="alert" hidden></p>
+              <p class="join__err" id="err-2" role="alert" hidden></p>{{FORM_NOTE}}
             </form>
           </div>
         </div>

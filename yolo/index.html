@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- The policy below names the one script on this page by its hash. If you edit that script, put its new
        sha256 here, or the browser will skip it; the form still works without it, as a plain form post. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fmsaYwQ7Jl6UHQ55Nvgu7f4L3DeRfxgq9/NOcvDTPBQ='; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wLdGPDR+JcQPJXvgpu5dEz/1wQX5F7UWtALjmsCkAiw='; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0b0a09">
   <title>YOLO</title>
@@ -37,7 +37,6 @@
   var io = "IntersectionObserver" in window;
   if (io) root.classList.add("rv");
 
-  var ENDPOINT = "https://dhwpmfcxmvignksdsssk.supabase.co/functions/v1/waitlist";
   var STATES = { "joined": 1, "check-email": 1, "slow-down": 1, "try-again": 1 };
 
   // Tags from the link, cut to length: no control characters, and never half of a character pair.
@@ -237,7 +236,7 @@
         var body = { email: email, comment: form.elements.comment.value };
         for (var k in meta) body[k] = meta[k];
 
-        fetch(ENDPOINT, {
+        fetch(form.action, {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify(body),
@@ -404,19 +403,17 @@ button, input, textarea { font: inherit; color: inherit; }
 /* ---------- hero ---------- */
 .hero { padding: clamp(24px, 4vw, 64px) 0 0; overflow-x: clip; }
 .hero__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; gap: clamp(32px, 6vw, 92px); }
-.hero__product { margin-bottom: 20px; color: var(--peach); font: 500 .875rem/1.3 var(--mono); }
-.hero__product span { color: var(--field); }
 .hook { position: relative; isolation: isolate; display: block; width: fit-content; font-family: "IBM Plex Sans", "Plex stand-in", var(--sans); font-size: clamp(5rem, 7.8vw, 7.65rem); line-height: .89; letter-spacing: -.06em; margin-left: -.045em; }
 .hook__t, .hook__line { display: block; }
 .hook__line { white-space: nowrap; }
-/* two covers the colour of the page, each with one bracket on its inner edge: they start shut over the
-   middle of the hook and slide apart. One transform moves cover and bracket together. */
-.gate { position: absolute; top: -.14em; bottom: -.1em; width: calc(50% + .1em); background: var(--bg); visibility: hidden; pointer-events: none; color: var(--peach); }
-.gate--l { left: -.1em; }
-.gate--r { left: 50%; }
-.gate svg { position: absolute; top: 50%; width: auto; height: .86em; margin-top: -.41em; stroke-width: 1.5; }
-.gate--l svg { right: .055em; }
-.gate--r svg { left: .055em; }
+/* The reveal clips the letters themselves. Only two transparent brackets travel over them. */
+.hook__marks { position: absolute; inset: 0 -.12em; overflow: hidden; pointer-events: none; }
+.gate { position: absolute; top: 0; bottom: 0; width: 50%; visibility: hidden; color: var(--peach); }
+.gate--l { left: 0; }
+.gate--r { right: 0; }
+.gate svg { position: absolute; top: 50%; width: auto; height: .54em; transform: translateY(-50%); stroke-width: 1.7; }
+.gate--l svg { right: .035em; }
+.gate--r svg { left: .035em; }
 .value { display: block; margin-top: var(--s6); max-width: 30ch; font-size: clamp(1.25rem, 1.8vw, 1.55rem); line-height: 1.4; letter-spacing: -.015em; color: var(--ink-2); text-wrap: balance; }
 .hero__cta { margin-top: var(--s6); }
 .facts { margin-top: var(--s3); font-size: .875rem; line-height: 1.5; color: var(--ink-3); }
@@ -889,13 +886,10 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   /* nothing starts until the hook's typeface has arrived, so the opening never plays on stand-in letters.
      The script lifts this, after a second at the latest. */
   html.js:not(.lit) *, html.js:not(.lit) *::before, html.js:not(.lit) *::after { animation-play-state: paused !important; }
-  @supports (overflow: clip) {
-    html.js .gate--l { animation: gate-on 1.05s linear both, gate-l .65s var(--part) .1s both; }
-    html.js .gate--r { animation: gate-on 1.05s linear both, gate-r .65s var(--part) .1s both; }
-    html.js .gate svg { animation: gate-mark 1.05s linear both; }
-    /* only a wide screen has room for the brackets to rest beside the hook. Anywhere narrower they would stop
-       half off its edges: there they are gone before they arrive */
-    @media (max-width: 1439px) { html.js .gate svg { animation-name: gate-mark-s; } }
+  @supports (clip-path: inset(0)) {
+    html.js .hook__t { animation: headline-reveal .65s var(--part) .1s backwards; }
+    html.js .gate--l { animation: gate-mark .75s linear both, gate-l .65s var(--part) .1s both; }
+    html.js .gate--r { animation: gate-mark .75s linear both, gate-r .65s var(--part) .1s both; }
   }
   html.js .nav__links { animation: fade .6s linear .25s backwards; }
   html.js .value { animation: rise .8s var(--ease) .45s backwards; }
@@ -990,9 +984,12 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 /* the page opening */
 @keyframes land { from { opacity: 0; transform: scale(.6); } }
 @keyframes joining { to { background-color: var(--peach); } }
-@keyframes gate-on { 0%, 99.9% { visibility: visible; } 100% { visibility: hidden; } }
-@keyframes gate-mark { 0% { opacity: 0; } 10%, 78% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes gate-mark-s { 0% { opacity: 0; } 10%, 42% { opacity: 1; } 56%, 100% { opacity: 0; } }
+@keyframes headline-reveal { from { clip-path: inset(-.2em 50%); } to { clip-path: inset(-.2em -.12em); } }
+@keyframes gate-mark {
+  0% { opacity: 0; visibility: visible; }
+  13%, 50% { opacity: 1; visibility: visible; }
+  86%, 100% { opacity: 0; visibility: hidden; }
+}
 @keyframes gate-l { to { transform: translateX(-100%); } }
 @keyframes gate-r { to { transform: translateX(100%); } }
 @keyframes shut-l { from { transform: translateX(2.5px); } }
@@ -1096,6 +1093,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 @keyframes bar-3 { 0%, 36% { transform: scaleX(0); opacity: 1; } 72% { transform: scaleX(1); opacity: 1; } 75%, 95% { transform: scaleX(1); opacity: .4; } 98%, 100% { transform: scaleX(1); opacity: 0; } }
 @keyframes bar-4 { 0%, 72% { transform: scaleX(0); opacity: 1; } 95% { transform: scaleX(1); opacity: 1; } 98%, 100% { transform: scaleX(1); opacity: 0; } }
 @media print {
+  html.js .hook__t { animation: none; }
   .gate { display: none; }
   html.rv [data-rv] *, html.rv [data-rv] *::before { opacity: 1 !important; transform: none !important; -webkit-mask: none !important; mask: none !important; }
   .wordmark .wordmark__prefix, .wordmark .wordmark__round { display: none !important; }
@@ -1223,8 +1221,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
     <section class="hero" aria-labelledby="hero-title">
       <div class="wrap hero__grid">
         <div class="hero__intro">
-          <p class="hero__product">YOLO <span aria-hidden="true">/</span> AI agent security for Mac</p>
-          <h1 class="hook" id="hero-title"><span class="hook__t"><span class="hook__line">f*ck</span> <span class="hook__line">full access.</span></span><span class="gate gate--l" aria-hidden="true"><svg class="mk" viewBox="1.5 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__l" d="M9.5 5.5 3 12l6.5 6.5"/></svg></span><span class="gate gate--r" aria-hidden="true"><svg class="mk" viewBox="13 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__r" d="M14.5 5.5 21 12l-6.5 6.5"/></svg></span></h1>
+          <h1 class="hook" id="hero-title"><span class="hook__t"><span class="hook__line">f*ck</span> <span class="hook__line">full access.</span></span><span class="hook__marks" aria-hidden="true"><span class="gate gate--l"><svg class="mk" viewBox="1.5 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__l" d="M9.5 5.5 3 12l6.5 6.5"/></svg></span><span class="gate gate--r"><svg class="mk" viewBox="13 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__r" d="M14.5 5.5 21 12l-6.5 6.5"/></svg></span></span></h1>
           <p class="value">Let your agent run the tests. Keep your keys off limits.</p>
 
           <div class="hero__cta">

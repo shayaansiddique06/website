@@ -1,30 +1,17 @@
-"""Serve the rebuilt waitlist on localhost, with signups opening the authorized live site.
-
-Run python3 yolo-src/build.py first, then python3 yolo-src/preview.py.
-Edits to built pages and assets appear on refresh.
-"""
+"""Serve the inline waitlist forms on localhost. Test submissions are never stored or mailed."""
 import argparse
 import io
+import json
 import re
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
+
+from build import page
 
 
 SITE = Path(__file__).resolve().parent.parent / "yolo"
-LIVE_SIGNUP = "https://www.millenniumresearch.ai/yolo/#join"
-
-
-def signup_link(match):
-    button = re.search(r'<button class="([^"]+)"[^>]*>([^<]+)</button>', match[0])
-    if button is None:
-        raise ValueError("Missing signup button in built page")
-    return f"""<div class="join">
-              <a class="{button[1]}" href="{LIVE_SIGNUP}" target="_blank" rel="noopener noreferrer"
-                 aria-label="{button[2]} on the live site (opens in a new tab)">{button[2]} ↗</a>
-              <small style="display:block;margin-top:6px;color:var(--ink-3)">Opens the live signup form.</small>
-            </div>"""
 
 
 class PreviewHandler(SimpleHTTPRequestHandler):
@@ -44,18 +31,54 @@ class PreviewHandler(SimpleHTTPRequestHandler):
         if path not in {"/yolo/", "/yolo/index.html"}:
             return super().send_head()
 
-        html = (SITE / "index.html").read_text(encoding="utf-8")
-        preview, count = re.subn(r'<form class="join"[^>]*>.*?</form>', signup_link, html, flags=re.S)
-        if count != 2:
-            self.send_error(500, "Expected two signup forms in the built page")
-            return None
-        content = preview.encode("utf-8")
+        html, _ = page(preview=True)
+        content = html.encode("utf-8")
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(content)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         return io.BytesIO(content)
+
+    def do_POST(self):
+        if self.path != "/yolo/preview-signup":
+            self.send_error(404)
+            return
+        try:
+            length = int(self.headers.get("Content-Length", "-1"))
+        except ValueError:
+            length = -1
+        if not 0 <= length <= 4096:
+            self.send_error(413)
+            return
+        content_type = self.headers.get_content_type()
+        if content_type not in {"application/json", "application/x-www-form-urlencoded"}:
+            self.send_error(415)
+            return
+        try:
+            raw = self.rfile.read(length).decode("utf-8")
+            if content_type == "application/json":
+                data = json.loads(raw)
+                email = data.get("email", "") if isinstance(data, dict) else ""
+            else:
+                email = parse_qs(raw).get("email", [""])[0]
+        except (UnicodeError, ValueError):
+            self.send_error(400)
+            return
+        email = email.strip() if isinstance(email, str) else ""
+        valid = len(email) <= 254 and re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]{2,}", email) is not None
+        if content_type == "application/x-www-form-urlencoded":
+            self.send_response(303)
+            self.send_header("Location", "/yolo/#" + ("joined" if valid else "check-email"))
+            content = b""
+        else:
+            self.send_response(200 if valid else 422)
+            self.send_header("Content-Type", "application/json")
+            content = json.dumps({"ok": valid}).encode()
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(content)))
+        self.end_headers()
+        self.wfile.write(content)
 
     def list_directory(self, path):
         self.send_error(404)
