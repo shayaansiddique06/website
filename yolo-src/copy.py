@@ -13,8 +13,8 @@ STAGE_LABEL = "An illustration of one session while the developer is away. A cod
 DEMO_OVERVIEW = "Whole session"
 STEPS = [
   # (label, bold line, sentence, radio aria-label)
-  ("Approvals", "Let routine work through.", "Connect Claude Code to approve project reads, edits, tests and ordinary pushes. A force push still needs you. No YOLO account needed.", "Approvals: show a routine command being approved"),
-  ("Key protection", "Keep your keys out of the chat.", "YOLO blocks recognized .env files, SSH keys and cloud credentials in supported sessions. See how often it stepped in and which task made the request.", "Key protection: show a blocked credential read"),
+  ("Approvals", "Let routine work through.", "Connect Claude Code to approve project reads, edits, tests and ordinary pushes. We’re adding a way to approve a force push or a purchase from a text on your phone.", "Approvals: show a routine command being approved"),
+  ("Key protection", "Keep your keys out of the chat.", "YOLO blocks recognized .env files, SSH keys and cloud credentials in supported sessions.", "Key protection: show a blocked credential read"),
   ("Chat handoff", "Send the next prompt back to the same chat.", "Claude finishes the fix. ChatGPT suggests a test. YOLO brings it back to the same Claude chat. Pair ChatGPT, Claude, Grok or Copilot in Chrome or Safari, or give YOLO your own steps.", "Chat handoff: follow a result out and the next prompt back"),
   ("Review and Undo", "See what changed while you were away.", "Review the files YOLO saw your agent read or edit. Undo a verified edit while the file still matches what the agent left behind.", "Review and Undo: show the two edited files"),
 ]

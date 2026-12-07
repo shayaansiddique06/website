@@ -49,6 +49,22 @@
 /* ---------- base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: var(--s5); background: var(--bg); }
+@media (pointer: fine) and (forced-colors: none) {
+  html::-webkit-scrollbar { width: 14px; height: 14px; }
+  html::-webkit-scrollbar-track,
+  html::-webkit-scrollbar-corner { background: var(--bg); }
+  html::-webkit-scrollbar-thumb {
+    background: var(--peach-2);
+    background-clip: padding-box;
+    border: 4px solid transparent;
+    border-radius: 999px;
+  }
+  html::-webkit-scrollbar-thumb:hover,
+  html::-webkit-scrollbar-thumb:active { background-color: var(--peach); }
+  @supports not selector(::-webkit-scrollbar) {
+    html { scrollbar-color: var(--peach-2) var(--bg); }
+  }
+}
 body {
   margin: 0;
   background: var(--bg);

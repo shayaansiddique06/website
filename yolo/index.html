@@ -323,6 +323,22 @@
 /* ---------- base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: var(--s5); background: var(--bg); }
+@media (pointer: fine) and (forced-colors: none) {
+  html::-webkit-scrollbar { width: 14px; height: 14px; }
+  html::-webkit-scrollbar-track,
+  html::-webkit-scrollbar-corner { background: var(--bg); }
+  html::-webkit-scrollbar-thumb {
+    background: var(--peach-2);
+    background-clip: padding-box;
+    border: 4px solid transparent;
+    border-radius: 999px;
+  }
+  html::-webkit-scrollbar-thumb:hover,
+  html::-webkit-scrollbar-thumb:active { background-color: var(--peach); }
+  @supports not selector(::-webkit-scrollbar) {
+    html { scrollbar-color: var(--peach-2) var(--bg); }
+  }
+}
 body {
   margin: 0;
   background: var(--bg);
@@ -1329,12 +1345,12 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
             <input class="demo__auto" type="radio" name="demo" id="demo-auto" checked aria-label="Whole session">
             <div class="dstep dstep--1" style="--i:0">
               <input class="demo__r" type="radio" name="demo" id="demo-1" aria-label="Approvals: show a routine command being approved">
-              <label class="dstep__body" for="demo-1"><i>Approvals</i><b>Let routine work through.</b><span>Connect Claude Code to approve project reads, edits, tests and ordinary pushes. A force push still needs you. No YOLO account needed.</span></label>
+              <label class="dstep__body" for="demo-1"><i>Approvals</i><b>Let routine work through.</b><span>Connect Claude Code to approve project reads, edits, tests and ordinary pushes. We’re adding a way to approve a force push or a purchase from a text on your phone.</span></label>
               <label class="dstep__off" for="demo-auto"></label>
             </div>
             <div class="dstep dstep--2" style="--i:1">
               <input class="demo__r" type="radio" name="demo" id="demo-2" aria-label="Key protection: show a blocked credential read">
-              <label class="dstep__body" for="demo-2"><i>Key protection</i><b>Keep your keys out of the chat.</b><span>YOLO blocks recognized .env files, SSH keys and cloud credentials in supported sessions. See how often it stepped in and which task made the request.</span></label>
+              <label class="dstep__body" for="demo-2"><i>Key protection</i><b>Keep your keys out of the chat.</b><span>YOLO blocks recognized .env files, SSH keys and cloud credentials in supported sessions.</span></label>
               <label class="dstep__off" for="demo-auto"></label>
             </div>
             <div class="dstep dstep--3" style="--i:2">
