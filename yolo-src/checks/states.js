@@ -1,11 +1,11 @@
 // Drives the form against a mocked endpoint and screenshots each state.
-const { chromium } = require('playwright');
+const { chromium, webkit } = require('playwright');
 const OUT = process.env.YOLO_SHOTS || require('path').join(__dirname, 'shots') + '/';
 const EP = 'https://dhwpmfcxmvignksdsssk.supabase.co/functions/v1/waitlist';
 let pass = 0, fail = 0;
 const check = (name, ok, extra) => { ok ? pass++ : fail++; console.log((ok ? 'ok   ' : 'FAIL ') + name + (ok ? '' : '  -> ' + JSON.stringify(extra))); };
 (async () => {
-  const b = await chromium.launch();
+  const b = await (process.argv[2] === 'webkit' ? webkit : chromium).launch();
   for (const vp of [{ n: 'd', width: 1440, height: 900 }, { n: 'm', width: 390, height: 844 }]) {
     const ctx = await b.newContext({ viewport: { width: vp.width, height: vp.height }, reducedMotion: 'reduce' });
     const p = await ctx.newPage();
@@ -18,6 +18,8 @@ const check = (name, ok, extra) => { ok ? pass++ : fail++; console.log((ok ? 'ok
       seen.push(JSON.parse(req.postData() || '{}'));
       if (mode === 'ok') return route.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: '{"ok":true}' });
       if (mode === 'invalid') return route.fulfill({ status: 422, headers: cors, contentType: 'application/json', body: '{"ok":false,"error":"invalid_email"}' });
+      if (mode === 'domain') return route.fulfill({ status: 422, headers: cors, contentType: 'application/json', body: '{"ok":false,"error":"invalid_email_domain"}' });
+      if (mode === 'dns-down') return route.fulfill({ status: 503, headers: cors, contentType: 'application/json', body: '{"ok":false,"error":"email_domain_unavailable"}' });
       if (mode === 'rate') return route.fulfill({ status: 429, headers: cors, contentType: 'application/json', body: '{"ok":false,"error":"rate_limited"}' });
       if (mode === 'down') return route.fulfill({ status: 500, headers: cors, contentType: 'application/json', body: '{"ok":false,"error":"server_error"}' });
       if (mode === 'offline') return route.abort('failed');
@@ -38,6 +40,24 @@ const check = (name, ok, extra) => { ok ? pass++ : fail++; console.log((ok ? 'ok
     check(vp.n + ': field marked invalid and focused, value kept', await p.evaluate(() => document.activeElement.id === 'email-1' && document.activeElement.getAttribute('aria-invalid') === 'true' && document.activeElement.value === 'not-an-email'));
     await p.screenshot({ path: OUT + vp.n + '-state-invalid.png' });
     await p.type('#email-1', 'x'); check(vp.n + ': typing clears the error', (await errText()) === '');
+    for (const [id, address, suggestion] of [
+      ['email-1', 'friend+test@gmail.con', 'gmail.com'],
+      ['email-2', 'member@custom.CMO', 'custom.com'],
+    ]) {
+      const field = p.locator('#' + id);
+      await field.fill(address);
+      await field.press('Enter');
+      const message = await p.locator('#' + await field.getAttribute('aria-describedby')).innerText();
+      check(vp.n + ': ' + id + ' suggests ' + suggestion + ' without changing or sending the address',
+        message.includes('@' + suggestion + '?') && await field.inputValue() === address && seen.length === 0);
+    }
+    mode = 'domain'; await p.fill('#email-1', 'owner@nonexistent.business'); await p.locator('#email-1').press('Enter');
+    await p.waitForFunction(() => document.querySelector('#err-1').textContent.includes('mail server'));
+    check(vp.n + ': missing mail domain gives actionable feedback', (await errText()).includes('nonexistent.business'));
+    mode = 'dns-down'; await p.locator('#email-1').press('Enter');
+    await p.waitForFunction(() => document.querySelector('#err-1').textContent.includes('right now'));
+    check(vp.n + ': temporary lookup error keeps the address available for retry',
+      await p.inputValue('#email-1') === 'owner@nonexistent.business' && await p.getAttribute('#email-1', 'aria-invalid') === null);
     // server says invalid
     mode = 'invalid'; await p.fill('#email-1', 'a@b.cd'); await p.click('.hero .btn'); await p.waitForTimeout(150);
     check(vp.n + ': server-side invalid shows the same message', (await errText()).length > 5, await errText());
@@ -61,14 +81,16 @@ const check = (name, ok, extra) => { ok ? pass++ : fail++; console.log((ok ? 'ok
     await p.screenshot({ path: OUT + vp.n + '-state-joined.png' });
     await p.locator('#join').scrollIntoViewIfNeeded(); await p.waitForTimeout(100);
     await p.screenshot({ path: OUT + vp.n + '-state-joined-end.png' });
-    // copy link
-    await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: (process.env.YOLO_BASE || 'http://localhost:8765') + '' });
-    await p.locator('#joined [data-copy]').click(); await p.waitForTimeout(100);
-    check(vp.n + ': copy link copies the tagged link', (await p.evaluate(() => navigator.clipboard.readText())) === 'https://www.millenniumresearch.ai/yolo/?utm_source=share' && (await p.locator('#joined [data-copy]').textContent()) === 'Link copied');
+    // Playwright can grant the clipboard permissions in Chromium.
+    if (b.browserType() === chromium) {
+      await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: (process.env.YOLO_BASE || 'http://localhost:8765') + '' });
+      await p.locator('#joined [data-copy]').click(); await p.waitForTimeout(100);
+      check(vp.n + ': copy link copies the tagged link', (await p.evaluate(() => navigator.clipboard.readText())) === 'https://www.millenniumresearch.ai/yolo/?utm_source=share' && (await p.locator('#joined [data-copy]').textContent()) === 'Link copied');
+    }
     // no clipboard: the other box's link becomes selectable text and the page does not grow sideways
     await p.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true }); });
     await p.locator('.get [data-copy]').click(); await p.waitForTimeout(100);
-    check(vp.n + ': without a clipboard the link is shown as selectable text', await p.evaluate(() => { const s = document.querySelector('.get .copyable'); return !!s && s.textContent === 'https://www.millenniumresearch.ai/yolo/?utm_source=share' && getComputedStyle(s).userSelect === 'all' && document.documentElement.scrollWidth === document.documentElement.clientWidth; }));
+    check(vp.n + ': without a clipboard the link is shown as selectable text', await p.evaluate(() => { const s = document.querySelector('.get .copyable'); return !!s && s.textContent === 'https://www.millenniumresearch.ai/yolo/?utm_source=share' && getSelection().toString() === s.textContent && document.documentElement.scrollWidth === document.documentElement.clientWidth; }));
     // an address pasted with invisible characters around it
     await open(''); mode = 'ok'; seen = [];
     await p.fill('#email-1', '\u200b pasted@example.com\ufeff'); await p.click('.hero .btn'); await p.waitForSelector('html[data-joined]');
@@ -82,8 +104,9 @@ const check = (name, ok, extra) => { ok ? pass++ : fail++; console.log((ok ? 'ok
     check(vp.n + ': control characters and half characters never leave the page', seen[0].utm_source === 'xy' && seen[0].utm_campaign === 'a'.repeat(119), [seen[0].utm_source, seen[0].utm_campaign.length]);
     // second form works on its own
     await open(''); mode = 'ok'; seen = [];
-    await p.fill('#email-2', 'two@example.com'); await p.locator('#email-2').press('Enter'); await p.waitForSelector('html[data-joined]');
-    check(vp.n + ': closing form submits with Enter and moves focus to its own message', seen.length === 1 && await p.evaluate(() => document.activeElement.closest('.get') !== null));
+    await p.fill('#email-2', 'team+release@mail.studio.technology'); await p.locator('#email-2').press('Enter'); await p.waitForSelector('html[data-joined]');
+    check(vp.n + ': closing form accepts custom domains and plus addresses and moves focus to its own message',
+      seen.length === 1 && seen[0].email === 'team+release@mail.studio.technology' && await p.evaluate(() => document.activeElement.closest('.get') !== null));
     // a state anchor in a shared link is ignored when scripts run
     await p.goto('about:blank'); await open('#joined'); check(vp.n + ': #joined in a link shows the normal page with scripts on', await p.evaluate(() => getComputedStyle(document.querySelector('.hero form.join')).display !== 'none' && location.hash === ''));
     check(vp.n + ': no console errors', errs.length === 0, errs);

@@ -25,9 +25,32 @@ const state = {
   leaveDown: false,                                 // when set, waitlist_leave fails as an unreachable database would
 };
 const uuid = () => crypto.randomUUID();
+const dnsQueries: URL[] = [];
+
+function fakeDns(url: URL) {
+  dnsQueries.push(url);
+  const name = url.searchParams.get("name")!;
+  const type = Number(url.searchParams.get("type"));
+  const record = (type: number, data: string, owner = name) => ({ name: owner + ".", type, data });
+  const reply = (Answer: unknown[], Status = 0) => Response.json({ Answer, Status });
+  switch (name) {
+    case "gmail.con": return reply([], 3);
+    case "nullmx.example": return reply(type === 15 ? [record(15, "0 .")] : [record(1, "192.0.2.1")]);
+    case "no-mail.example": return reply([]);
+    case "mx-fails.example": return reply([], 2);
+    case "fallback-fails.example": return reply([], type === 1 ? 2 : 0);
+    case "ipv4-mail.example": return reply(type === 1 ? [record(1, "192.0.2.1")] : []);
+    case "ipv6-mail.example": return reply(type === 28 ? [record(28, "2001:db8::1")] : []);
+    case "alias.example": return reply([record(5, "target.example."), record(15, "10 mail.example.", "target.example")]);
+    case "loop.example": return reply([record(5, "loop.example.")]);
+    case "unrelated-answers.example": return reply([record(15, "10 mail.example.", "unrelated.example")]);
+    default: return reply(type === 15 ? [record(15, "10 mail.example.")] : []);
+  }
+}
 
 Deno.serve({ port: 54399, onListen: () => {} }, async (req) => {
   const url = new URL(req.url);
+  if (url.pathname === "/dns-query") return fakeDns(url);
   const body = req.method === "POST" ? JSON.parse((await req.text()) || "{}") : {};
   const headers = Object.fromEntries(req.headers);
   calls.push({ path: url.pathname, body, headers });
@@ -68,7 +91,7 @@ let errOut = "";
 async function start() {
   const c = new Deno.Command(Deno.execPath(), {
     args: ["run", "--allow-net", "--allow-env", Deno.args[0]],
-    env: { SUPABASE_URL: "http://127.0.0.1:54399", SUPABASE_SECRET_KEYS: '{"default":"sb_secret_test"}', RESEND_API_URL: "http://127.0.0.1:54399/emails", WAITLIST_SEND_GAP_MS: "0" },
+    env: { SUPABASE_URL: "http://127.0.0.1:54399", SUPABASE_SECRET_KEYS: '{"default":"sb_secret_test"}', RESEND_API_URL: "http://127.0.0.1:54399/emails", WAITLIST_SEND_GAP_MS: "0", WAITLIST_DNS_URL: "http://127.0.0.1:54399/dns-query" },
     stdout: "null", stderr: "piped",
   }).spawn();
   for (let i = 0; i < 60; i++) {
@@ -250,6 +273,35 @@ r = await form({ email: "bad" }); check("form post with a bad address redirects 
 r = await form({ email: "p@example.com" }, "https://website-git-yolo-waitlist-shayaansiddique06s-projects.vercel.app"); check("form post from a listed preview returns to that preview", r.headers.get("location") === "https://website-git-yolo-waitlist-shayaansiddique06s-projects.vercel.app/yolo/#joined", r.headers.get("location")); await r.body?.cancel();
 r = await form({ email: "elsewhere@example.com" }, "https://evil.example"); check("form post from another site stores nothing and lands on the real page", r.status === 303 && r.headers.get("location") === GOOD + "/yolo/#try-again" && !state.signups.has("elsewhere@example.com"), r.headers.get("location")); await r.body?.cancel();
 r = await form({ email: "hp@example.com", comment: "x" }); check("form post that fills the hidden field looks like success", r.headers.get("location") === GOOD + "/yolo/#joined" && !state.signups.has("hp@example.com"), r.headers.get("location")); await r.body?.cancel();
+
+// Mail routing is checked before the database can insert, queue a message or consume a signup slot.
+const joinCount = () => calls.filter((c) => c.path.endsWith("waitlist_join")).length;
+const beforeDomainFailures = joinCount();
+for (const domain of ["gmail.con", "nullmx.example", "no-mail.example", "unrelated-answers.example"]) {
+  r = await post({ email: "typo@" + domain });
+  check("unreachable mail domain is rejected: " + domain, r.status === 422 && r.data.error === "invalid_email_domain", r);
+}
+for (const domain of ["mx-fails.example", "fallback-fails.example", "loop.example"]) {
+  r = await post({ email: "retry@" + domain });
+  check("inconclusive mail check can be retried: " + domain, r.status === 503 && r.data.error === "email_domain_unavailable", r);
+}
+r = await form({ email: "typo@gmail.con" });
+check("the plain form sends a typo back for correction", r.status === 303 && r.headers.get("location") === GOOD + "/yolo/#check-email");
+await r.body?.cancel();
+r = await form({ email: "retry@mx-fails.example" });
+check("the plain form surfaces a temporary DNS problem", r.status === 303 && r.headers.get("location") === GOOD + "/yolo/#try-again");
+await r.body?.cancel();
+check("failed checks never reach the signup database", beforeDomainFailures === joinCount());
+state.rate.clear();
+for (const domain of ["custom.example.org", "ipv4-mail.example", "ipv6-mail.example", "alias.example"]) {
+  const email = "dev+team@" + domain;
+  r = await post({ email });
+  check("custom or aliased mail route is accepted: " + domain, r.status === 200 && state.signups.has(email));
+}
+check("DNS receives only canonical domain names and record types", dnsQueries.length > 0 && dnsQueries.every((q) =>
+  /^[a-z0-9.-]+$/.test(q.searchParams.get("name") ?? "") &&
+  ["1", "15", "28"].includes(q.searchParams.get("type") ?? "") && [...q.searchParams.keys()].length === 2));
+await bg(); state.rate.clear();
 
 // --- owner alert
 state.alertDue = true; const m0 = state.sentMail.length;

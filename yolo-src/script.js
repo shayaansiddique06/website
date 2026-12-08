@@ -200,6 +200,12 @@
         // Addresses pasted from chat apps can carry characters nobody can see.
         var email = input.value.replace(/^[\s\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]+|[\s\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]+$/g, "");
         if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { fail(MSG.invalid, true); return; }
+        var domain = email.slice(email.lastIndexOf("@") + 1);
+        var suggestedDomain = domain.replace(/\.(?:con|cmo|ocm)$/i, ".com");
+        if (suggestedDomain !== domain) {
+          fail("Did you mean @" + suggestedDomain + "? Check your email address and try again.", true);
+          return;
+        }
 
         busy = true;
         button.setAttribute("aria-busy", "true");
@@ -220,7 +226,13 @@
         }).then(function (res) {
           return res.json().catch(function () { return {}; }).then(function (data) {
             if (res.ok && data.ok) return done(form, email);
+            if (res.status === 422 && data.error === "invalid_email_domain") {
+              return fail("We couldn’t find a mail server for " + domain + ". Check the spelling or use another email address.", true);
+            }
             if (res.status === 422) return fail(MSG.invalid, true);
+            if (res.status === 503 && data.error === "email_domain_unavailable") {
+              return fail("We couldn’t check your email domain right now. Try again in a moment.");
+            }
             if (res.status === 429) return fail(MSG.rate);
             fail(MSG.failed);
           });
