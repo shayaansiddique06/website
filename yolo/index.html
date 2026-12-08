@@ -763,7 +763,10 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 .scan-example h3 span { display: inline-grid; place-items: center; width: 1.15em; height: 1.15em; border: 1px solid; border-radius: 50%; font-size: .84em; line-height: 1; }
 .scan-example p { margin-block: var(--s2); color: var(--ink-2); }
 .scan-example a { font-size: .875rem; }
-.phone-example { color: var(--ink-2); }
+.phone-example { margin: auto 0 0; color: var(--ink-2); }
+.phone-example figcaption { font: 400 .8125rem/1.4 var(--mono); }
+.phone-example p { margin-top: var(--s2); }
+.phone-example p:first-of-type { color: var(--ink); }
 @media (max-width: 720px) {
   .features { grid-template-columns: minmax(0, 1fr); gap: var(--s4); margin-top: var(--s5); }
 }
@@ -1536,8 +1539,12 @@ SOFTWARE.
           </section>
           <section class="feature rv" style="--i:3" aria-labelledby="phone-title">
             <p class="feature__label">Phone approvals</p>
-            <h2 id="phone-title">Approve a sign-in from your phone.</h2>
-            <p class="phone-example">See the site, account, and chat asking to sign in. Approve once or deny. Your password stays out of the chat.</p>
+            <h2 id="phone-title">Would you approve this purchase?</h2>
+            <figure class="phone-example">
+              <figcaption>Simulated phone request</figcaption>
+              <p>Let Codex buy $8.00 USD in compute credits from Acme Compute for the Storefront project?</p>
+              <p>One-time charge · Approve or deny</p>
+            </figure>
           </section>
         </div>
       </div>
