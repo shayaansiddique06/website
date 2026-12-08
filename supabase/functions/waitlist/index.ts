@@ -119,7 +119,7 @@ function baseHeaders(origin: string | null): Record<string, string> {
 }
 
 // Reads at most `max` bytes of the request body. Returns null when there is more than that.
-async function readBody(req: Request, max: number): Promise<string | null> {
+async function readBody(req: Request | Response, max: number): Promise<string | null> {
   if (!req.body) return "";
   const reader = req.body.getReader();
   const parts: Uint8Array[] = [];
@@ -159,6 +159,56 @@ function emailOf(raw: string): string {
   const ok = /^(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+(?:[A-Za-z]{2,24}|xn--[A-Za-z0-9-]{0,58}[A-Za-z0-9])$/.test(domain);
   const out = `${local}@${domain}`;
   return ok && out.length <= 254 ? out : "";
+}
+
+type DnsRecord = { name: string; type: number; data: string };
+type MailRoute = "valid" | "invalid" | "unavailable";
+const dnsName = (name: string) => name.toLowerCase().replace(/\.$/, "");
+
+// A recursive resolver follows aliases. Only accept records for the queried name or its
+// canonical name, and only send the domain to the resolver. Never connect to a submitted host.
+async function mailDns(domain: string, type: number, signal: AbortSignal): Promise<string[] | null> {
+  const url = new URL(Deno.env.get("WAITLIST_DNS_URL") || "https://cloudflare-dns.com/dns-query");
+  url.searchParams.set("name", domain);
+  url.searchParams.set("type", String(type));
+  const res = await fetch(url, { headers: { accept: "application/dns-json" }, redirect: "error", signal });
+  if (!res.ok) {
+    await res.body?.cancel();
+    throw new Error("DNS resolver unavailable");
+  }
+  const raw = await readBody(res, 128 * 1024);
+  if (!raw) throw new Error("Missing DNS response");
+  const dns = JSON.parse(raw);
+  if (dns.TC || (dns.Status !== 0 && dns.Status !== 3)) throw new Error("DNS lookup incomplete");
+  if (dns.Status === 3) return null;
+  const answers: DnsRecord[] = dns.Answer ?? [];
+  let name = domain;
+  const seen = new Set<string>();
+  for (;;) {
+    if (seen.has(name) || seen.size >= 16) throw new Error("DNS alias chain incomplete");
+    seen.add(name);
+    const records = answers.filter((r) => dnsName(r.name) === name);
+    const alias = records.find((r) => r.type === 5);
+    if (!alias) return records.filter((r) => r.type === type).map((r) => r.data);
+    name = dnsName(alias.data);
+  }
+}
+
+async function domainMailRoute(domain: string): Promise<MailRoute> {
+  const deadline = AbortSignal.timeout(4000);
+  try {
+    const mx = await mailDns(domain, 15, deadline);
+    if (mx === null) return "invalid";
+    // A root exchange ("0 .") explicitly declines mail. If mixed with ordinary MX entries,
+    // SMTP clients use the ordinary entries.
+    if (mx.length) return mx.some((r) => /^\d+\s+[^.\s]\S*$/.test(r)) ? "valid" : "invalid";
+    // With no MX, SMTP falls back to delivery to the domain's own IPv4 or IPv6 address.
+    const addresses = await Promise.allSettled([mailDns(domain, 1, deadline), mailDns(domain, 28, deadline)]);
+    if (addresses.some((r) => r.status === "fulfilled" && r.value?.length)) return "valid";
+    return addresses.every((r) => r.status === "fulfilled") ? "invalid" : "unavailable";
+  } catch {
+    return "unavailable";
+  }
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -677,6 +727,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
     const email = emailOf(clip(body.email, 320));
     if (!email) return isForm ? back("check-email") : json({ ok: false, error: "invalid_email" }, 422);
+    const route = await domainMailRoute(email.slice(email.lastIndexOf("@") + 1).toLowerCase());
+    if (route === "invalid") return isForm ? back("check-email") : json({ ok: false, error: "invalid_email_domain" }, 422);
+    if (route === "unavailable") return isForm ? back("try-again") : json({ ok: false, error: "email_domain_unavailable" }, 503);
 
     const rt = await runtime();
     const net = await networkHashes(req, rt.ipSalt);
