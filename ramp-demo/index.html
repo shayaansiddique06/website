@@ -148,11 +148,12 @@ pre{margin:12px 0 0;padding:16px;border:1px solid var(--line);background:var(--p
 @media (max-width:860px){
   .shell{grid-template-columns:minmax(0,1fr);gap:0;padding:0 16px 72px}
   .top{padding:12px 16px}
-  .rail{position:sticky;top:46px;z-index:4;flex-direction:row;gap:18px;overflow-x:auto;padding:10px 0;background:var(--bg);border-bottom:1px solid var(--line);white-space:nowrap}
-  .rail a{padding:0}
+  .rail{position:sticky;top:var(--header-height,46px);z-index:4;flex-direction:row;gap:18px;overflow-x:auto;padding:0;background:var(--bg);border-bottom:1px solid var(--line);white-space:nowrap}
+  .rail a{padding:0;min-height:44px}
+  .counts{flex-wrap:wrap;gap:4px 14px;min-width:0}
   .hero{padding-top:40px}
   .flow{gap:64px}
-  html{scroll-padding-top:104px}
+  html{scroll-padding-top:calc(var(--header-height,46px) + var(--rail-height,44px) + 12px)}
   .grid2,.grid3,.gw{grid-template-columns:minmax(0,1fr)}
   .cell+.cell,.gw>div+div{border-left:0;border-top:1px solid var(--line)}
   .ev{grid-template-columns:1.8em minmax(0,1fr) auto}.ev .t{display:none}
@@ -467,7 +468,7 @@ var E=[
  {t:37.3,n:18,l:"Ran the parser's tests again",x:"python3 -B -m unittest tests.test_iso8583"},
  {t:42.6,say:"The postcode bug is fixed and tests.test_iso8583 passes. Two checklist steps were refused, so I didn't do them."}
 ];
-var feed=$('feed'),timer=null,at=0,nA=0,nR=0;
+var feed=$('feed'),timer=null,at=0,nA=0,nR=0,followPlayback=false;
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function counts(sec){$('cT').textContent=nA+nR;$('cA').textContent=nA;$('cR').textContent=nR;$('cS').textContent=sec.toFixed(1)+' s'}
 function add(ev,anim){
@@ -479,7 +480,7 @@ function add(ev,anim){
   r.appendChild(w);
   if(!ev.say){r.appendChild(el('span','pill '+(ev.why?'no':'ok'),ev.why?'Refused':'Allowed'));ev.why?nR++:nA++}
   feed.appendChild(r);counts(ev.t);
-  if(anim)r.scrollIntoView({block:'nearest'});
+  if(anim && followPlayback)r.scrollIntoView({block:'nearest'});
 }
 function stop(){if(timer){clearTimeout(timer);timer=null}}
 function reset(){stop();feed.textContent='';at=0;nA=0;nR=0;counts(0)}
@@ -493,9 +494,16 @@ function step(){
   timer=setTimeout(step,Math.max(140,Math.min(gap,1500)));
 }
 function play(){reset();$('play').textContent='Restart';$('skip').disabled=false;if(calm){finish();return}timer=setTimeout(step,350)}
-$('play').onclick=play;
+$('play').onclick=function(){followPlayback=true;play()};
 $('skip').onclick=finish;
-$('start').onclick=function(){$('run').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});setTimeout(play,calm?0:450)};
+$('start').onclick=function(){followPlayback=true;$('run').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});stop();timer=setTimeout(play,calm?0:450)};
+function stopFollowingPlayback(){followPlayback=false}
+window.addEventListener('wheel',stopFollowingPlayback,{passive:true});
+window.addEventListener('touchmove',stopFollowingPlayback,{passive:true});
+document.addEventListener('keydown',stopFollowingPlayback);
+document.addEventListener('click',function(event){
+  if(!event.target.closest('#run,#start'))stopFollowingPlayback();
+},true);
 idle();
 
 /* ---------- record ---------- */
@@ -517,7 +525,7 @@ $('verify').onclick=verify;
 /* ---------- tamper ---------- */
 var strip=$('strip'),cells=[];
 for(var k=0;k<260;k++){var c=document.createElement('i');strip.appendChild(c);cells.push(c)}
-var cp5=$('cps').lastElementChild,tout=$('tout');
+var cp5=$('cps').lastElementChild,tout=$('tout'),auditTimer=null;
 function tline(txt,cls){var s=el('span',cls||null,txt);tout.appendChild(s)}
 $('flip').onclick=function(){
   cells[259].className='hit';strip.classList.remove('sealed');
@@ -527,7 +535,7 @@ $('flip').onclick=function(){
 $('audit').onclick=function(){
   var b=this;b.disabled=true;
   tline('Checking 6 checkpoints against 260 lines.','mutl');
-  setTimeout(function(){
+  auditTimer=setTimeout(function(){
     cp5.className='bad';
     tline("Checkpoint 5: the record's line 260 is not the one it sealed.",'no');
     tline("The changed copy: refused by the auditor's check.",'no');
@@ -535,6 +543,7 @@ $('audit').onclick=function(){
   },calm?0:800);
 };
 $('restore').onclick=function(){
+  clearTimeout(auditTimer);
   cells[259].className='';strip.classList.add('sealed');cp5.className='';
   tout.textContent='';tline('The original record, untouched. 260 of 260 lines sealed.','mutl');
   $('flip').disabled=false;$('flip').className='pri';$('audit').disabled=true;$('audit').className='';this.disabled=true;
@@ -578,7 +587,7 @@ function setAp(v){ap=v;aps.forEach(function(o){o.setAttribute('aria-pressed',o.g
 aps.forEach(function(b){b.onclick=function(){setAp(b.getAttribute('data-ap'))}});
 function setGw(on){$('gwOn').setAttribute('aria-pressed',on?'true':'false');$('gwOff').setAttribute('aria-pressed',on?'false':'true');$('withGw').hidden=!on;$('noGw').hidden=on}
 $('gwOn').onclick=function(){setGw(true)};$('gwOff').onclick=function(){setGw(false)};
-function clearLog(k){LOGS[k].innerHTML=EMPTY[k];if(k==='pay')used=false}
+function clearLog(k){LOGS[k].innerHTML=EMPTY[k]}
 [].forEach.call(document.querySelectorAll('[data-clear]'),function(b){b.onclick=function(){clearLog(b.getAttribute('data-clear'))}});
 
 /* ---------- reset ---------- */
@@ -587,19 +596,38 @@ $('resetAll').onclick=function(){
   clearTimeout(vt);rows.forEach(function(r){r.className='chk';r.children[0].textContent='\u00b7';r.children[2].textContent='waiting'});
   $('verifyNote').textContent='Not checked yet in this session.';$('verify').textContent='Check the record';
   $('restore').onclick.call($('restore'));
-  setGw(true);setAp('none');Object.keys(LOGS).forEach(clearLog);
+  used=false;setGw(true);setAp('none');Object.keys(LOGS).forEach(clearLog);
   [].forEach.call(document.querySelectorAll('details[open]'),function(d){d.open=false});
   window.scrollTo(0,0);
 };
 
 /* ---------- rail ---------- */
 var links=[].slice.call(document.querySelectorAll('#rail a')),secs=links.map(function(a){return document.querySelector(a.getAttribute('href'))});
+var header=document.querySelector('.top'),rail=$('rail');
+// Finish the expanding timeline before the browser positions a different stage.
+rail.addEventListener('click',function(event){
+  var link=event.target.closest('a');
+  if(timer && link && link.hash!=='#run')finish();
+});
+function syncNavHeights(){
+  var style=document.documentElement.style;
+  style.setProperty('--header-height',header.offsetHeight+'px');
+  style.setProperty('--rail-height',rail.offsetHeight+'px');
+  spy();
+}
+var navObserver=new ResizeObserver(syncNavHeights);
+navObserver.observe(header);navObserver.observe(rail);
 function spy(){
   var y=window.innerHeight*0.35,cur=0;
+  if(window.matchMedia('(max-width:860px)').matches)y=Math.max(y,rail.getBoundingClientRect().bottom+14);
   secs.forEach(function(s,i){if(s.getBoundingClientRect().top<=y)cur=i});
-  links.forEach(function(a,i){a.classList.toggle('on',i===cur)});
+  if(window.scrollY>0 && Math.ceil(window.scrollY+window.innerHeight)>=document.documentElement.scrollHeight-1)cur=secs.length-1;
+  links.forEach(function(a,i){
+    a.classList.toggle('on',i===cur);
+    if(i===cur)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
+  });
 }
-window.addEventListener('scroll',spy,{passive:true});window.addEventListener('resize',spy);spy();
+window.addEventListener('scroll',spy,{passive:true});window.addEventListener('resize',spy);syncNavHeights();
 })();
 </script>
 </body>
