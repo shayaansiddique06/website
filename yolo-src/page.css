@@ -474,7 +474,6 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   border-radius: var(--r-l); background: var(--bg-2);
 }
 .feature__label { color: var(--peach); font: 400 .8125rem/1.4 var(--mono); }
-.feature__label span { margin-left: 8px; color: var(--ink-3); }
 .feature h2 {
   margin-block: var(--s4) var(--s5); max-width: 17em;
   font-size: clamp(1.5rem, 3vw, 2.375rem); line-height: 1.08; letter-spacing: -.035em;
@@ -492,7 +491,6 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 .scan-example p { margin-block: var(--s2); color: var(--ink-2); }
 .scan-example a { font-size: .875rem; }
 .phone-example { color: var(--ink-2); }
-.phone-example p + p { margin-top: var(--s2); }
 @media (max-width: 720px) {
   .features { grid-template-columns: minmax(0, 1fr); gap: var(--s4); margin-top: var(--s5); }
 }
