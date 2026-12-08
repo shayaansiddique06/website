@@ -57,11 +57,11 @@ const engine = process.argv[2] || 'chromium';
         }
         const features = page.locator('.features .feature');
         assert.equal(await features.count(), 4);
-        const signInExample = page.getByRole('region', { name: 'Approve a sign-in from your phone.' });
-        assert.equal(await signInExample.count(), 1);
-        const phoneCopy = await signInExample.innerText();
-        assert.match(phoneCopy, /approve once or deny/i);
-        assert.match(phoneCopy, /password stays out of the chat/i);
+        const purchaseExample = page.getByRole('region', { name: 'Would you approve this purchase?' });
+        const phoneCopy = await purchaseExample.innerText();
+        assert.match(phoneCopy, /simulated phone request/i);
+        assert.match(phoneCopy, /Codex.*\$8\.00 USD.*compute credits.*Acme Compute.*Storefront/);
+        assert.match(phoneCopy, /one-time charge.*approve or deny/i);
         assert.doesNotMatch(body, /\b(?:1\s*password|one\s*password|in development)\b/i);
         assert.equal(await page.locator('.features .feature__body, footer .waitlist-privacy').count(), 0);
         assert.equal(await page.getByRole('contentinfo').getByText('Waitlist privacy', { exact: true }).count(), 0);

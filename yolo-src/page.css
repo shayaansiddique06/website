@@ -490,7 +490,10 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 .scan-example h3 span { display: inline-grid; place-items: center; width: 1.15em; height: 1.15em; border: 1px solid; border-radius: 50%; font-size: .84em; line-height: 1; }
 .scan-example p { margin-block: var(--s2); color: var(--ink-2); }
 .scan-example a { font-size: .875rem; }
-.phone-example { color: var(--ink-2); }
+.phone-example { margin: auto 0 0; color: var(--ink-2); }
+.phone-example figcaption { font: 400 .8125rem/1.4 var(--mono); }
+.phone-example p { margin-top: var(--s2); }
+.phone-example p:first-of-type { color: var(--ink); }
 @media (max-width: 720px) {
   .features { grid-template-columns: minmax(0, 1fr); gap: var(--s4); margin-top: var(--s5); }
 }
