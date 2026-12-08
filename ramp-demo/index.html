@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f9faf6" />
+    <title>Ramp payment demo · Millennium Research</title>
+    <meta
+      name="description"
+      content="Follow an agent’s payment request through the Legatus gateway. Explore ten recorded scenarios using a local stand-in for Ramp’s API."
+    />
+    <link rel="canonical" href="https://www.millenniumresearch.ai/ramp-demo" />
+    <meta
+      property="og:title"
+      content="Who can move the money? · Millennium Research"
+    />
+    <meta
+      property="og:description"
+      content="Try a signed payment approval and explore ten scenes from the Legatus Ramp demo."
+    />
+    <meta property="og:site_name" content="Millennium Research" />
+    <meta
+      property="og:image"
+      content="https://www.millenniumresearch.ai/ramp-demo/preview.png"
+    />
+    <meta
+      property="og:image:alt"
+      content="A simulated $3,000 ACH payment to Acme Cloud Hosting awaiting approval in the gateway."
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:url"
+      content="https://www.millenniumresearch.ai/ramp-demo"
+    />
+    <link
+      rel="preload"
+      href="/yolo/fonts/ibm-plex-sans-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="/ramp-demo/style.css" />
+    <script type="module" src="/ramp-demo/demo.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to demo</a>
+    <header class="masthead">
+      <div class="container head-inner">
+        <a class="wordmark" href="/" aria-label="Millennium Research home"
+          ><span class="brandmark" aria-hidden="true">∎</span>Millennium
+          Research</a
+        >
+        <nav aria-label="Demo navigation">
+          <a href="#walkthrough">Walkthrough</a><a href="#policy">Rulebook</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <section class="hero container" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">
+            <span class="small-line"></span>Legatus
+            <span class="divider">/</span> Ramp demo
+          </p>
+          <h1 id="hero-title">Who can move<br />the <em>money?</em></h1>
+          <p class="lead">
+            An accounts-payable agent asks to send $3,000 through Ramp. The
+            gateway holds the payment for a named approver. Try Alice’s
+            signature, then use it a second time.
+          </p>
+          <div class="hero-actions">
+            <a class="mobile-try" href="#payment">Try the approval</a
+            ><button id="sign" class="primary" type="button" hidden>
+              Sign as Alice</button
+            ><a href="#walkthrough">Explore the scenes</a>
+          </div>
+          <p class="simulation">Browser simulation · No real funds move</p>
+        </div>
+        <div
+          class="instrument"
+          id="payment"
+          data-state="held"
+          aria-label="Simulated payment and gateway decision"
+        >
+          <canvas class="engraving" aria-hidden="true"></canvas>
+          <div class="instrument-bar">
+            <span>Gateway monitor</span
+            ><span class="instrument-mode">Simulation</span>
+          </div>
+          <div class="slip">
+            <div class="slip-top">
+              <span>ACH payment request</span
+              ><span class="slip-symbol" aria-hidden="true">≋</span>
+            </div>
+            <p class="slip-amount">$3,000<span>.00</span></p>
+            <p class="vendor">Acme Cloud Hosting</p>
+            <div class="slip-bottom">
+              <span>Requested by <b>ap-1</b></span
+              ><span>Currency <b>USD</b></span>
+            </div>
+          </div>
+          <div class="decision" role="status" aria-atomic="true">
+            <span class="decision-mark" aria-hidden="true" id="decision-mark"
+              >Ⅱ</span
+            >
+            <div>
+              <span class="decision-label">Gateway decision</span
+              ><strong id="decision-title">Awaiting approval</strong>
+              <p id="decision-detail">The stand-in has received no payment.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section
+        class="walkthrough"
+        id="walkthrough"
+        aria-labelledby="walk-title"
+      >
+        <div class="container">
+          <p class="eyebrow">
+            <span class="small-line"></span>Recorded walkthrough
+          </p>
+          <div class="section-intro">
+            <h2 id="walk-title">Inside the gateway</h2>
+            <p>
+              Follow each request from the agent’s desk to a local stand-in for
+              Ramp’s API.
+            </p>
+          </div>
+          <div class="explorer" id="explorer" hidden>
+            <nav
+              class="scene-list"
+              aria-label="Walkthrough scenes"
+              id="scene-list"
+            ></nav>
+            <label class="scene-select" for="scene-picker"
+              >Choose a scene<select id="scene-picker"></select
+            ></label>
+            <article class="scene-view" aria-labelledby="scene-title">
+              <div class="scene-meta">
+                <span class="eyebrow" id="scene-number"></span
+                ><span id="scene-group"></span>
+              </div>
+              <h3 id="scene-title" tabindex="-1"></h3>
+              <p id="scene-intro"></p>
+              <ol id="entries"></ol>
+              <div class="pager">
+                <button type="button" id="previous">Previous scene</button
+                ><button type="button" id="next">Next scene</button>
+              </div>
+            </article>
+          </div>
+          <noscript
+            ><p>
+              The recorded demo shows a $1,000 ACH payment to Acme reaching the
+              stand-in. The gateway blocks $5,000.01 before forwarding and
+              requires a listed signer for $3,000. Enable JavaScript to explore
+              all ten scenes.
+            </p></noscript
+          >
+        </div>
+      </section>
+      <section
+        class="policy container"
+        id="policy"
+        aria-labelledby="policy-title"
+      >
+        <div>
+          <p class="eyebrow"><span class="small-line"></span>Demo rulebook</p>
+          <h2 id="policy-title">The payment limits</h2>
+          <p>
+            These are the example team’s limits for its accounts-payable agent.
+          </p>
+          <a class="rules-link" href="#scene-rulebook"
+            >Read the full demo rules</a
+          >
+        </div>
+        <dl class="limits">
+          <div>
+            <dt>Signature required</dt>
+            <dd>Over $2,500</dd>
+          </div>
+          <div>
+            <dt>Per payment</dt>
+            <dd>$5,000 max</dd>
+          </div>
+          <div>
+            <dt>Per agent, per day</dt>
+            <dd>$10,000 max</dd>
+          </div>
+          <div>
+            <dt>Per agent, per minute</dt>
+            <dd>8 calls max</dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+    <footer class="footer">
+      <div class="container">
+        <a class="wordmark" href="/"
+          ><span class="brandmark" aria-hidden="true">∎</span>Millennium
+          Research</a
+        >
+        <p>Independent demo using a local Ramp API stand-in.</p>
+      </div>
+    </footer>
+  </body>
+</html>
