@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="YOLO">
   <meta property="og:url" content="https://www.millenniumresearch.ai/yolo/">
-  <meta property="og:title" content="YOLO for Mac · f*ck full access.">
+  <meta property="og:title" content="YOLO for Mac · You only live once.">
   <meta property="og:description" content="YOLO for Mac protects credentials in supported coding sessions, approves routine project work and pauses risky requests for you. Join the waitlist.">
   <meta property="og:image" content="https://www.millenniumresearch.ai/yolo/og.png">
   <meta property="og:image:width" content="1200">
@@ -426,7 +426,9 @@ button, input, textarea { font: inherit; color: inherit; }
 .gate svg { position: absolute; top: 50%; width: auto; height: .54em; transform: translateY(-50%); stroke-width: 1.7; }
 .gate--l svg { right: .035em; }
 .gate--r svg { left: .035em; }
-.value { display: block; margin-top: var(--s6); max-width: 30ch; font-size: clamp(1.25rem, 1.8vw, 1.55rem); line-height: 1.4; letter-spacing: -.015em; color: var(--ink-2); text-wrap: balance; }
+.value { margin-top: var(--s6); font-size: clamp(1.25rem, 1.8vw, 1.55rem); line-height: 1.4; }
+.value__tagline { max-width: 34ch; font-weight: 500; letter-spacing: -.015em; text-wrap: balance; }
+.value__detail { margin-top: var(--s3); max-width: 47ch; font-size: 1rem; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
 .hero__cta { margin-top: var(--s6); }
 .facts { margin-top: var(--s3); font-size: .875rem; line-height: 1.5; color: var(--ink-3); }
 
@@ -1234,8 +1236,11 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
     <section class="hero" aria-labelledby="hero-title">
       <div class="wrap hero__grid">
         <div class="hero__intro">
-          <h1 class="hook" id="hero-title"><span class="hook__t"><span class="hook__line">f*ck</span> <span class="hook__line">full access.</span></span><span class="hook__marks" aria-hidden="true"><span class="gate gate--l"><svg class="mk" viewBox="1.5 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__l" d="M9.5 5.5 3 12l6.5 6.5"/></svg></span><span class="gate gate--r"><svg class="mk" viewBox="13 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__r" d="M14.5 5.5 21 12l-6.5 6.5"/></svg></span></span></h1>
-          <p class="value">Let your agent run the tests. Keep your keys off limits.</p>
+          <h1 class="hook" id="hero-title"><span class="hook__t"><span class="hook__line">YOLO</span></span><span class="hook__marks" aria-hidden="true"><span class="gate gate--l"><svg class="mk" viewBox="1.5 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__l" d="M9.5 5.5 3 12l6.5 6.5"/></svg></span><span class="gate gate--r"><svg class="mk" viewBox="13 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__r" d="M14.5 5.5 21 12l-6.5 6.5"/></svg></span></span></h1>
+          <div class="value">
+            <p class="value__tagline">You only live once. Don’t spend it blindly clicking “Approve.”</p>
+            <p class="value__detail">YOLO lets your coding agent run the tests, blocks it from reading your keys, and asks you before a force push.</p>
+          </div>
 
           <div class="hero__cta">
             <div class="signup" data-signup>

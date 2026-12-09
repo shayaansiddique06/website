@@ -1,8 +1,8 @@
 # Every word on the page, the remove page and the share image.
 # Each product claim here is taken from the owner's description of the app (work/yolo-facts.md).
-HOOK_LINES = ("f*ck", "full access.")
-HOOK = " ".join(HOOK_LINES)
-VALUE = "Let your agent run the tests. Keep your keys off limits."
+HOOK_LINES = ("YOLO",)
+TAGLINE = "You only live once. Don’t spend it blindly clicking “Approve.”"
+VALUE = "YOLO lets your coding agent run the tests, blocks it from reading your keys, and asks you before a force push."
 REQUIREMENTS = "Apple silicon · macOS 14 or later"
 SUCCESS_HEADING = "You’re on the list."
 SUCCESS_BODY = "We’ll send one email to <span data-email>your address</span> when YOLO opens up."
@@ -24,7 +24,7 @@ SCANNER_TITLE = "Spot hidden instructions in a skill."
 UNDO_TITLE = "Take back a file edit."
 CLOSING_HEADING = "Keep control of your code."
 CLOSING_LINE = "Join the YOLO for Mac waitlist."
-META_TITLE = f"YOLO for Mac · {HOOK}"
+META_TITLE = "YOLO for Mac · You only live once."
 META_DESCRIPTION = "YOLO for Mac protects credentials in supported coding sessions, approves routine project work and pauses risky requests for you. Join the waitlist."
 OG_ALT = "YOLO for Mac. An example permission check blocks a request to read a private SSH key."
 

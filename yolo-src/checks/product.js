@@ -33,11 +33,15 @@ const engine = process.argv[2] || 'chromium';
         assert.equal(await header.locator('.brand').count(), 0);
         const headline = page.getByRole('heading', { level: 1 });
         assert.equal(await headline.count(), 1);
-        assert.equal((await headline.innerText()).replace(/\s+/g, ' ').trim(), 'f*ck full access.');
-        const subheading = page.locator('.hero .value');
-        assert.equal(await subheading.evaluate(el => el.closest('h1') === null), true);
-        const subheadingText = await subheading.innerText();
-        assert.equal(subheadingText.trim(), 'Let your agent run the tests. Keep your keys off limits.');
+        assert.equal((await headline.innerText()).trim(), 'YOLO');
+        const hero = page.getByRole('region', { name: 'YOLO', exact: true });
+        for (const text of [
+          'You only live once. Don’t spend it blindly clicking “Approve.”',
+          'YOLO lets your coding agent run the tests, blocks it from reading your keys, and asks you before a force push.'
+        ]) {
+          assert.ok(await hero.getByText(text, { exact: true }).isVisible());
+        }
+        assert.doesNotMatch(body, /f\*ck\s+full access/i);
         const permissionCheck = page.locator('.permission-check');
         const requests = [
           ['SSH key', 'Blocked'], ['Project test', 'Allowed'], ['Force push', 'Needs you']
