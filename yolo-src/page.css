@@ -127,9 +127,11 @@ button, input, textarea { font: inherit; color: inherit; }
 .btn[aria-busy="true"] { cursor: progress; background: var(--peach-2); }
 
 /* ---------- hero ---------- */
-.hero { padding: clamp(24px, 4vw, 64px) 0 0; overflow-x: clip; }
-.hero__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; gap: clamp(32px, 6vw, 92px); }
+.hero { padding: clamp(12px, 1.5vw, 24px) 0 0; overflow-x: clip; }
+.hero__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; column-gap: clamp(32px, 6vw, 92px); row-gap: clamp(24px, 2.5vw, 40px); }
 .wordmark { position: relative; width: min(100%, 28rem); margin-inline: auto; }
+.hero .wordmark { grid-column: 1 / -1; width: min(100%, 32rem); }
+.hero__intro .value { margin-top: 0; }
 .wordmark svg { display: block; width: 100%; height: auto; }
 .wordmark__letters { fill: var(--ink); }
 .wordmark__os, .wordmark__prefix { fill: none; stroke: var(--peach); stroke-width: 15; stroke-linejoin: round; stroke-linecap: round; }
@@ -568,7 +570,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   body { font-size: 1rem; }
   .nav__links { font-size: .875rem; }
   .nav__links a { padding-block: var(--s3); }
-  .hero { padding-top: var(--s5); }
+  .hero { padding-top: var(--s2); }
   .value { margin-top: var(--s5); font-size: 1.1875rem; }
   .hero__cta { margin-top: var(--s5); }
   .hero__intro, .signup { max-width: none; }
@@ -623,9 +625,9 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   .wordmark.can-morph:not(.in) .wordmark__word { transform: translate(183px, 45.12px) scale(.84); }
   .wordmark.can-morph:not(.in) .wordmark__prefix { opacity: 1; }
   .wordmark.can-morph:not(.in) .wordmark__os { stroke: var(--ink); }
-  .wordmark.can-morph.in .wordmark__word { transition: transform .84s cubic-bezier(.38, 0, .22, 1); }
-  .wordmark.can-morph.in .wordmark__os { transition: stroke .7s ease; }
-  .wordmark.can-morph.in .wordmark__prefix { transform: translateX(9px) scale(.7); transition: transform .32s ease, opacity .26s ease-in; }
+  .wordmark.can-morph.in .wordmark__word { transition: transform var(--morph-duration) cubic-bezier(.42, 0, .32, 1); }
+  .wordmark.can-morph.in .wordmark__os { transition: stroke var(--morph-duration) ease-in-out; }
+  .wordmark.can-morph.in .wordmark__prefix { transform: translateX(16px) scale(.82); transition: transform .72s ease-in-out, opacity .62s ease-in-out; }
 
   /* -- joining: the mark is there at once, shut, and springs open -- */
   .state--done .mk__l { animation: shut-l .7s var(--spring) .08s backwards; }

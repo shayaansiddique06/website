@@ -13,11 +13,11 @@ async function check(browser, width, reducedMotion) {
         const svg = document.querySelector('#hero-title svg');
         const word = svg.querySelector('.wordmark__word');
         const prefix = svg.querySelector('.wordmark__prefix');
-        const formRow = document.querySelector('.hero .join__row');
+        const outline = svg.querySelector('#wordmark-o');
         const strokes = svg.querySelectorAll('.wordmark__letters path, .wordmark__os use, .wordmark__prefix');
         const frames = [];
-        const start = performance.now();
-        function sample() {
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        function sample(time) {
           const viewport = svg.getBoundingClientRect();
           let clearance = Infinity;
           let left = Infinity;
@@ -33,28 +33,40 @@ async function check(browser, width, reducedMotion) {
               viewport.right - bounds.right - stroke, bounds.top - viewport.top - stroke,
               viewport.bottom - bounds.bottom - stroke);
           }
-          const form = formRow.getBoundingClientRect();
-          frames.push({ clearance, centerOffset: (left + right - form.left - form.right) / 2, prefix: Number(getComputedStyle(prefix).opacity),
+          frames.push({ time, clearance, centerOffset: (left + right - document.documentElement.clientWidth) / 2,
+            openingY: outline.getPointAtLength(0).y, prefix: Number(getComputedStyle(prefix).opacity),
             scale: new DOMMatrix(getComputedStyle(word).transform === 'none' ? undefined : getComputedStyle(word).transform).a });
-          if (performance.now() - start < 1200) requestAnimationFrame(sample);
+          const elapsed = time - frames[0].time;
+          if (elapsed < (reduced ? 150 : 1500) || (svg.closest('h1').classList.contains('can-morph') && elapsed < 5000)) requestAnimationFrame(sample);
           else window.wordmarkFrames = frames;
         }
         requestAnimationFrame(sample);
       });
     });
-    await page.goto(base + '/yolo/');
+    await page.goto(base + '/yolo/', { waitUntil: 'domcontentloaded' });
+    if (reducedMotion !== 'reduce') {
+      const email = page.locator('.hero input[type="email"]');
+      await email.click();
+      await email.fill('reader@example.com');
+      assert.ok(await email.evaluate(e => e === document.activeElement && e.value === 'reader@example.com' &&
+        document.querySelector('#hero-title').classList.contains('can-morph')), 'signup must accept input while the logo is playing');
+    }
     await page.waitForFunction(() => window.wordmarkFrames);
     const frames = await page.evaluate(() => window.wordmarkFrames);
     const label = engine + ' ' + width + 'px ' + reducedMotion;
-    assert.ok(Math.abs(frames.at(-1).centerOffset) < 1, label + ': settled logo must be centered over the signup form');
+    assert.ok(Math.abs(frames.at(-1).centerOffset) < 1, label + ': settled logo must be centered on the page');
     assert.ok(frames.every(f => f.clearance > 2), label + ': a logo stroke reached the SVG edge; clearance ' + Math.min(...frames.map(f => f.clearance)));
     assert.equal(await page.getByRole('heading', { name: 'YOLO', level: 1 }).count(), 1);
     assert.equal(await page.locator('footer .wordmark').count(), 0);
     if (reducedMotion === 'reduce') {
       assert.ok(frames.every(f => f.prefix === 0 && f.scale === 1), label + ': expected a static mark');
     } else {
-      assert.ok(frames.some(f => f.prefix > .9 && f.scale < .86), label + ': opening pose missing');
-      assert.ok(frames.some(f => f.scale > .86 && f.scale < .98), label + ': no intermediate pose');
+      const opening = frames.filter(f => f.prefix > .98 && f.scale <= .841 && Math.abs(f.openingY) < .05);
+      assert.ok(opening.length && opening.at(-1).time - frames[0].time >= 300, label + ': opening pose disappears too quickly');
+      const moving = frames.filter(f => f.openingY < -.1 && f.openingY > -18.9);
+      assert.ok(moving.length && moving.at(-1).time - moving[0].time >= 1050, label + ': bracket morph is too short');
+      assert.ok(frames.some(f => f.scale > .86 && f.scale < .98), label + ': no intermediate word position');
+      assert.ok(Math.abs(frames.at(-1).openingY + 19) < .01, label + ': brackets did not settle');
       assert.equal(frames.at(-1).prefix, 0);
       assert.equal(frames.at(-1).scale, 1);
     }

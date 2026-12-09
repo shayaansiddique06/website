@@ -1,6 +1,7 @@
 // Nothing outside the viewport, nothing cut, and the headline clear of the request example and form.
 // Three passes: as most phones and Macs draw the page; with a scrollbar that takes up room (Windows,
 // Linux, a Mac with a mouse); and with that scrollbar and the web fonts missing.
+const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const OUT = process.env.YOLO_SHOTS || require('path').join(__dirname, 'shots') + '/';
 const ALL = [1920, 1440, 1280, 1100, 1099, 1024, 1023, 900, 860, 859, 768, 720, 719, 600, 430, 414, 390, 375, 360, 359, 320];
@@ -29,9 +30,12 @@ const BAR = { ignoreDefaultArgs: ['--hide-scrollbars'] };
           if (e.children.length === 0 && e.textContent.trim() && (e.scrollWidth > e.clientWidth + 1) && cs.overflow !== 'visible' && cs.textOverflow !== 'ellipsis') out.clipped.push((e.className || e.tagName) + ':' + e.textContent.trim().slice(0, 24));
         }
         const hook = document.querySelector('.wordmark svg').getBoundingClientRect();
+        const intro = document.querySelector('.hero__intro').getBoundingClientRect();
         const panel = document.querySelector('.permission-check').getBoundingClientRect();
         out.headlineOverlapsExample = hook.right > panel.left + 1 && hook.left < panel.right - 1 &&
           hook.bottom > panel.top + 1 && hook.top < panel.bottom - 1;
+        out.headlineCenterOffset = (hook.left + hook.right - de.clientWidth) / 2;
+        out.headlineRowGap = Math.min(intro.top, panel.top) - hook.bottom;
         const form = document.querySelector('.join__row').getBoundingClientRect();
         const stage = document.querySelector('.stage').getBoundingClientRect();
         out.formClear = Math.round(form.top - hook.bottom);
@@ -40,6 +44,8 @@ const BAR = { ignoreDefaultArgs: ['--hide-scrollbars'] };
         return out;
       });
       console.log(String(w).padStart(4), (pass.name || '-').padEnd(10), JSON.stringify(r));
+      assert.ok(Math.abs(r.headlineCenterOffset) < 1, w + 'px: logo must be centered on the page');
+      assert.ok(r.headlineRowGap > 0, w + 'px: logo must have its own row above the form and example');
       if (!pass.name && [1024, 768, 600, 320].includes(w)) await p.screenshot({ path: OUT + `w-${w}.png`, fullPage: true });
       if (pass.name && [1100, 390].includes(w)) await p.screenshot({ path: OUT + `w-${w}-${pass.name}.png` });
       await ctx.close();
