@@ -9,17 +9,17 @@ const fs = require('fs');
   let bad = 0;
   const say = (ok, label, extra) => { if (!ok) bad++; console.log((ok ? 'ok   ' : 'FAIL ') + label + (extra !== undefined ? '  ' + JSON.stringify(extra) : '')); };
   // every piece of the page that an animation or a reveal ever hides or moves
-  const PARTS = ['.nav__links', '.hook__t', '.value', '.hero .signup', '.hero .facts', '.stage',
-    '.dstep__body', '.demo-report > summary', '#agents-label', '.agents__set:first-child li', '.feature', '.budget-example', '.scan-example', '.get h2 .w > span', '.get__line', '.get .signup', '.wordmark svg', '.wordmark__letters', '.wordmark__angles', '.footer__row'];
+  const PARTS = ['.nav__links', '.value', '.hero .signup', '.hero .facts', '.stage',
+    '.dstep__body', '.demo-report > summary', '#agents-label', '.agents__set:first-child li', '.feature', '.budget-example', '.scan-example', '.get h2 .w > span', '.get__line', '.get .signup', '.wordmark svg', '.wordmark__letters', '.wordmark__os', '.footer__row'];
   const probe = (p, parts, loopToo) => p.evaluate(({ parts, loopToo }) => {
     const hidden = [];
     const eff = (el) => { let o = 1, moved = false; for (let e = el; e && e.nodeType === 1; e = e.parentElement) { const cs = getComputedStyle(e); o *= parseFloat(cs.opacity); if (cs.visibility === 'hidden' || cs.display === 'none') o = 0; if (e === el && cs.transform !== 'none' && cs.transform !== 'matrix(1, 0, 0, 1, 0, 0)') moved = cs.transform; } return { o, moved }; };
     for (const sel of parts) for (const el of document.querySelectorAll(sel)) { const r = eff(el); if (r.o < .999 || r.moved) hidden.push(sel + ' opacity ' + r.o.toFixed(2) + (r.moved ? ' transform ' + r.moved : '')); }
     const evs = [...document.querySelectorAll('.stage .ev')];
     const evHidden = evs.filter(e => { const cs = getComputedStyle(e); const plan = e.closest('.plan'); if (plan && getComputedStyle(plan).visibility === 'hidden') return false; /* the planner window is not part of the phone layout, as in the base */ return cs.display !== 'none' && eff(e).o < .999; }).length;
-    const gates = [...document.querySelectorAll('.gate')].map(g => getComputedStyle(g).visibility).join();
+    const prefixOpacity = getComputedStyle(document.querySelector('.wordmark__prefix')).opacity;
     const marks = [...document.querySelectorAll('.mk path')].filter(m => { const t = getComputedStyle(m).transform; return t !== 'none' && t !== 'matrix(1, 0, 0, 1, 0, 0)'; }).length;
-    return { hidden: [...new Set(hidden)], events: evs.length, eventsHidden: loopToo ? evHidden : 'n/a', gates, bracketsOffRest: marks, animations: document.getAnimations().length, running: document.getAnimations().filter(a => a.playState === 'running').length, cls: document.documentElement.className };
+    return { hidden: [...new Set(hidden)], events: evs.length, eventsHidden: loopToo ? evHidden : 'n/a', prefixOpacity, bracketsOffRest: marks, animations: document.getAnimations().length, running: document.getAnimations().filter(a => a.playState === 'running').length, cls: document.documentElement.className };
   }, { parts, loopToo });
   const walk = async (p) => { const total = await p.evaluate(() => document.documentElement.scrollHeight); for (let y = 0; y < total; y += 400) { await p.evaluate(v => scrollTo(0, v), y); await p.waitForTimeout(50); } await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(300); return total; };
   for (const [w, h] of [[1440, 900], [390, 844]]) {
@@ -33,7 +33,7 @@ const fs = require('fs');
       // without a scroll: is anything below the fold hidden while it waits for a reveal that will never come?
       const first = await probe(p, PARTS, mode.reducedMotion === 'reduce');
       say(first.hidden.length === 0, `${tag}: every part visible and at rest before any scroll`, first.hidden.length ? first.hidden : undefined);
-      say(first.gates === 'hidden,hidden', `${tag}: the load covers are out of the way`, first.gates);
+      say(first.prefixOpacity === '0', `${tag}: the leading brackets are hidden in the static wordmark`, first.prefixOpacity);
       if (mode.reducedMotion === 'reduce') {
         say(first.animations === 0, `${tag}: no animations or transitions exist`, first.animations);
         say(first.eventsHidden === 0, `${tag}: all ${first.events} events of the loop are shown (finished state)`, first.eventsHidden);

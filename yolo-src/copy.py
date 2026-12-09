@@ -1,6 +1,6 @@
 # Every word on the page, the remove page and the share image.
 # Each product claim here is taken from the owner's description of the app (work/yolo-facts.md).
-HOOK_LINES = ("YOLO",)
+PRODUCT_NAME = "YOLO"
 TAGLINE = "You only live once. Don’t spend it blindly clicking “Approve.”"
 VALUE = "YOLO lets your coding agent run the tests, blocks it from reading your keys, and asks you before a force push."
 REQUIREMENTS = "Apple silicon · macOS 14 or later"

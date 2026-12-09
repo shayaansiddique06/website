@@ -104,42 +104,42 @@
         shown.scrollIntoView({ block: caption && stage && stage.getBoundingClientRect().top < 0 ? "end" : "nearest" });
       });
     });
+    var mark = d.getElementById("hero-title");
+    var morph = mark.querySelector("animate");
+    var motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    if (morph && morph.beginElement && motion.matches) {
+      var outline = morph.parentNode;
+      var finalShape = outline.getAttribute("d");
+      function finishMark() {
+        outline.setAttribute("d", finalShape);
+        morph.remove();
+        mark.classList.remove("can-morph");
+        motion.removeEventListener("change", finishMark);
+      }
+      morph.setAttribute("to", finalShape);
+      outline.setAttribute("d", morph.getAttribute("from"));
+      mark.classList.add("can-morph");
+      motion.addEventListener("change", finishMark);
+      morph.addEventListener("endEvent", finishMark, { once: true });
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          if (!morph.isConnected) return;
+          mark.classList.add("in");
+          morph.beginElement();
+        });
+      });
+    }
+
     var heard = false;
     try {
       if (io) {
-        var mark = d.getElementById("wordmark");
-        var morph = mark.querySelector("animate");
-        var motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
-        if (morph && morph.beginElement && motion.matches) {
-          morph.setAttribute("from", d.getElementById("footer-round-o").getAttribute("d"));
-          var outline = morph.parentNode;
-          morph.setAttribute("to", outline.getAttribute("d"));
-          mark.classList.add("can-morph");
-          function finishMark() {
-            if (!morph.parentNode) return;
-            outline.setAttribute("d", morph.getAttribute("to"));
-            outline.removeChild(morph);
-            mark.classList.remove("can-morph");
-          }
-          morph.addEventListener("endEvent", finishMark);
-          motion.addEventListener("change", function () {
-            if (!motion.matches) finishMark();
-          });
-        }
         // A part that is already in view as the page loads (a tall screen) waits for the opening
         // to pass, so the captions never arrive before the picture above them. Only at the top of
         // the page: after a link to a section, or a reload further down, there is no opening in view.
         var arrive = function (el) {
           var wait = openedAt ? 1050 - (Date.now() - openedAt) : 1050;
           if (wait > 0 && !(window.pageYOffset > 0)) setTimeout(function () { arrive(el); }, wait);
-          else {
-            el.classList.add("in");
-            if (el === mark && mark.classList.contains("can-morph")) {
-              // Start on the same curve even before the first SVG animation sample.
-              outline.setAttribute("d", morph.getAttribute("from"));
-              morph.beginElement();
-            }
-          }
+          else el.classList.add("in");
         };
         var seen = new IntersectionObserver(function (entries) {
           heard = true;
@@ -147,16 +147,7 @@
             if (entry.isIntersecting) { arrive(entry.target); seen.unobserve(entry.target); }
           });
         }, { rootMargin: "0px 0px -8% 0px" });
-        // The name at the foot of the page waits until nearly half of it is showing.
-        var late = new IntersectionObserver(function (entries) {
-          heard = true;
-          entries.forEach(function (entry) {
-            if (entry.intersectionRatio >= .45) { arrive(entry.target); late.unobserve(entry.target); }
-          });
-        }, { threshold: .45 });
-        [].forEach.call(d.querySelectorAll("[data-rv]"), function (el) {
-          (el.getAttribute("data-rv") === "late" ? late : seen).observe(el);
-        });
+        [].forEach.call(d.querySelectorAll("[data-rv]"), function (el) { seen.observe(el); });
       }
     } catch (e) { root.classList.remove("rv"); }
     // An observer reports once as soon as it starts watching. If a second after the first frame

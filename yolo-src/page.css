@@ -39,7 +39,6 @@
   --sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --ease: cubic-bezier(.2, .7, .2, 1);
-  --part: cubic-bezier(.77, 0, .18, 1);   /* the brackets: slow to leave, quick across, soft to land */
   --spring: cubic-bezier(.3, 1.5, .45, 1);   /* the brackets springing open: a little too far, then home */
 
   /* the demo's clock: one loop */
@@ -130,17 +129,12 @@ button, input, textarea { font: inherit; color: inherit; }
 /* ---------- hero ---------- */
 .hero { padding: clamp(24px, 4vw, 64px) 0 0; overflow-x: clip; }
 .hero__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; gap: clamp(32px, 6vw, 92px); }
-.hook { position: relative; isolation: isolate; display: block; width: fit-content; font-family: "IBM Plex Sans", "Plex stand-in", var(--sans); font-size: clamp(5rem, 7.8vw, 7.65rem); line-height: .89; letter-spacing: -.06em; margin-left: -.045em; }
-.hook__t, .hook__line { display: block; }
-.hook__line { white-space: nowrap; }
-/* The reveal clips the letters themselves. Only two transparent brackets travel over them. */
-.hook__marks { position: absolute; inset: 0 -.12em; overflow: hidden; pointer-events: none; }
-.gate { position: absolute; top: 0; bottom: 0; width: 50%; visibility: hidden; color: var(--peach); }
-.gate--l { left: 0; }
-.gate--r { right: 0; }
-.gate svg { position: absolute; top: 50%; width: auto; height: .54em; transform: translateY(-50%); stroke-width: 1.7; }
-.gate--l svg { right: .035em; }
-.gate--r svg { left: .035em; }
+.wordmark { position: relative; width: min(100%, 28rem); margin-inline: auto; }
+.wordmark svg { display: block; width: 100%; height: auto; }
+.wordmark__letters { fill: var(--ink); }
+.wordmark__os, .wordmark__prefix { fill: none; stroke: var(--peach); stroke-width: 15; stroke-linejoin: round; stroke-linecap: round; }
+.wordmark__prefix { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.wordmark__word { transform-box: view-box; transform-origin: 0 0; }
 .value { margin-top: var(--s6); font-size: clamp(1.25rem, 1.8vw, 1.55rem); line-height: 1.4; }
 .value__tagline { max-width: 34ch; font-weight: 500; letter-spacing: -.015em; text-wrap: balance; }
 .value__detail { margin-top: var(--s3); max-width: 47ch; font-size: 1rem; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
@@ -178,7 +172,6 @@ button, input, textarea { font: inherit; color: inherit; }
 }
 @media (max-width: 820px) {
   .hero__grid { grid-template-columns: 1fr; gap: 32px; }
-  .hook { font-size: clamp(3.9rem, 14vw, 7rem); }
   .permission__state { min-height: 275px; padding: 22px 14px; }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -513,14 +506,8 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 .get .signup { grid-column: 7 / 13; }
 
 /* ---------- footer ---------- */
-.footer { padding: var(--s8) 0 var(--s6); overflow: hidden; box-shadow: inset 0 1px 0 var(--line); }
-.wordmark svg { width: 100%; height: auto; }
-.wordmark__letters { fill: var(--ink); font: 300 370px var(--mono); }
-.wordmark__os, .wordmark__prefix { fill: none; stroke: var(--peach); stroke-width: 15; stroke-linejoin: round; stroke-linecap: round; }
-.wordmark__round { display: none; }
-.wordmark__prefix { opacity: 0; transform-box: fill-box; transform-origin: center; }
-.wordmark__word { transform-box: view-box; transform-origin: 0 0; }
-.footer__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3) var(--s6); margin-top: var(--s8); padding-top: var(--s5); border-top: 1px solid var(--line-2); font-size: .875rem; color: var(--ink-3); }
+.footer { padding: var(--s4) 0 var(--s6); border-top: 1px solid var(--line); }
+.footer__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3) var(--s6); font-size: .875rem; color: var(--ink-3); }
 .footer__row a { display: inline-flex; align-items: center; gap: 6px; padding-block: var(--s2); }
 .footer__row a svg { width: 10px; height: 10px; transition: transform .28s var(--ease); }
 
@@ -593,8 +580,6 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   .dstep__body { padding-right: 0; }
   .get { padding: var(--s5); }
   .get__line { font-size: 1.0625rem; }
-  .footer { padding-top: var(--s7); }
-  .footer__row { margin-top: var(--s7); }
   .footer__row a { padding-block: var(--s3); }
 }
 @media (max-width: 399px) {
@@ -611,16 +596,8 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 
 /* ---------- motion ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  /* -- the page opens: the mark's two brackets part across the hook, then everything else arrives in step.
-        Scoped to html.js, so a page without scripts is simply there. -- */
-  /* nothing starts until the hook's typeface has arrived, so the opening never plays on stand-in letters.
-     The script lifts this, after a second at the latest. */
+  /* Hold the introduction until its type is ready, or for at most a second. */
   html.js:not(.lit) *, html.js:not(.lit) *::before, html.js:not(.lit) *::after { animation-play-state: paused !important; }
-  @supports (clip-path: inset(0)) {
-    html.js .hook__t { animation: headline-reveal .65s var(--part) .1s backwards; }
-    html.js .gate--l { animation: gate-mark .75s linear both, gate-l .65s var(--part) .1s both; }
-    html.js .gate--r { animation: gate-mark .75s linear both, gate-r .65s var(--part) .1s both; }
-  }
   html.js .nav__links { animation: fade .6s linear .25s backwards; }
   html.js .value { animation: rise .8s var(--ease) .45s backwards; }
   html.js .hero .signup { animation: rise .8s var(--ease) .52s backwards; }
@@ -643,14 +620,12 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   html.rv [data-rv]:focus-within .dstep__body { opacity: 1; }
   html.rv [data-rv]:focus-within .w > span, html.rv [data-rv]:focus-within .dstep::before { transform: none; }
   /* Keep the entire word on one baseline. Each o changes its own outline in place. */
-  html.rv .wordmark.can-morph:not(.in) .wordmark__word { transform: translate(183px, 45.12px) scale(.84); }
-  html.rv .wordmark.can-morph:not(.in) .wordmark__prefix { opacity: 1; }
-  html.rv .wordmark.can-morph:not(.in) .wordmark__round { display: inline; }
-  html.rv .wordmark.can-morph:not(.in) .wordmark__angles { display: none; }
-  html.rv .wordmark.can-morph:not(.in) .wordmark__os { stroke: var(--ink); }
-  html.rv .wordmark.can-morph.in .wordmark__word { transition: transform .84s cubic-bezier(.38, 0, .22, 1); }
-  html.rv .wordmark.can-morph.in .wordmark__os { transition: stroke .7s ease; }
-  html.rv .wordmark.can-morph.in .wordmark__prefix { transform: translateX(9px) scale(.7); transition: transform .32s ease, opacity .26s ease-in; }
+  .wordmark.can-morph:not(.in) .wordmark__word { transform: translate(183px, 45.12px) scale(.84); }
+  .wordmark.can-morph:not(.in) .wordmark__prefix { opacity: 1; }
+  .wordmark.can-morph:not(.in) .wordmark__os { stroke: var(--ink); }
+  .wordmark.can-morph.in .wordmark__word { transition: transform .84s cubic-bezier(.38, 0, .22, 1); }
+  .wordmark.can-morph.in .wordmark__os { transition: stroke .7s ease; }
+  .wordmark.can-morph.in .wordmark__prefix { transform: translateX(9px) scale(.7); transition: transform .32s ease, opacity .26s ease-in; }
 
   /* -- joining: the mark is there at once, shut, and springs open -- */
   .state--done .mk__l { animation: shut-l .7s var(--spring) .08s backwards; }
@@ -714,14 +689,6 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 /* the page opening */
 @keyframes land { from { opacity: 0; transform: scale(.6); } }
 @keyframes joining { to { background-color: var(--peach); } }
-@keyframes headline-reveal { from { clip-path: inset(-.2em 50%); } to { clip-path: inset(-.2em -.12em); } }
-@keyframes gate-mark {
-  0% { opacity: 0; visibility: visible; }
-  13%, 50% { opacity: 1; visibility: visible; }
-  86%, 100% { opacity: 0; visibility: hidden; }
-}
-@keyframes gate-l { to { transform: translateX(-100%); } }
-@keyframes gate-r { to { transform: translateX(100%); } }
 @keyframes shut-l { from { transform: translateX(2.5px); } }
 @keyframes shut-r { from { transform: translateX(-2.5px); } }
 @keyframes fade { from { opacity: 0; } }
@@ -803,11 +770,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 @keyframes bar-3 { 0%, 36% { transform: scaleX(0); opacity: 1; } 72% { transform: scaleX(1); opacity: 1; } 75%, 95% { transform: scaleX(1); opacity: .4; } 98%, 100% { transform: scaleX(1); opacity: 0; } }
 @keyframes bar-4 { 0%, 72% { transform: scaleX(0); opacity: 1; } 95% { transform: scaleX(1); opacity: 1; } 98%, 100% { transform: scaleX(1); opacity: 0; } }
 @media print {
-  html.js .hook__t { animation: none; }
-  .gate { display: none; }
   html.rv [data-rv] *, html.rv [data-rv] *::before { opacity: 1 !important; transform: none !important; -webkit-mask: none !important; mask: none !important; }
-  .wordmark .wordmark__prefix, .wordmark .wordmark__round { display: none !important; }
-  .wordmark .wordmark__angles { display: inline !important; }
 }
 @media (forced-colors: active) {
   .btn, .tag, .sw, .tool .hit, .undo, .join__input { border: 1px solid ButtonText; }

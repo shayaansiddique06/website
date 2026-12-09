@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
       styles.textContent = [
         'html, body { width: 1200px; height: 630px; overflow: hidden; }',
         'body { display: grid; grid-template-columns: 1fr 442px; align-items: center; gap: 60px; padding: 60px; }',
-        '.og-intro .hook { font-size: 100px; }',
+        '.og-intro .wordmark { max-width: 400px; }',
         '.og-intro .value { font-size: 27px; }',
         '.og-url { margin-top: 32px; font: 400 18px/1.4 var(--mono); color: var(--ink-3); }',
         '.permission__state { min-height: 330px; justify-content: center; }',
@@ -22,8 +22,7 @@ const { chromium } = require('playwright');
       ].join('\n');
       const intro = document.createElement('div');
       intro.className = 'og-intro';
-      const headline = document.querySelector('.hook').cloneNode(true);
-      headline.querySelector('.hook__marks').remove();
+      const headline = document.querySelector('.wordmark').cloneNode(true);
       const address = document.createElement('p');
       address.className = 'og-url';
       address.textContent = 'millenniumresearch.ai/yolo';

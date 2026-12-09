@@ -67,8 +67,12 @@ const engine = process.argv[2] || 'chromium';
         assert.match(phoneCopy, /Codex.*\$1,200 USD.*compute credits.*Acme Compute.*Storefront/);
         assert.match(phoneCopy, /one-time charge.*approve or deny/i);
         assert.doesNotMatch(body, /\b(?:1\s*password|one\s*password|in development)\b/i);
-        assert.equal(await page.locator('.features .feature__body, footer .waitlist-privacy').count(), 0);
-        assert.equal(await page.getByRole('contentinfo').getByText('Waitlist privacy', { exact: true }).count(), 0);
+        assert.equal(await page.locator('.features .feature__body').count(), 0);
+        for (const section of ['.hero', '.get']) {
+          const privacy = page.locator(section).getByRole('link', { name: 'Waitlist privacy', exact: true });
+          assert.equal(await privacy.getAttribute('href'), '/yolo/privacy/');
+          assert.ok(await privacy.isVisible());
+        }
         assert.doesNotMatch(body, /\b(?:free plan|pro plan|private build today)\b/i);
         assert.equal(await page.locator('#questions, .faq, .hero .join__note').count(), 0);
         assert.doesNotMatch(body, /12[ -]hours?|twelve[ -]hours?|an illustration with example data/i);

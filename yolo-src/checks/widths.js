@@ -28,18 +28,12 @@ const BAR = { ignoreDefaultArgs: ['--hide-scrollbars'] };
           // text that does not fit its own box
           if (e.children.length === 0 && e.textContent.trim() && (e.scrollWidth > e.clientWidth + 1) && cs.overflow !== 'visible' && cs.textOverflow !== 'ellipsis') out.clipped.push((e.className || e.tagName) + ':' + e.textContent.trim().slice(0, 24));
         }
-        const hook = document.querySelector('.hook').getBoundingClientRect();
+        const hook = document.querySelector('.wordmark svg').getBoundingClientRect();
         const panel = document.querySelector('.permission-check').getBoundingClientRect();
-        const headlineText = document.createRange();
-        headlineText.selectNodeContents(document.querySelector('.hook__t'));
-        out.headlineOverlapsExample = [...headlineText.getClientRects()].some(rect =>
-          rect.width > 0 && rect.height > 0 && rect.right > panel.left + 1 &&
-          rect.left < panel.right - 1 && rect.bottom > panel.top + 1 && rect.top < panel.bottom - 1
-        );
+        out.headlineOverlapsExample = hook.right > panel.left + 1 && hook.left < panel.right - 1 &&
+          hook.bottom > panel.top + 1 && hook.top < panel.bottom - 1;
         const form = document.querySelector('.join__row').getBoundingClientRect();
         const stage = document.querySelector('.stage').getBoundingClientRect();
-        out.hookLines = Math.round(hook.height / parseFloat(getComputedStyle(document.querySelector('.hook')).lineHeight));
-        out.hookPx = Math.round(parseFloat(getComputedStyle(document.querySelector('.hook')).fontSize));
         out.formClear = Math.round(form.top - hook.bottom);
         out.formBottom = Math.round(form.bottom); out.stageTop = Math.round(stage.top); out.stageH = Math.round(stage.height);
         out.wide = [...new Set(out.wide)].slice(0, 6); out.clipped = [...new Set(out.clipped)].slice(0, 6);

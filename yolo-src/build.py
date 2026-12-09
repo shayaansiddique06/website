@@ -87,7 +87,7 @@ def page(*, preview=False):
     mb=''.join('    '+l+'\n' for l in open(W+'part-mb.html',encoding='utf-8').read().rstrip('\n').split('\n'))
     closing_line=('            <p class="get__line rv" style="--i:4">%s</p>\n'%c.CLOSING_LINE) if c.CLOSING_LINE else ''
     rep={
-      '{{HOOK}}':' '.join('<span class="hook__line">%s</span>' % html.escape(line) for line in c.HOOK_LINES),
+      '{{HOOK}}':html.escape(c.PRODUCT_NAME),
       '{{TAGLINE}}':html.escape(c.TAGLINE),'{{VALUE}}':html.escape(c.VALUE),'{{REQUIREMENTS}}':c.REQUIREMENTS,
       '{{SUCCESS_HEADING}}':c.SUCCESS_HEADING,'{{SUCCESS_BODY}}':c.SUCCESS_BODY,'{{SUCCESS_MORE}}':c.SUCCESS_MORE,
       '{{ERROR_INVALID}}':c.ERROR_INVALID,'{{ERROR_RATE}}':c.ERROR_RATE,'{{ERROR_FAILED}}':c.ERROR_FAILED,
