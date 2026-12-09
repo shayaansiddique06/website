@@ -181,7 +181,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .session { padding: clamp(52px, 7vw, 100px) 0 var(--section); }
 .section-title { font-size: clamp(2rem, 4.6vw, 4rem); line-height: 1.05; letter-spacing: -.05em; }
 /* ---------- the signup ---------- */
-.signup { min-width: 0; max-width: 520px; }
+.hero__intro, .signup { min-width: 0; max-width: 520px; }
 .join__row { display: flex; gap: var(--s2); }
 .join__input {
   flex: 1 1 auto; min-width: 0; width: 100%; height: 52px; padding: 0 var(--s4);
@@ -571,7 +571,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   .hero { padding-top: var(--s5); }
   .value { margin-top: var(--s5); font-size: 1.1875rem; }
   .hero__cta { margin-top: var(--s5); }
-  .signup { max-width: none; }
+  .hero__intro, .signup { max-width: none; }
   .join__row { flex-direction: column; }
   .join .btn { width: 100%; }
   .facts { margin-top: var(--s3); }

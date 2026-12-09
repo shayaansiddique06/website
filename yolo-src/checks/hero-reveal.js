@@ -13,22 +13,28 @@ async function check(browser, width, reducedMotion) {
         const svg = document.querySelector('#hero-title svg');
         const word = svg.querySelector('.wordmark__word');
         const prefix = svg.querySelector('.wordmark__prefix');
+        const formRow = document.querySelector('.hero .join__row');
         const strokes = svg.querySelectorAll('.wordmark__letters path, .wordmark__os use, .wordmark__prefix');
         const frames = [];
         const start = performance.now();
         function sample() {
           const viewport = svg.getBoundingClientRect();
           let clearance = Infinity;
+          let left = Infinity;
+          let right = -Infinity;
           for (const element of strokes) {
             const style = getComputedStyle(element);
             if (Number(style.opacity) < .01) continue;
             const bounds = element.getBoundingClientRect();
             const stroke = style.stroke === 'none' ? 0 : parseFloat(style.strokeWidth) * element.getScreenCTM().a / 2;
+            left = Math.min(left, bounds.left - stroke);
+            right = Math.max(right, bounds.right + stroke);
             clearance = Math.min(clearance, bounds.left - viewport.left - stroke,
               viewport.right - bounds.right - stroke, bounds.top - viewport.top - stroke,
               viewport.bottom - bounds.bottom - stroke);
           }
-          frames.push({ clearance, prefix: Number(getComputedStyle(prefix).opacity),
+          const form = formRow.getBoundingClientRect();
+          frames.push({ clearance, centerOffset: (left + right - form.left - form.right) / 2, prefix: Number(getComputedStyle(prefix).opacity),
             scale: new DOMMatrix(getComputedStyle(word).transform === 'none' ? undefined : getComputedStyle(word).transform).a });
           if (performance.now() - start < 1200) requestAnimationFrame(sample);
           else window.wordmarkFrames = frames;
@@ -40,6 +46,7 @@ async function check(browser, width, reducedMotion) {
     await page.waitForFunction(() => window.wordmarkFrames);
     const frames = await page.evaluate(() => window.wordmarkFrames);
     const label = engine + ' ' + width + 'px ' + reducedMotion;
+    assert.ok(Math.abs(frames.at(-1).centerOffset) < 1, label + ': settled logo must be centered over the signup form');
     assert.ok(frames.every(f => f.clearance > 2), label + ': a logo stroke reached the SVG edge; clearance ' + Math.min(...frames.map(f => f.clearance)));
     assert.equal(await page.getByRole('heading', { name: 'YOLO', level: 1 }).count(), 1);
     assert.equal(await page.locator('footer .wordmark').count(), 0);
@@ -58,10 +65,10 @@ async function check(browser, width, reducedMotion) {
 (async () => {
   const browser = await ({chromium, webkit})[engine].launch();
   try {
-    for (const width of [1440, 821, 390, 320]) {
+    for (const width of [1440, 821, 820, 390, 320]) {
       for (const reduced of ['no-preference', 'reduce']) await check(browser, width, reduced);
     }
-    console.log(engine + ' hero animation and stroke clearance passed across four widths and both motion settings');
+    console.log(engine + ' logo alignment, animation and stroke clearance passed across five widths and both motion settings');
   } finally {
     await browser.close();
   }
