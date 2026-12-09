@@ -1,61 +1,67 @@
-// A headline can fit at rest but paint over the permission card during the opening wipe.
+// Sample the actual SVG and CSS animation from its first rendered frame. Include stroke caps
+// when measuring, since even a fully contained path can have a clipped stroke.
 const assert = require('node:assert/strict');
 const { chromium, webkit } = require('playwright');
-
 const engine = process.argv[2] || 'chromium';
 const base = process.env.YOLO_BASE || 'http://localhost:8765';
 
-async function checkFrames(browser, width, reducedMotion) {
-  const page = await browser.newPage({
-    viewport: { width, height: 1100 },
-    reducedMotion: reducedMotion ? 'reduce' : 'no-preference'
-  });
+async function check(browser, width, reducedMotion) {
+  const page = await browser.newPage({ viewport: { width, height: 950 }, reducedMotion });
   try {
-    // Hold animations before first paint, including ones that normally finish before the fonts load.
-    await page.route('**/yolo/', async route => {
-      const response = await route.fetch();
-      const pause = '<style>*, *::before, *::after { animation-play-state: paused !important; }</style>';
-      await route.fulfill({ response, body: (await response.text()).replace('</head>', pause + '</head>') });
+    await page.addInitScript(() => {
+      document.addEventListener('DOMContentLoaded', () => {
+        const svg = document.querySelector('#hero-title svg');
+        const word = svg.querySelector('.wordmark__word');
+        const prefix = svg.querySelector('.wordmark__prefix');
+        const strokes = svg.querySelectorAll('.wordmark__letters path, .wordmark__os use, .wordmark__prefix');
+        const frames = [];
+        const start = performance.now();
+        function sample() {
+          const viewport = svg.getBoundingClientRect();
+          let clearance = Infinity;
+          for (const element of strokes) {
+            const style = getComputedStyle(element);
+            if (Number(style.opacity) < .01) continue;
+            const bounds = element.getBoundingClientRect();
+            const stroke = style.stroke === 'none' ? 0 : parseFloat(style.strokeWidth) * element.getScreenCTM().a / 2;
+            clearance = Math.min(clearance, bounds.left - viewport.left - stroke,
+              viewport.right - bounds.right - stroke, bounds.top - viewport.top - stroke,
+              viewport.bottom - bounds.bottom - stroke);
+          }
+          frames.push({ clearance, prefix: Number(getComputedStyle(prefix).opacity),
+            scale: new DOMMatrix(getComputedStyle(word).transform === 'none' ? undefined : getComputedStyle(word).transform).a });
+          if (performance.now() - start < 1200) requestAnimationFrame(sample);
+          else window.wordmarkFrames = frames;
+        }
+        requestAnimationFrame(sample);
+      });
     });
-    await page.goto(base + '/yolo/', { waitUntil: 'networkidle' });
-    await page.evaluate(() => document.fonts.ready);
-    const headline = page.getByRole('heading', { level: 1 });
-    const headingAnimations = await headline.evaluate(el => el.getAnimations({ subtree: true }).length);
-    if (reducedMotion) assert.equal(headingAnimations, 0, 'headline animates in reduced motion');
-    else assert.ok(headingAnimations > 0, 'opening animation did not start');
-
-    // The card title and border are the first things covered by a bad wipe.
-    const panel = page.locator('.permission__head');
-    const frames = reducedMotion ? [0] : [0, 100, 250, 400, 550, 700, 850, 1000, 1150];
-    // Freeze the card's own animation at its end. Only the headline advances between captures.
-    await page.evaluate(() => {
-      for (const animation of document.getAnimations()) {
-        animation.pause();
-        animation.currentTime = 2000;
-      }
-    });
-    await headline.evaluate(el => { el.style.opacity = '0'; });
-    const unobstructed = await panel.screenshot();
-    await headline.evaluate(el => { el.style.removeProperty('opacity'); });
-    for (const ms of frames) {
-      await headline.evaluate((el, time) => {
-        for (const animation of el.getAnimations({ subtree: true })) animation.currentTime = time;
-      }, ms);
-      const frame = await panel.screenshot();
-      assert.ok(frame.equals(unobstructed), engine + ' at ' + width + 'px, ' + ms + 'ms: headline painted over the permission card');
+    await page.goto(base + '/yolo/');
+    await page.waitForFunction(() => window.wordmarkFrames);
+    const frames = await page.evaluate(() => window.wordmarkFrames);
+    const label = engine + ' ' + width + 'px ' + reducedMotion;
+    assert.ok(frames.every(f => f.clearance > 2), label + ': a logo stroke reached the SVG edge; clearance ' + Math.min(...frames.map(f => f.clearance)));
+    assert.equal(await page.getByRole('heading', { name: 'YOLO', level: 1 }).count(), 1);
+    assert.equal(await page.locator('footer .wordmark').count(), 0);
+    if (reducedMotion === 'reduce') {
+      assert.ok(frames.every(f => f.prefix === 0 && f.scale === 1), label + ': expected a static mark');
+    } else {
+      assert.ok(frames.some(f => f.prefix > .9 && f.scale < .86), label + ': opening pose missing');
+      assert.ok(frames.some(f => f.scale > .86 && f.scale < .98), label + ': no intermediate pose');
+      assert.equal(frames.at(-1).prefix, 0);
+      assert.equal(frames.at(-1).scale, 1);
     }
   } finally {
     await page.close();
   }
 }
-
 (async () => {
-  const browser = await ({ chromium, webkit })[engine].launch();
+  const browser = await ({chromium, webkit})[engine].launch();
   try {
-    for (const width of [1512, 821, 390]) {
-      for (const reduced of [false, true]) await checkFrames(browser, width, reduced);
+    for (const width of [1440, 821, 390, 320]) {
+      for (const reduced of ['no-preference', 'reduce']) await check(browser, width, reduced);
     }
-    console.log(engine + ' headline frames passed on desktop, at the two-column breakpoint, and on mobile with both motion settings');
+    console.log(engine + ' hero animation and stroke clearance passed across four widths and both motion settings');
   } finally {
     await browser.close();
   }

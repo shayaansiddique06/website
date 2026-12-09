@@ -22,7 +22,7 @@ const { chromium } = require('playwright');
       const heads = [...document.querySelectorAll('.dstep b')].map(e => Math.round(bx(e).height));
       const inputs = [...document.querySelectorAll('.join__input')].map(e => Math.round(bx(e).width));
       const btns = [...document.querySelectorAll('.join .btn')].map(e => Math.round(bx(e).width));
-      const hook = bx(q('.hook__t')), stage = bx(q('.stage'));
+      const hook = bx(q('.wordmark svg')), stage = bx(q('.stage'));
       const cut = [...document.querySelectorAll('.stage code, .stage .tool > span:not(.env):not(.held), .stage .side__item, .held__t, .stage .msg, .stage .st, .stage .pop__title')].filter(e => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'none' && e.offsetParent).map(e => e.textContent.trim().slice(0, 24));
       return { off: Math.round((cx - (mark.left + mark.width / 2)) * 10) / 10, caps, heads, inputs, btns, sx: document.documentElement.scrollWidth, hook: [Math.round(hook.left), Math.round(hook.right)], stage: [Math.round(stage.left), Math.round(stage.right)], cut };
     });

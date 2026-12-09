@@ -14,6 +14,7 @@ files in `yolo/` are committed next to these sources.
 | Supported-agent logo strip | `part-agents.html`, `agents.css` |
 | What the form does | `script.js` |
 | The remove-me page | `leave.html`, `leave.js` |
+| The waitlist privacy notice | `../yolo/privacy/index.html` (served directly) |
 
 In `copy.py`, a hyphenated word that must stay on one line is wrapped in
 `<span class='nb'>...</span>`: the page's fonts have no non-breaking hyphen.
@@ -59,16 +60,10 @@ continues to submit to the existing Supabase waitlist from the production domain
 
 ## The opening
 
-On load the mark's two brackets part across the headline and the rest of the page follows. It
-waits for the headline's typeface: `script.js` adds `lit` to `<html>` when the font is in, or
-after one second without it, and until then every animation is held at its start
-(`html.js:not(.lit)` in `page.css`). With scripts off, or with reduced motion asked for, the page
-is simply there.
-
-The headline is sized to fill the column exactly, so it has a stand-in for when its typeface
-never arrives: `Plex stand-in` in `head.html`, a face already on the machine, scaled to be no
-wider than Plex and to sit on the same baseline. On wide screens the headline never wraps, because
-the form hangs one line below the top of it.
+The hero uses one SVG wordmark. The leading brackets fade as each round “o” becomes a pair of
+brackets. The SVG includes space for the full movement, and its letter outlines render before
+the page fonts load. Visitors using reduced motion or browsing without JavaScript see the
+finished mark immediately. The heading’s accessible name is YOLO.
 
 ## The illustration
 

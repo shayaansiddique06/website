@@ -12,7 +12,27 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="wrap hero__grid">
         <div class="hero__intro">
-          <h1 class="hook" id="hero-title"><span class="hook__t">{{HOOK}}</span><span class="hook__marks" aria-hidden="true"><span class="gate gate--l">{{MARK_L}}</span><span class="gate gate--r">{{MARK_R}}</span></span></h1>
+          <h1 id="hero-title" class="wordmark">
+            <span class="vh">{{HOOK}}</span>
+            <svg viewBox="-62 -22 1112 402" width="1112" height="402" aria-hidden="true" focusable="false">
+              <defs>
+                <path id="wordmark-o" d="M-78 -19 C-52 -43 -26 -68 0 -92 C26 -68 52 -43 78 -19 M-78 19 C-52 43 -26 68 0 92 C26 68 52 43 78 19">
+                  <animate attributeName="d" begin="indefinite" dur=".84s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".38 0 .22 1"
+                    from="M-72 0 C-72 -54 -58 -88 0 -88 C58 -88 72 -54 72 0 M-72 0 C-72 54 -58 88 0 88 C58 88 72 54 72 0"/>
+                </path>
+              </defs>
+              <path class="wordmark__prefix" d="M87 123 L19 191 L87 259 M110 123 L178 191 L110 259"/>
+              <g class="wordmark__word">
+                <g class="wordmark__letters">
+                  <path d="M206.86 91.08H227.95L128.42 333.8Q123.61 345.27 116.39 350.63Q109.18 356 94.01 356H62.19V337.87H105.48L130.64 276.82L54.05 91.08H75.88L140.63 251.29H142.11Z"/>
+                  <path d="M533.08 263.87H602.64V26.33H533.08V8.2H623.73V263.87H692.92V282H533.08Z"/>
+                </g>
+                <g class="wordmark__os">
+                  <use href="#wordmark-o" x="377" y="191"/><use href="#wordmark-o" x="849" y="191"/>
+                </g>
+              </g>
+            </svg>
+          </h1>
           <div class="value">
             <p class="value__tagline">{{TAGLINE}}</p>
             <p class="value__detail">{{VALUE}}</p>
@@ -41,7 +61,7 @@
                 <p class="join__err" id="err-1" role="alert" hidden></p>{{FORM_NOTE}}
               </form>
             </div>
-            <p class="facts">{{REQUIREMENTS}}</p>
+            <p class="facts">{{REQUIREMENTS}} · <a class="ulink" href="/yolo/privacy/">Waitlist privacy</a></p>
           </div>
         </div>
 
@@ -283,6 +303,7 @@
               <div class="hp" aria-hidden="true"><label>Leave this empty <textarea name="comment" tabindex="-1" autocomplete="off" rows="1"></textarea></label></div>
               <p class="join__err" id="err-2" role="alert" hidden></p>{{FORM_NOTE}}
             </form>
+            <p class="facts"><a class="ulink" href="/yolo/privacy/">Waitlist privacy</a></p>
           </div>
         </div>
       </div>
@@ -291,30 +312,6 @@
 
   <footer class="footer">
     <div class="wrap">
-      <div class="wordmark" id="wordmark" aria-hidden="true" data-rv="late">
-        <svg viewBox="0 0 1000 365" width="1000" height="365" focusable="false">
-          <defs>
-            <path id="footer-round-o" d="M-72 0 C-72 -54 -58 -88 0 -88 C58 -88 72 -54 72 0 M-72 0 C-72 54 -58 88 0 88 C58 88 72 54 72 0"/>
-            <path id="footer-bracket-o" d="M-78 -19 C-52 -43 -26 -68 0 -92 C26 -68 52 -43 78 -19 M-78 19 C-52 43 -26 68 0 92 C26 68 52 43 78 19">
-              <animate attributeName="d" begin="indefinite" dur=".84s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".38 0 .22 1"/>
-            </path>
-          </defs>
-          <path class="wordmark__prefix" d="M87 123 L19 191 L87 259 M110 123 L178 191 L110 259"/>
-          <g class="wordmark__word">
-            <g class="wordmark__letters" text-anchor="middle">
-              <text x="141" y="282">y</text><text x="613" y="282">l</text>
-            </g>
-            <g class="wordmark__os">
-              <g class="wordmark__round">
-                <use href="#footer-round-o" x="377" y="191"/><use href="#footer-round-o" x="849" y="191"/>
-              </g>
-              <g class="wordmark__angles">
-                <use href="#footer-bracket-o" x="377" y="191"/><use href="#footer-bracket-o" x="849" y="191"/>
-              </g>
-            </g>
-          </g>
-        </svg>
-      </div>
       <div class="footer__row">
         <span>YOLO for Mac</span>
         <a class="link" href="https://www.millenniumresearch.ai/" target="_blank" rel="noopener">Millennium Research <svg aria-hidden="true"><use href="#i-out"/></svg><span class="vh"> (opens in a new tab)</span></a>

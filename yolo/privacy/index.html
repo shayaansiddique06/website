@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="How Millennium Research uses your email when you join the YOLO waitlist, and how to leave.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Waitlist privacy · YOLO</title>
+  <link rel="icon" href="/yolo/favicon.png">
+  <style>
+    @font-face { font-family: Plex; src: url('/yolo/fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+    @font-face { font-family: Plex; src: url('/yolo/fonts/ibm-plex-sans-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0b0a09; color: #f1ece5; font: 400 1.0625rem/1.6 Plex, system-ui, sans-serif; }
+    main { max-width: 42rem; margin: auto; padding: clamp(1.5rem, 6vw, 4rem) 1.5rem 4rem; }
+    h1, h2 { font-weight: 500; line-height: 1.15; }
+    h1 { margin: 2.25rem 0 .5rem; font-size: clamp(2.25rem, 7vw, 3.75rem); letter-spacing: -.045em; }
+    h2 { font-size: 1.3rem; margin: 1.75rem 0 .4rem; }
+    p { margin: 0 0 .65rem; color: #c8bfb6; }
+    a { color: #e8b297; text-underline-offset: .18em; }
+    a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="/yolo/">← Back to YOLO</a>
+    <h1>Waitlist privacy</h1>
+    <p>When you join the YOLO waitlist, you’re asking Millennium Research to confirm your signup and email you when YOLO launches.</p>
+
+    <h2>What we keep</h2>
+    <p>We save your email address, when you joined, and whether your confirmation was sent. If a link brought you here, we may also save the referring site’s hostname and the link’s campaign tags to understand how people find YOLO.</p>
+    <p>To limit automated signups, we count attempts using salted hashes derived from visitors’ network addresses. A nightly cleanup removes counters older than two days.</p>
+
+    <h2>Who handles the signup</h2>
+    <p>Vercel hosts this page. Supabase processes signups and stores the list. To check whether a domain accepts mail, we send Cloudflare only the part of the address after the @. Resend delivers waitlist emails and signup alerts to the team that manages the list.</p>
+
+    <h2>Cookies</h2>
+    <p>The signup page uses no advertising or analytics cookies. You can join with cookies turned off.</p>
+
+    <h2>How to leave or change your details</h2>
+    <p>Use “Remove this address” in a waitlist email to delete your signup. Otherwise, we keep it while we need it to send the launch announcement.</p>
+    <p>To ask about your data, correct an address, or request removal without the link, reply to a waitlist email or contact <a href="https://www.millenniumresearch.ai/">Millennium Research</a>. Include the email address you used to join.</p>
+  </main>
+</body>
+</html>
