@@ -110,7 +110,9 @@
     if (morph && morph.beginElement && motion.matches) {
       var outline = morph.parentNode;
       var finalShape = outline.getAttribute("d");
+      var holdTimer;
       function finishMark() {
+        clearTimeout(holdTimer);
         outline.setAttribute("d", finalShape);
         morph.remove();
         mark.classList.remove("can-morph");
@@ -118,14 +120,18 @@
       }
       morph.setAttribute("to", finalShape);
       outline.setAttribute("d", morph.getAttribute("from"));
+      mark.style.setProperty("--morph-duration", morph.getAttribute("dur"));
       mark.classList.add("can-morph");
       motion.addEventListener("change", finishMark);
       morph.addEventListener("endEvent", finishMark, { once: true });
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
           if (!morph.isConnected) return;
-          mark.classList.add("in");
-          morph.beginElement();
+          // Keep the original lettering readable before the two o's turn into brackets.
+          holdTimer = setTimeout(function () {
+            mark.classList.add("in");
+            morph.beginElement();
+          }, 480);
         });
       });
     }
