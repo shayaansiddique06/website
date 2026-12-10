@@ -3,12 +3,10 @@
   border-top: 1px solid var(--rule);
 }
 .career-roles > h2, .career-role-detail h2 {
-  margin-bottom: 20px;
   font-size: clamp(2.25rem, 5vw, 4.15rem);
   letter-spacing: -.037em;
 }
 .career-role-list {
-  max-width: 920px;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -28,14 +26,14 @@
 .career-role-row:is(:hover, :focus-visible) { background: var(--doors-tint); }
 .career-role-row:focus-visible { outline-offset: -2px; }
 .career-role-row h3 {
-  font: 400 clamp(22px, 2vw, 28px)/1.14 var(--doors-serif);
+  font: 400 clamp(22px, 2.2vw, 34px)/1.14 var(--doors-serif);
   letter-spacing: -.015em;
   color: var(--ink);
 }
 .career-role-summary {
   grid-column: 2 / 3;
   margin: 2px 0 0;
-  font-size: 14px;
+  font-size: clamp(.95rem, .85rem + .25vw, 1.08rem);
   color: var(--muted);
 }
 .career-role-mark, .career-role-status {

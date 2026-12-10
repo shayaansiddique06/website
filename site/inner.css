@@ -16,7 +16,7 @@
 
 .interior__intro > p {
   margin-top: 17px;
-  max-width: 43ch;
+  max-width: 54ch;
   font-size: clamp(1.15rem, 2vw, 1.54rem);
   color: var(--muted);
 }
@@ -43,7 +43,9 @@
   letter-spacing: -.037em;
 }
 
-.interior__prose { max-width: 55ch; }
+/* The text column fills the right side of each section; the type grows with the screen so a
+   wide window reads as a page, not a strip down the left. */
+.interior__prose { max-width: 72ch; font-size: clamp(1rem, .85rem + .4vw, 1.25rem); line-height: 1.6; }
 .interior__prose > p + p { margin-top: .75em; }
 .interior__prose a { color: var(--blue); }
 .interior__prose code { font-size: .86em; }
@@ -54,6 +56,35 @@
 .role-list h3 { font-size: clamp(1.75rem, 3.4vw, 2.6rem); letter-spacing: -.023em; }
 .role-list p { margin-block: 6px; }
 
+/* A list of short items laid out across the text column (YOLO's features). */
+.feature-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: clamp(22px, 2.4vw, 34px) clamp(26px, 3vw, 48px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.feature-list li { padding-top: 14px; border-top: 1px solid var(--ink); }
+.feature-list h3 { font: 500 clamp(1rem, .9rem + .3vw, 1.2rem)/1.3 var(--sans); }
+.feature-list p { margin-top: 6px; color: var(--muted); font-size: clamp(.95rem, .85rem + .25vw, 1.08rem); line-height: 1.55; }
+.feature-list code { font-size: .88em; }
+
+/* The research archive: heading on the left, the lists across the right, like the other pages. */
+.research-page .record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+  column-gap: clamp(32px, 5vw, 100px);
+  max-width: none;
+}
+.research-page .record > * { grid-column: 2; }
+.research-page .record > .section-heading { grid-column: 1; grid-row: 1 / span 4; align-self: start; }
+.research-page .index a { font-size: clamp(1.17rem, 1rem + .45vw, 1.45rem); padding-block: 13px; }
+.research-page .feature__heading, .research-page .feature__body { max-width: 34rem; }
+.research-page .feature__body > p { max-width: 52ch; }
+
 @media (max-width: 660px) {
   .interior__section { grid-template-columns: minmax(0, 1fr); }
+  .research-page .record { grid-template-columns: minmax(0, 1fr); }
+  .research-page .record > *, .research-page .record > .section-heading { grid-column: 1; grid-row: auto; }
 }

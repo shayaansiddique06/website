@@ -30,7 +30,19 @@
     </header>
 
     <section class="apply" aria-labelledby="apply-title">
-      <h2 id="apply-title">Apply</h2>
+      <div class="apply-side">
+        <h2 id="apply-title">Apply</h2>
+        <div class="apply-reqs">
+          <h3>Requirements</h3>
+          <ul>
+            <li>Experience writing proofs in Lean 4 with Mathlib, or in another proof assistant such as Coq, Isabelle or Agda.</li>
+            <li>Depth in mathematics: a degree, research or equivalent work.</li>
+            <li>You can read a paper or a specification and state its claims exactly.</li>
+            <li>You check that a formal statement says what the original claim means, not just that it compiles.</li>
+            <li>Clear written English.</li>
+          </ul>
+        </div>
+      </div>
       <form class="apply-form" action="https://dhwpmfcxmvignksdsssk.supabase.co/functions/v1/apply" method="post" enctype="multipart/form-data">
         <input type="hidden" name="role" value="formalization-engineer">
         <fieldset>

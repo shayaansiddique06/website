@@ -30,7 +30,19 @@
     </header>
 
     <section class="apply" aria-labelledby="apply-title">
-      <h2 id="apply-title">Apply</h2>
+      <div class="apply-side">
+        <h2 id="apply-title">Apply</h2>
+        <div class="apply-reqs">
+          <h3>Requirements</h3>
+          <ul>
+            <li>Experience training and evaluating large models, including fine-tuning or reinforcement learning.</li>
+            <li>Strong Python, and PyTorch or JAX.</li>
+            <li>You have built data pipelines and evaluation harnesses that others relied on.</li>
+            <li>Experience running jobs on GPU clusters and measuring results with care.</li>
+            <li>Interest in theorem proving; experience with Lean is a plus.</li>
+          </ul>
+        </div>
+      </div>
       <form class="apply-form" action="https://dhwpmfcxmvignksdsssk.supabase.co/functions/v1/apply" method="post" enctype="multipart/form-data">
         <input type="hidden" name="role" value="ml-engineer">
         <fieldset>
