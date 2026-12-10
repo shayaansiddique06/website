@@ -1,4 +1,9 @@
 (() => {
+  // One graph across the hero: a twisted ribbon, the projection of a helicoid onto the page.
+  // Each of its lines is the graph of
+  //   y_s(x) = c(x) + s · r(x) · cos θ(x),   s from −1 to 1,
+  // a centre curve c, a radius r and a turning angle θ. It is drawn from left to right, and the
+  // headline comes in once it has crossed the page. The pointer bends the lines near it.
   const field = document.querySelector('.hero-field');
   const hero = field?.closest('.hero');
   const copy = hero?.querySelector('.hero__copy');
@@ -7,60 +12,32 @@
   if (!pen || !copy) return;
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const lines = 33;
-  const duration = 3500;
+  const lanes = 31;
+  const drawTime = 2600;
   const pointerDeadZone = 2.5;
-  const sections = [.12, .155, .19, .23, .73, .775, .82, .86];
-  const markers = [.16, .51, .78, .91];
   const pointer = { x: .5, y: .5, strength: 0 };
   const target = { x: .5, y: .5, strength: 0 };
   let layout;
   let frame = 0;
   let previous = 0;
-  let intro = reduced.matches ? 1 : 0;
+  let progress = reduced.matches ? 1 : 0;
   let start;
 
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
-  const peak = (at, center, span) => Math.exp(-(((at - center) / span) ** 2));
-  const blend = (from, to, amount) => from + (to - from) * amount;
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+  const TAU = Math.PI * 2;
 
-  function softenEdge(value) {
-    if (value < .15) return .025 + .125 * Math.exp((value - .15) / .125);
-    if (value > .85) return .975 - .125 * Math.exp((.85 - value) / .125);
-    return value;
-  }
-
-  function shape(t, upper, opening) {
-    const crestA = peak(t, (upper ? .20 : .13) + .09 * opening, .23);
-    const crestB = peak(t, (upper ? .72 : .82) - .08 * opening, .19);
-    const angle = (t * 2.38 + (upper ? .12 : .62) + .44 * opening) * Math.PI;
-    const tilt = Math.sin(angle);
-    const lean = Math.cos(angle);
-    const spine = upper ? .52 + .23 * crestA - .27 * crestB : .46 - .21 * crestA + .26 * crestB;
-    const radius = .16 + .12 * crestA + .11 * crestB;
-    return {
-      tilt, drift: .032 * lean, spine: spine + opening * (upper ? -.075 : .075),
-      fold: tilt * radius, curl: .057 * lean,
-    };
-  }
-
-  function makeBand(top, span, upper, samples) {
-    const column = t => ({ t, first: shape(t, upper, 1), last: shape(t, upper, 0) });
-    return {
-      top, span,
-      trace: Array.from({ length: samples + 1 }, (_, i) => column(-.08 + 1.16 * i / samples)),
-      sections: sections.map(column),
-      markers: markers.map(column),
-    };
-  }
+  // The ribbon's three functions of t in [0, 1], in units of the band's half-height.
+  const centre = t => .2 * Math.sin(TAU * .85 * t + .5) - .06 * Math.sin(TAU * 2.1 * t);
+  const radius = t => .62 + .22 * Math.sin(TAU * .55 * t + 1.2);
+  const angle = (t, turns) => TAU * turns * t + .7;
 
   function resize() {
     const bounds = field.getBoundingClientRect();
-    const content = copy.getBoundingClientRect();
     const { width, height } = bounds;
     if (!width || !height) return;
 
-    const density = Math.min(window.devicePixelRatio || 1, 1.5);
+    const density = Math.min(window.devicePixelRatio || 1, 2);
     const pixelWidth = Math.round(width * density);
     const pixelHeight = Math.round(height * density);
     if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
@@ -71,110 +48,102 @@
     pen.lineCap = 'round';
     pen.lineJoin = 'round';
 
-    const ink = pen.createLinearGradient(0, 0, width, 0);
-    ink.addColorStop(0, '#839dea');
-    ink.addColorStop(.18, '#415fd2');
-    ink.addColorStop(.49, '#a4b3ec');
-    ink.addColorStop(.77, '#2a49bf');
-    ink.addColorStop(1, '#748eec');
-
-    const distance = width < 600 ? 20 : 28;
-    const lower = clamp(content.bottom - bounds.top + distance, 0, height);
-    const samples = clamp(Math.ceil(width / 12), 62, 145);
+    const narrow = width < 600;
+    const samples = clamp(Math.ceil(width / 4), 120, 420);
+    const axis = height * .5;
+    const amplitude = Math.min(height * (narrow ? .2 : .25), 200);
+    const columns = Array.from({ length: samples + 1 }, (_, i) => {
+      const t = i / samples;
+      const theta = angle(t, narrow ? 1.4 : 2.25);
+      return { t, px: t * width, c: centre(t), r: radius(t), cos: Math.cos(theta), sin: Math.sin(theta) };
+    });
+    // The axis's ticks: twelve equal steps across the page.
+    const ticks = Array.from({ length: 11 }, (_, i) => ({ t: (i + 1) / 12, major: (i + 1) % 3 === 0 }));
     layout = {
-      width, height, ink, left: bounds.left + window.scrollX, top: bounds.top + window.scrollY,
-      bands: [
-        makeBand(0, Math.max(0, content.top - bounds.top - distance), true, samples),
-        makeBand(lower, Math.max(0, height - lower - 47), false, samples),
-      ],
+      width, height, axis, amplitude, columns, ticks,
+      left: bounds.left + window.scrollX, top: bounds.top + window.scrollY,
     };
-    pen.clearRect(0, 0, width, height);
     draw();
   }
 
-  // Each lane in a column shares the same base shape and pointer displacement.
-  // Evaluate the expensive functions once per column before tracing any lanes.
-  function prepare(columns, influence) {
-    const { width } = layout;
-    for (const column of columns) {
-      const { t, first, last } = column;
-      const distance = t - pointer.x;
-      const pull = influence ? influence * peak(t, pointer.x, .133) : 0;
-      const tilt = blend(first.tilt, last.tilt, intro);
-      column.x = (t + (pull ? .018 * pull * Math.sin(distance * 15 - .46) : 0)) * width;
-      column.xLane = blend(first.drift, last.drift, intro) * width;
-      column.y = blend(first.spine, last.spine, intro) + pull * .154 * tilt;
-      column.yLane = blend(first.fold, last.fold, intro) + .036 * pull;
-      column.curl = blend(first.curl, last.curl, intro);
-    }
-  }
-
-  function plot(column, lane, band, first) {
-    const x = column.x + column.xLane * lane;
-    const y = band.top + band.span * softenEdge(column.y + column.yLane * lane + column.curl * (lane * lane - .25));
-    if (first) pen.moveTo(x, y);
-    else pen.lineTo(x, y);
+  function bend(t) {
+    // How far the pointer pulls this column: a soft bump around the pointer's x.
+    if (!pointer.strength) return 0;
+    const d = (t - pointer.x) / .12;
+    return pointer.strength * Math.exp(-d * d);
   }
 
   function draw() {
     if (!layout) return;
-    const { width, height, ink, bands } = layout;
-    const opacity = .49 + .51 * intro;
+    const { width, height, axis, amplitude, columns, ticks } = layout;
+    pen.clearRect(0, 0, width, height);
+    const reach = ease(progress) * width;
+    const lift = (pointer.y * height - axis) * .5;
 
-    for (const band of bands) {
-      if (band.span < 10) continue;
-      const influence = pointer.strength ? pointer.strength * peak((band.top + band.span * .48) / height, pointer.y, .33) : 0;
-      prepare(band.trace, influence);
-      prepare(band.sections, influence);
-      prepare(band.markers, influence);
-      pen.clearRect(0, band.top, width, band.span);
-      pen.strokeStyle = ink;
+    // The axis and its ticks, drawn as far as the ribbon has got.
+    pen.beginPath();
+    pen.moveTo(0, axis);
+    pen.lineTo(reach, axis);
+    for (const tick of ticks) {
+      const x = tick.t * width;
+      if (x > reach) break;
+      const size = tick.major ? 6 : 3.5;
+      pen.moveTo(x, axis - size);
+      pen.lineTo(x, axis + size);
+    }
+    pen.strokeStyle = '#000';
+    pen.globalAlpha = .18;
+    pen.lineWidth = .8;
+    pen.stroke();
 
-      // Batch lanes with the same ink. Two interleaved light passes keep crossings visible.
-      for (let pass = 0; pass < 3; pass++) {
-        pen.beginPath();
-        for (let i = 0; i < lines; i++) {
-          if ((i % 7 === 0 ? 2 : i % 2) !== pass) continue;
-          const lane = i * 2 / (lines - 1) - 1;
-          for (let sample = 0; sample < band.trace.length; sample++) {
-            plot(band.trace[sample], lane, band, sample === 0);
-          }
+    // The ribbon's lines: two light passes, then every seventh line darker.
+    for (let pass = 0; pass < 2; pass++) {
+      pen.beginPath();
+      for (let i = 0; i < lanes; i++) {
+        if ((i % 7 === 3 ? 1 : 0) !== pass) continue;
+        const s = i * 2 / (lanes - 1) - 1;
+        let first = true;
+        for (const column of columns) {
+          if (column.px > reach + .5) break;
+          const pull = bend(column.t);
+          // The ribbon's depth leans the lines a little, so the twist reads as three-dimensional.
+          const x = column.px + s * column.r * column.sin * amplitude * .07;
+          const y = axis - amplitude * (column.c + s * column.r * column.cos) + pull * lift * (.75 + .25 * s);
+          if (first) { pen.moveTo(x, y); first = false; } else pen.lineTo(x, y);
         }
-        pen.globalAlpha = (pass === 2 ? .84 : .49) * opacity;
-        pen.lineWidth = pass === 2 ? 1.06 : .7;
-        pen.stroke();
       }
-
-      pen.beginPath();
-      for (const column of band.sections) {
-        for (let i = 0; i <= 16; i++) plot(column, i / 8 - 1, band, i === 0);
-      }
-      pen.globalAlpha = .3 * intro;
-      pen.lineWidth = .67;
+      pen.globalAlpha = pass ? .78 : .3;
+      pen.lineWidth = pass ? 1.05 : .6;
       pen.stroke();
+    }
 
+    // The pen's tip while the ribbon is being drawn.
+    if (progress < 1 && reach > 0) {
+      const index = Math.min(columns.length - 1, Math.round(reach / width * (columns.length - 1)));
+      const column = columns[index];
       pen.beginPath();
-      for (const column of band.markers) {
-        const y = band.top + band.span * softenEdge(column.y - .25 * column.curl);
-        pen.moveTo(column.x + 1.95, y);
-        pen.arc(column.x, y, 1.95, 0, Math.PI * 2);
-      }
-      pen.fillStyle = '#2346bb';
-      pen.globalAlpha = .8 * intro;
+      pen.arc(column.px, axis - amplitude * column.c, 2.6, 0, TAU);
+      pen.fillStyle = '#000';
+      pen.globalAlpha = 1;
       pen.fill();
     }
     pen.globalAlpha = 1;
-    if (!field.classList.contains('is-rendered')) field.classList.add('is-rendered');
+  }
+
+  function reveal() {
+    hero.classList.remove('is-drawing');
   }
 
   function animate(now) {
     frame = 0;
     start ??= now;
-    const progress = Math.min((now - start) / duration, 1);
-    if (intro < 1) intro = progress * progress * (3 - 2 * progress);
+    if (progress < 1) {
+      progress = Math.min((now - start) / drawTime, 1);
+      if (progress === 1) reveal();
+    }
 
     const elapsed = Math.min(now - (previous || now - 16), 36);
-    const follow = 1 - Math.exp(-elapsed / 32);
+    const follow = 1 - Math.exp(-elapsed / 40);
     previous = now;
     let moving = false;
     for (const coordinate of ['x', 'y', 'strength']) {
@@ -186,7 +155,7 @@
       }
     }
     draw();
-    if (intro < 1 || moving) requestDraw();
+    if (progress < 1 || moving) requestDraw();
     else previous = 0;
   }
 
@@ -201,7 +170,7 @@
     if (target.strength) {
       const dx = (x - target.x) * layout.width;
       const dy = (y - target.y) * layout.height;
-      // Ignore slight pointer jitter while held over the artwork.
+      // Ignore slight pointer jitter while held over the graph.
       if (dx * dx + dy * dy < pointerDeadZone ** 2) return;
     } else if (!pointer.strength) {
       pointer.x = x;
@@ -224,17 +193,20 @@
     cancelAnimationFrame(frame);
     frame = 0;
     previous = 0;
-    intro = 1;
+    progress = 1;
     target.strength = 0;
     pointer.strength = 0;
+    reveal();
     draw();
   });
 
+  if (!reduced.matches) {
+    hero.classList.add('is-drawing');
+    // The words never wait longer than this, even if a frame is lost.
+    setTimeout(reveal, drawTime + 1500);
+  }
   resize();
-  if (typeof ResizeObserver === 'function') {
-    const observer = new ResizeObserver(resize);
-    observer.observe(field);
-    observer.observe(copy);
-  } else window.addEventListener('resize', resize);
+  if (typeof ResizeObserver === 'function') new ResizeObserver(resize).observe(field);
+  else window.addEventListener('resize', resize);
   if (!reduced.matches) requestDraw();
 })();

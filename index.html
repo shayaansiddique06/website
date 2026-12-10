@@ -4,22 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Millennium Research uses mathematics and formal verification to check claims about how AI systems behave.">
-  <meta name="theme-color" content="#fbfaf7">
+  <meta name="theme-color" content="#ffffff">
   <title>Millennium Research</title>
   <link rel="canonical" href="https://www.millenniumresearch.ai/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Millennium Research">
-  <meta property="og:description" content="AI safety, grounded in mathematics. Explore our work in formal verification, benchmark audits, and software.">
+  <meta property="og:description" content="Safety Proven Through Mathematics. Explore our work in formal verification, benchmark audits, and software.">
   <meta property="og:url" content="https://www.millenniumresearch.ai/">
   <meta property="og:image" content="https://www.millenniumresearch.ai/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Millennium Research. AI safety, grounded in mathematics.">
+  <meta property="og:image:alt" content="Millennium Research. Safety Proven Through Mathematics.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/site/icon.png" type="image/png">
   <link rel="preload" href="/site/fonts/cormorant-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/site/home.css">
-  <link rel="stylesheet" href="/site/orbits.css">
   <link rel="stylesheet" href="/site/field.css">
   <link rel="stylesheet" href="/site/doors.css">
   <script src="/site/field.js" defer></script>
@@ -30,9 +29,9 @@
   <header class="masthead folio">
     <a class="masthead__name" href="/">Millennium Research</a>
     <nav aria-label="Main">
-      <a href="/research/">Research</a>
-      <a href="/lab/">Lab</a>
+      <a href="/yolo/">YOLO</a>
       <a href="/careers/">Careers</a>
+      <a href="/careers/#fellowship">Fellowship</a>
     </nav>
   </header>
 
@@ -40,88 +39,60 @@
     <section class="hero" aria-labelledby="mission-title">
       <div class="hero-field" aria-hidden="true"><canvas></canvas></div>
       <div class="hero__copy folio">
-        <h1 id="mission-title">AI safety, grounded in mathematics.</h1>
-        <p>We use formal verification to check what AI systems do.</p>
-        <div class="hero__links">
-          <a class="hero__primary" href="/lab/">Our mission <span aria-hidden="true">→</span></a>
-          <a href="/research/">View research <span aria-hidden="true">→</span></a>
-        </div>
+        <h1 id="mission-title">Safety Proven Through Mathematics</h1>
       </div>
-      <a class="hero__down" href="#featured" aria-label="Scroll to the featured paper">↓</a>
+      <a class="hero__down" href="#research" aria-label="Scroll to our research">↓</a>
     </section>
 
-    <article class="feature folio" id="featured" aria-labelledby="feature-title">
-      <div class="feature__heading">
-        <p class="metadata">Erdős problem 414 <span aria-hidden="true">·</span> <time datetime="2026-09-14">September 2026</time></p>
-        <h2 id="feature-title">When number sequences meet</h2>
-      </div>
-      <figure class="orbit-plate">
-        <picture>
-          <source media="(max-width: 580px)" srcset="/site/orbits-compact.png" width="680" height="520">
-          <img src="/site/orbits.png" width="1360" height="568" alt="Paths starting at 1 and 3 meet at 7. The path from 6 joins at 18. The paths from 11 and 16 meet at 21, then join the others at 38.">
-        </picture>
-        <figcaption><strong>Five starting values, one shared path.</strong> Each step adds the number of divisors of the current integer. Horizontal position gives its value.</figcaption>
-      </figure>
-      <div class="feature__body">
-        <p class="standfirst">Start with a positive integer, count its divisors, and add that count to the number. Repeat. Will two sequences started at different numbers ever share a value?</p>
-        <p>Using Lean, we checked that the answer is yes for every pair of starting numbers below 100 million. The general conjecture is still open.</p>
-        <div class="feature__links">
-          <a href="https://arxiv.org/abs/2609.22298">Read the paper <span aria-hidden="true">↗</span></a>
-          <a href="https://github.com/ibrahimmian36/hastatus">Lean source <span aria-hidden="true">↗</span></a>
-        </div>
-      </div>
-    </article>
-
-    <section class="mr-doors folio" id="explore" aria-label="Explore Millennium Research">
+    <section class="mr-doors folio" id="research" aria-label="Our research">
       <div class="mr-doors-grid">
-        <a href="/lab/" class="mr-door-card" data-default-mark="∎">
+        <a href="https://arxiv.org/abs/2609.25011" class="mr-door-card" data-default-mark="↗">
           <div class="mr-door-top" aria-hidden="true">
-            <span data-door-code>01 · METHOD</span>
-            <span class="mr-door-mark">∎</span>
+            <span data-door-code>01 · PAPER</span>
+            <span class="mr-door-mark">↗</span>
           </div>
-          <h2 class="mr-door-title">What we do</h2>
-          <p class="mr-door-body">Mathematics, software, quantum. One method: represent, verify, optimize, close.</p>
+          <h2 class="mr-door-title">The Erdős–Mollin–Walsh conjecture</h2>
+          <p class="mr-door-body">A kernel-certified verification below 10<sup>14</sup>. arXiv 2609.25011.</p>
         </a>
 
-        <a href="/research/" class="mr-door-card" data-default-mark="→">
+        <a href="https://arxiv.org/abs/2609.22380" class="mr-door-card" data-default-mark="↗">
           <div class="mr-door-top" aria-hidden="true">
-            <span data-door-code>02 · PROOFS</span>
-            <span class="mr-door-mark">→</span>
+            <span data-door-code>02 · PAPER</span>
+            <span class="mr-door-mark">↗</span>
           </div>
-          <h2 class="mr-door-title">Record</h2>
-          <p class="mr-door-body">Papers, benchmark audits, and certificates anyone can re-check. Every claim links to its proof.</p>
+          <h2 class="mr-door-title">Gardam’s Ã₂ lattice</h2>
+          <p class="mr-door-body">A machine-checked proof that it does not have unique products. arXiv 2609.22380.</p>
         </a>
 
-        <a href="/careers/" class="mr-door-card" data-default-mark="→">
+        <a href="https://arxiv.org/abs/2609.22298" class="mr-door-card" data-default-mark="↗">
           <div class="mr-door-top" aria-hidden="true">
-            <span data-door-code>03 · CAREERS</span>
-            <span class="mr-door-mark">→</span>
+            <span data-door-code>03 · PAPER</span>
+            <span class="mr-door-mark">↗</span>
           </div>
-          <h2 class="mr-door-title">Work with us</h2>
-          <p class="mr-door-body">Founding roles, up to $250k plus equity. We only take the best, and the bar is proof, not pedigree.</p>
+          <h2 class="mr-door-title">Erdős problem 414</h2>
+          <p class="mr-door-body">Kernel-checked frontier certificates: every pair of starting numbers below 100 million meets. arXiv 2609.22298.</p>
         </a>
 
-        <a href="/careers/#fellowship" class="mr-door-card" data-default-mark="→">
+        <a href="/research/#audits" class="mr-door-card" data-default-mark="→">
           <div class="mr-door-top" aria-hidden="true">
-            <span data-door-code>04 · GRANT</span>
+            <span data-door-code>04 · AUDITS</span>
             <span class="mr-door-mark">→</span>
           </div>
-          <h2 class="mr-door-title">Millennium Fellowship</h2>
-          <p class="mr-door-body">Up to $100k for a year of novel research with a machine that checks every step. Very few are taken.</p>
+          <h2 class="mr-door-title">Benchmark audits</h2>
+          <p class="mr-door-body">Faithfulness audits of miniF2F, ProofNet#, PutnamBench, CLEVER and ARC-AGI-3. Every claim links to its proof.</p>
         </a>
       </div>
+      <p class="mr-doors-more"><a href="/research/">All research <span aria-hidden="true">→</span></a></p>
     </section>
   </main>
 
   <footer class="folio footer">
     <p>© 2026 Millennium Research</p>
-    <nav class="footer__social" aria-label="Social links">
-      <a href="https://www.linkedin.com/company/millennium-research-ai/" aria-label="LinkedIn">
-        <img src="/site/linkedin.png" width="20" height="20" alt="">
-      </a>
-      <a href="https://github.com/Millennium-Research" aria-label="GitHub">
-        <img src="/site/github.png" width="20" height="20" alt="">
-      </a>
+    <nav class="footer__legal" aria-label="Legal">
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+      <a href="/cookies/">Cookies</a>
+      <a href="/security/">Security</a>
     </nav>
   </footer>
 </body>

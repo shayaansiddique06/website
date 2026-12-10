@@ -25,11 +25,12 @@
 
 :root {
   color-scheme: light;
-  --paper: #fbfaf7;
-  --ink: #171821;
-  --muted: #5e5a53;
-  --rule: #d4d4d1;
-  --blue: #2442ac;
+  --paper: #ffffff;
+  --ink: #0b0b0b;
+  --muted: #5c5c5c;
+  --rule: #d6d6d6;
+  --blue: #0b0b0b;
+  --wash: #f1f1f1;
   --edge: clamp(20px, 6.65vw, 132px);
   --serif: "Cormorant Garamond", Georgia, serif;
   --sans: "IBM Plex Sans", system-ui, sans-serif;
@@ -40,9 +41,9 @@ body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.55 v
 h1, h2, h3, p { margin: 0; }
 h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1; }
 a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: .06em; }
-a:hover { color: var(--blue); }
+a:hover { color: var(--blue); text-decoration-thickness: .09em; }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 5px; }
-::selection { background: #dce2ff; color: var(--ink); }
+::selection { background: #d9d9d9; color: var(--ink); }
 [id] { scroll-margin-top: 27px; }
 .folio { margin-inline: var(--edge); }
 .skip { position: absolute; left: var(--edge); top: 10px; padding: 8px 12px; background: var(--paper); z-index: 2; }
@@ -86,6 +87,8 @@ a:hover { color: var(--blue); }
   line-height: .95;
   letter-spacing: -.058em;
   text-wrap: balance;
+  /* A white halo keeps the words clear of the graph behind them. */
+  text-shadow: 0 0 18px var(--paper), 0 0 10px var(--paper), 0 0 4px var(--paper);
 }
 .hero p {
   max-width: 45ch;
@@ -112,7 +115,7 @@ a:hover { color: var(--blue); }
   font-size: .9rem;
   text-decoration: none;
 }
-.hero__links a:hover { background: #e9ecf8; border-color: #828aae; }
+.hero__links a:hover { background: var(--wash); border-color: #8a8a8a; }
 .hero__links .hero__primary { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .hero__links .hero__primary:hover { background: var(--blue); border-color: var(--blue); }
 .hero__down {
@@ -205,8 +208,19 @@ summary:hover { color: var(--blue); }
   height: 44px;
   border-radius: 4px;
 }
-.footer__social a:hover { background: #e9ecf8; }
+.footer__social a:hover { background: var(--wash); }
 .footer__social img { display: block; object-fit: contain; }
+.footer__legal { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px clamp(14px, 2vw, 28px); }
+.footer__legal a { font-size: .87rem; color: var(--muted); text-decoration: none; padding-block: 12px; }
+.footer__legal a:hover { color: var(--ink); text-decoration: underline; }
+
+/* The graph is drawn first; the words come in when it has crossed the page (site/field.js). */
+.hero.is-drawing .hero__copy,
+.hero.is-drawing .hero__down { opacity: 0; transform: translateY(10px); }
+.hero__copy, .hero__down { transition: opacity .9s ease, transform .9s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .hero__copy, .hero__down { transition: none; }
+}
 
 @media (max-width: 920px) {
   .hero h1 { max-width: 17ch; margin-inline: auto; font-size: clamp(3.5rem, 8.8vw, 5.5rem); }
@@ -217,6 +231,8 @@ summary:hover { color: var(--blue); }
 }
 
 @media (max-width: 550px) {
+  .footer { flex-direction: column; align-items: flex-start; }
+  .footer__legal { justify-content: flex-start; }
   .masthead { flex-direction: column; justify-content: center; padding-block: 15px 10px; }
   .masthead nav a { padding-block: 3px; }
   .hero { min-height: min(685px, max(580px, calc(100svh - 115px))); padding-block: 106px 134px; }
