@@ -44,7 +44,8 @@
       <a class="hero__down" href="#research" aria-label="Scroll to our research">↓</a>
     </section>
 
-    <section class="mr-doors folio" id="research" aria-label="Our research">
+    <section class="mr-doors folio" id="research" aria-labelledby="research-label">
+      <h2 class="mr-doors-label" id="research-label">Research</h2>
       <div class="mr-doors-grid">
         <a href="https://arxiv.org/abs/2609.25011" class="mr-door-card" data-default-mark="↗">
           <div class="mr-door-top" aria-hidden="true">
@@ -52,7 +53,7 @@
             <span class="mr-door-mark">↗</span>
           </div>
           <h2 class="mr-door-title">The Erdős–Mollin–Walsh conjecture, verified below 10<sup>14</sup></h2>
-          <p class="mr-door-body">A kernel-certified verification. arXiv 2609.25011.</p>
+          <p class="mr-door-body">Can three numbers in a row all be powerful? Erdős bet never. We prove none exist below 10<sup>14</sup>, the first check of this conjecture made end to end by a proof kernel.</p>
         </a>
 
         <a href="https://arxiv.org/abs/2609.22380" class="mr-door-card" data-default-mark="↗">
@@ -61,7 +62,7 @@
             <span class="mr-door-mark">↗</span>
           </div>
           <h2 class="mr-door-title">Gardam’s Ã₂ lattice does not have unique products</h2>
-          <p class="mr-door-body">A machine-checked proof. arXiv 2609.22380.</p>
+          <p class="mr-door-body">Announced in 2021 as a new candidate against Kaplansky’s zero-divisor conjecture. We give a proof checked by Lean: two sets of 32 and 28 elements whose 896 products all repeat.</p>
         </a>
 
         <a href="https://arxiv.org/abs/2609.22298" class="mr-door-card" data-default-mark="↗">
@@ -70,7 +71,7 @@
             <span class="mr-door-mark">↗</span>
           </div>
           <h2 class="mr-door-title">When number sequences meet: Erdős problem 414</h2>
-          <p class="mr-door-body">Kernel-checked frontier certificates: every pair of starting numbers below 100 million meets. arXiv 2609.22298.</p>
+          <p class="mr-door-body">Add a number’s count of divisors to it, and repeat. Do any two starting points always meet? Lean certifies yes for every pair below 100 million.</p>
         </a>
 
         <a href="https://arxiv.org/abs/2608.17880" class="mr-door-card" data-default-mark="↗">
@@ -79,7 +80,7 @@
             <span class="mr-door-mark">↗</span>
           </div>
           <h2 class="mr-door-title">An exclusion certificate for Erdős problem 647</h2>
-          <p class="mr-door-body">Kernel-checked. arXiv 2608.17880.</p>
+          <p class="mr-door-body">Earlier searches went further but outside any proof kernel. We prove no solution exists up to one billion, replaying 6,685,922 factorization witnesses in Lean.</p>
         </a>
 
         <a href="https://arxiv.org/abs/2607.26413" class="mr-door-card" data-default-mark="↗">
@@ -88,7 +89,7 @@
             <span class="mr-door-mark">↗</span>
           </div>
           <h2 class="mr-door-title">The minimum Kochen–Specker bound: its geometric half</h2>
-          <p class="mr-door-body">Machine-checked certificates. arXiv 2607.26413.</p>
+          <p class="mr-door-body">The best bound, 24 vectors, rested on a solver that leaves no proof behind. We certify the 180 graphs of its blocking lists exactly, with a checker proved sound in Lean.</p>
         </a>
 
         <a href="https://arxiv.org/abs/2607.25628" class="mr-door-card" data-default-mark="↗">
@@ -97,7 +98,7 @@
             <span class="mr-door-mark">↗</span>
           </div>
           <h2 class="mr-door-title">Exclusions for the Erdős–Selfridge odd covering problem</h2>
-          <p class="mr-door-body">Kernel-checked. arXiv 2607.25628.</p>
+          <p class="mr-door-body">Can the integers be covered by congruences with distinct odd moduli? Nobody knows. Lean proves any such covering needs moduli whose lcm exceeds 10,000.</p>
         </a>
 
         <a href="https://huggingface.co/datasets/cat-searcher/minif2f-lean4/discussions/2" class="mr-door-card" data-default-mark="↗">
@@ -106,7 +107,7 @@
             <span class="mr-door-mark">↗</span>
           </div>
           <h2 class="mr-door-title">Auditing miniF2F</h2>
-          <p class="mr-door-body">A faithfulness audit of the benchmark.</p>
+          <p class="mr-door-body">We read all 488 Lean statements against their problems. 23 ask something else: some true for trivial reasons, some missing half the claim.</p>
         </a>
 
         <a href="https://github.com/roozbeh-mohit/miniF2F_v2/issues/2" class="mr-door-card" data-default-mark="↗">
@@ -115,7 +116,7 @@
             <span class="mr-door-mark">↗</span>
           </div>
           <h2 class="mr-door-title">Auditing miniF2F-v2</h2>
-          <p class="mr-door-body">A faithfulness audit of the benchmark.</p>
+          <p class="mr-door-body">The expert-corrected version still has 23 statements that miss their problem, and for 8 of them the correction introduced the error.</p>
         </a>
 
         <a href="https://huggingface.co/datasets/PAug/ProofNetSharp/discussions/2" class="mr-door-card" data-default-mark="↗">
@@ -124,7 +125,7 @@
             <span class="mr-door-mark">↗</span>
           </div>
           <h2 class="mr-door-title">Auditing ProofNet#</h2>
-          <p class="mr-door-body">A faithfulness audit of the benchmark.</p>
+          <p class="mr-door-body">30 of 371 textbook exercises are formalized so that the Lean no longer says what the exercise asks.</p>
         </a>
 
         <a href="https://github.com/ibrahimmian36/proofnetverif-audit" class="mr-door-card" data-default-mark="↗">
@@ -133,7 +134,7 @@
             <span class="mr-door-mark">↗</span>
           </div>
           <h2 class="mr-door-title">Auditing ProofNetVerif</h2>
-          <p class="mr-door-body">A faithfulness audit of the benchmark.</p>
+          <p class="mr-door-body">In the 2,300-row validation split, 10 reference formalizations are wrong and 33 predictions labeled correct are not.</p>
         </a>
 
         <a href="https://github.com/ibrahimmian36/putnambench-audit" class="mr-door-card" data-default-mark="↗">
@@ -142,7 +143,7 @@
             <span class="mr-door-mark">↗</span>
           </div>
           <h2 class="mr-door-title">Auditing PutnamBench</h2>
-          <p class="mr-door-body">A faithfulness audit of the benchmark.</p>
+          <p class="mr-door-body">All 672 Putnam problems checked: 15 places where the Lean and the problem disagree. Two have since been fixed upstream.</p>
         </a>
 
         <a href="https://github.com/ibrahimmian36/clever-audit" class="mr-door-card" data-default-mark="↗">
@@ -151,7 +152,7 @@
             <span class="mr-door-mark">↗</span>
           </div>
           <h2 class="mr-door-title">Auditing CLEVER</h2>
-          <p class="mr-door-body">A faithfulness audit of the benchmark.</p>
+          <p class="mr-door-body">Seven specifications miss their docstrings. Five are met by a function that returns a constant, and Lean proves it.</p>
         </a>
 
         <a href="https://github.com/ibrahimmian36/arc-agi-3-audit" class="mr-door-card" data-default-mark="↗">
@@ -160,7 +161,7 @@
             <span class="mr-door-mark">↗</span>
           </div>
           <h2 class="mr-door-title">Auditing ARC-AGI-3</h2>
-          <p class="mr-door-body">The public benchmark’s human baselines, scoring rule, and environments.</p>
+          <p class="mr-door-body">The public harness’s own reset after a game over spends the agent’s action budget. We also rebuild 165 of the 183 human baselines from the released replays.</p>
         </a>
       </div>
     </section>

@@ -43,6 +43,9 @@
   letter-spacing: -.037em;
 }
 
+/* On these pages the line under the title runs from margin to margin. */
+:is(.yolo-page, .careers-page, .apply-page, .fellowship-page) .interior__intro > p { max-width: none; }
+
 /* The text column fills the right side of each section; the type grows with the screen so a
    wide window reads as a page, not a strip down the left. */
 .interior__prose { max-width: 72ch; font-size: clamp(1rem, .85rem + .4vw, 1.25rem); line-height: 1.6; }

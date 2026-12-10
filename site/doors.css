@@ -24,6 +24,14 @@
 }
 
 .mr-doors { padding-block: clamp(56px, 7vw, 96px); }
+/* The small heading over the boxes. */
+.mr-doors-label {
+  margin-bottom: 16px;
+  font: 400 12px/1.4 var(--doors-mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
 .mr-doors-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -71,10 +79,10 @@
   align-self: start;
 }
 .mr-door-body {
-  font-size: 13.5px;
+  font-size: 14.5px;
   font-weight: 300;
-  line-height: 1.62;
-  color: var(--muted);
+  line-height: 1.6;
+  color: #3d3d3d;
 }
 
 @media (max-width: 1080px) {

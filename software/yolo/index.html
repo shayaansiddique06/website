@@ -3,12 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="YOLO, a Mac app for reviewing and controlling coding-agent actions.">
+  <meta name="description" content="YOLO for Mac lets your coding agent run the tests, blocks it from reading your keys, and asks you before a force push. Join the waitlist.">
   <title>YOLO · Millennium Research</title>
   <link rel="canonical" href="https://www.millenniumresearch.ai/software/yolo/">
   <link rel="icon" href="/site/icon.png" type="image/png">
   <link rel="stylesheet" href="/site/home.css">
   <link rel="stylesheet" href="/site/inner.css">
+  <link rel="stylesheet" href="/site/yolo-page.css">
+  <script src="/site/waitlist.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -23,56 +25,51 @@
   <main class="folio interior yolo-page" id="main">
     <header class="interior__intro">
       <h1>YOLO</h1>
-      <p>A Mac app for reviewing and controlling coding-agent actions. YOLO lets your coding agent run the tests, blocks it from reading your keys, and asks you before a force push.</p>
-    </header>
+      <p>YOLO for Mac lets your coding agent run the tests, blocks it from reading your keys, and asks you before a force push.</p>
 
-    <section class="interior__section" aria-labelledby="does">
-      <h2 id="does">What it does</h2>
-      <ul class="feature-list">
-        <li>
-          <h3>Approvals</h3>
-          <p>With routine approvals on, YOLO lets the agent run your project’s tests without asking you each time.</p>
-        </li>
-        <li>
-          <h3>Key protection</h3>
-          <p>When the agent asks to open a file such as <code>.env</code>, YOLO blocks the read and records the request. In supported sessions it also protects SSH keys and cloud credentials.</p>
-        </li>
-        <li>
-          <h3>Needs you</h3>
-          <p>A risky step, such as <code>git push --force</code>, waits for your approval.</p>
-        </li>
-        <li>
-          <h3>Review and undo</h3>
-          <p>See what changed, and undo an edit if the file still matches the version YOLO recorded.</p>
-        </li>
-        <li>
-          <h3>Chat handoff</h3>
-          <p>A planner’s next prompt goes back to the chat you paired. You choose which chats can exchange replies.</p>
-        </li>
-        <li>
-          <h3>Skill check</h3>
-          <p>Spot hidden instructions in a GitHub skill before your agent uses it.</p>
-        </li>
-        <li>
-          <h3>Spending</h3>
-          <p>Pause new turns when you reach your limit.</p>
-        </li>
-      </ul>
-    </section>
+      <!-- The same waitlist as /yolo/: the same endpoint, fields and messages. -->
+      <div class="yolo-join">
+        <form class="join" method="post" action="https://dhwpmfcxmvignksdsssk.supabase.co/functions/v1/waitlist">
+          <label class="vh" for="yolo-email">Email address</label>
+          <div class="join__row">
+            <input class="join__input" id="yolo-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Email address" required aria-describedby="yolo-err">
+            <button type="submit" data-busy="Joining…">Join the waitlist</button>
+          </div>
+          <div class="hp" aria-hidden="true"><label>Leave this empty <textarea name="comment" tabindex="-1" autocomplete="off" rows="1"></textarea></label></div>
+          <p class="join__err" id="yolo-err" role="alert" hidden></p>
+        </form>
+        <div class="join__done" role="status" tabindex="-1" hidden>
+          <p class="join__title">You’re on the list.</p>
+          <p>We’ll send one email to <b data-email>your address</b> when YOLO opens up.</p>
+        </div>
+        <p class="join__facts">Apple silicon · macOS 14 or later · <a href="/yolo/privacy/">Waitlist privacy</a></p>
+      </div>
+    </header>
 
     <section class="interior__section" aria-labelledby="works">
       <h2 id="works">Works with</h2>
-      <div class="interior__prose">
-        <p>Claude Code, Codex, Antigravity and GitHub Copilot, on the desktop and in the terminal; Grok Build as a planner in the terminal; and paired browser chats in Google Chrome and Safari.</p>
-      </div>
+      <ul class="logo-grid">
+        <li><svg aria-hidden="true" focusable="false"><use href="/site/agents.svg#agent-claudecode"/></svg><span>Claude Code</span></li>
+        <li><svg aria-hidden="true" focusable="false"><use href="/site/agents.svg#agent-codex"/></svg><span>Codex</span></li>
+        <li><svg aria-hidden="true" focusable="false"><use href="/site/agents.svg#agent-antigravity"/></svg><span>Antigravity</span></li>
+        <li><svg aria-hidden="true" focusable="false"><use href="/site/agents.svg#agent-githubcopilot"/></svg><span>GitHub Copilot</span></li>
+        <li><svg aria-hidden="true" focusable="false"><use href="/site/agents.svg#agent-grok"/></svg><span>Grok Build</span></li>
+        <li><svg aria-hidden="true" focusable="false"><use href="/site/agents.svg#agent-googlechrome"/></svg><span>Chrome</span></li>
+        <li><svg aria-hidden="true" focusable="false"><use href="/site/agents.svg#agent-safari"/></svg><span>Safari</span></li>
+      </ul>
     </section>
 
-    <section class="interior__section" aria-labelledby="get">
-      <h2 id="get">Get YOLO</h2>
-      <div class="interior__prose">
-        <p>YOLO for Mac is opening through a waitlist.</p>
-        <p><a href="/yolo/">Join the waitlist <span aria-hidden="true">↗</span></a></p>
-      </div>
+    <section class="interior__section" aria-labelledby="does">
+      <h2 id="does">What it does</h2>
+      <ul class="feature-list feature-list--short">
+        <li><h3>Approvals</h3><p>Your tests run without a prompt.</p></li>
+        <li><h3>Key protection</h3><p>Blocks reads of your keys.</p></li>
+        <li><h3>Needs you</h3><p>Risky steps wait for you.</p></li>
+        <li><h3>Review and undo</h3><p>See what changed. Take back an edit.</p></li>
+        <li><h3>Chat handoff</h3><p>Keep the work in one chat.</p></li>
+        <li><h3>Skill check</h3><p>Spot hidden instructions in a skill.</p></li>
+        <li><h3>Spending</h3><p>Pause new turns at your limit.</p></li>
+      </ul>
     </section>
   </main>
   <footer class="folio footer">
