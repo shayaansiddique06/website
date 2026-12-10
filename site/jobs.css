@@ -1,7 +1,5 @@
-.career-roles {
-  padding-block: clamp(25px, 4vw, 48px) clamp(31px, 5vw, 63px);
-  border-top: 1px solid var(--rule);
-}
+/* The roles sit straight under the intro, with no title over them. */
+.career-roles { padding-block: 0 clamp(56px, 7vw, 100px); }
 .career-roles > h2, .career-role-detail h2 {
   font-size: clamp(2.25rem, 5vw, 4.15rem);
   letter-spacing: -.037em;
@@ -15,9 +13,9 @@
 .career-role-row {
   display: grid;
   grid-template-columns: 32px minmax(0, 1fr) auto;
-  gap: 16px;
+  gap: 20px;
   align-items: baseline;
-  padding: 24px 14px;
+  padding: 30px 18px;
   border-bottom: 1px solid var(--rule);
   border-radius: 2px;
   text-decoration: none;
@@ -26,23 +24,22 @@
 .career-role-row:is(:hover, :focus-visible) { background: var(--doors-tint); }
 .career-role-row:focus-visible { outline-offset: -2px; }
 .career-role-row h3 {
-  font: 400 clamp(22px, 2.2vw, 34px)/1.14 var(--doors-serif);
+  font: 400 clamp(26px, 2.5vw, 38px)/1.12 var(--serif);
   letter-spacing: -.015em;
   color: var(--ink);
 }
 .career-role-summary {
   grid-column: 2 / 3;
-  margin: 2px 0 0;
-  font-size: clamp(.95rem, .85rem + .25vw, 1.08rem);
+  margin: 8px 0 0;
+  font-size: clamp(1.12rem, 1rem + .3vw, 1.3rem);
   color: var(--muted);
 }
 .career-role-mark, .career-role-status {
-  font: 400 11.5px/1.5 var(--doors-mono);
-  letter-spacing: .1em;
+  font: 400 1.02rem/1.4 var(--serif);
+  letter-spacing: .03em;
   color: var(--blue);
 }
-.career-role-mark { font-size: 16px; }
-.career-role-status { text-transform: uppercase; }
+.career-role-mark { font-size: 1.2rem; }
 .career-role-detail:not(:target) { display: none; }
 .career-role-detail:target {
   animation: career-fade-up .45s cubic-bezier(.16, 1, .3, 1) both;

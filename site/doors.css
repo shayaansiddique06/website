@@ -1,36 +1,17 @@
-@font-face {
-  font-family: "Source Serif 4";
-  src: url("fonts/doors-serif.woff2") format("woff2");
-  font-weight: 300 600;
-  font-display: swap;
-}
-@font-face {
-  font-family: "IBM Plex Sans";
-  src: url("fonts/doors-sans-light.woff2") format("woff2");
-  font-weight: 300;
-  font-display: swap;
-}
-@font-face {
-  font-family: "IBM Plex Mono";
-  src: url("/yolo/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
-
 :root {
   --doors-tint: #f3f3f3;
-  --doors-serif: "Source Serif 4", Georgia, serif;
-  --doors-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --doors-serif: var(--serif);
+  --doors-mono: var(--serif);
 }
 
 .mr-doors { padding-block: clamp(56px, 7vw, 96px); }
-/* The small heading over the boxes. */
+/* The heading over the boxes, centred. */
 .mr-doors-label {
-  margin-bottom: 16px;
-  font: 400 12px/1.4 var(--doors-mono);
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--muted);
+  margin-bottom: clamp(30px, 3.4vw, 48px);
+  font: 400 clamp(2rem, 3vw, 2.75rem)/1.1 var(--serif);
+  letter-spacing: -.02em;
+  text-align: center;
+  color: var(--ink);
 }
 .mr-doors-grid {
   display: grid;
@@ -42,9 +23,9 @@
 .mr-door-card {
   display: grid;
   grid-template-rows: auto 1fr auto;
-  gap: 26px;
-  min-height: 256px;
-  padding: 24px 22px 22px;
+  gap: 24px;
+  min-height: 290px;
+  padding: 30px 28px 30px;
   background: var(--paper);
   border-right: 1px solid var(--rule);
   border-bottom: 1px solid var(--rule);
@@ -60,8 +41,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font: 400 11px/1.55 var(--doors-mono);
-  letter-spacing: .1em;
+  font: 400 1rem/1.4 var(--serif);
+  letter-spacing: .04em;
   color: var(--muted);
 }
 .mr-door-mark {
@@ -73,15 +54,14 @@
   transform: translateX(2px);
 }
 .mr-door-title {
-  font: 400 clamp(22px, 1.9vw, 27px)/1.14 var(--doors-serif);
+  font: 400 clamp(26px, 2.2vw, 32px)/1.12 var(--serif);
   letter-spacing: -.018em;
   color: var(--ink);
   align-self: start;
 }
 .mr-door-body {
-  font-size: 14.5px;
-  font-weight: 300;
-  line-height: 1.6;
+  font-size: 1.12rem;
+  line-height: 1.5;
   color: #3d3d3d;
 }
 

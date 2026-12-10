@@ -15,26 +15,26 @@
 }
 
 .interior__intro > p {
-  margin-top: 17px;
+  margin-top: clamp(22px, 2.4vw, 32px);
   max-width: 54ch;
-  font-size: clamp(1.15rem, 2vw, 1.54rem);
+  font-size: clamp(1.35rem, 2.3vw, 1.85rem);
   color: var(--muted);
 }
 
 .interior__local-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: .35em 1.5em;
-  margin-top: 1.45rem;
+  gap: .6em 1.8em;
+  margin-top: 2rem;
   color: var(--blue);
-  font-size: .92rem;
+  font-size: 1.12rem;
 }
 
 .interior__section {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
-  gap: 17px clamp(32px, 5vw, 100px);
-  padding-block: clamp(25px, 4vw, 48px) clamp(31px, 5vw, 63px);
+  gap: 24px clamp(32px, 5vw, 100px);
+  padding-block: clamp(36px, 4.5vw, 64px) clamp(40px, 5vw, 72px);
   border-top: 1px solid var(--rule);
 }
 
@@ -48,11 +48,11 @@
 
 /* The text column fills the right side of each section; the type grows with the screen so a
    wide window reads as a page, not a strip down the left. */
-.interior__prose { max-width: 72ch; font-size: clamp(1rem, .85rem + .4vw, 1.25rem); line-height: 1.6; }
-.interior__prose > p + p { margin-top: .75em; }
+.interior__prose { max-width: 72ch; font-size: clamp(1.2rem, 1rem + .45vw, 1.5rem); line-height: 1.55; }
+.interior__prose > p + p { margin-top: 1em; }
 .interior__prose a { color: var(--blue); }
 .interior__prose code { font-size: .86em; }
-.interior__prose strong { font-weight: 500; color: var(--ink); }
+.interior__prose strong { font-weight: 600; color: var(--ink); }
 .interior .record { padding-bottom: clamp(47px, 7vw, 92px); }
 .role-list { list-style: none; padding: 0; margin: 0; }
 .role-list li + li { border-top: 1px solid var(--rule); margin-top: 19px; padding-top: 22px; }
@@ -68,9 +68,9 @@
   padding: 0;
   list-style: none;
 }
-.feature-list li { padding-top: 14px; border-top: 1px solid var(--ink); }
-.feature-list h3 { font: 500 clamp(1rem, .9rem + .3vw, 1.2rem)/1.3 var(--sans); }
-.feature-list p { margin-top: 6px; color: var(--muted); font-size: clamp(.95rem, .85rem + .25vw, 1.08rem); line-height: 1.55; }
+.feature-list li { padding-top: 18px; border-top: 1px solid var(--ink); }
+.feature-list h3 { font: 600 clamp(1.2rem, 1.05rem + .35vw, 1.45rem)/1.25 var(--serif); }
+.feature-list p { margin-top: 8px; color: var(--muted); font-size: clamp(1.12rem, 1rem + .3vw, 1.3rem); line-height: 1.5; }
 .feature-list code { font-size: .88em; }
 
 /* The research archive: heading on the left, the lists across the right, like the other pages. */
@@ -82,12 +82,38 @@
 }
 .research-page .record > * { grid-column: 2; }
 .research-page .record > .section-heading { grid-column: 1; grid-row: 1 / span 4; align-self: start; }
-.research-page .index a { font-size: clamp(1.17rem, 1rem + .45vw, 1.45rem); padding-block: 13px; }
+.research-page .index a { font-size: clamp(1.17rem, 1rem + .45vw, 1.45rem); padding-block: 17px; }
 .research-page .feature__heading, .research-page .feature__body { max-width: 34rem; }
 .research-page .feature__body > p { max-width: 52ch; }
 
+/* Fellowship: what would have been sections, set as two large statements, and a button. */
+.statements {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 36px clamp(32px, 5vw, 100px);
+  padding-block: clamp(40px, 5vw, 72px) clamp(56px, 7vw, 100px);
+  border-top: 1px solid var(--rule);
+}
+.statement, .statement > p { font: 400 clamp(1.6rem, 2.5vw, 2.45rem)/1.25 var(--serif); letter-spacing: -.012em; }
+.statement .button { margin-top: clamp(24px, 2.6vw, 34px); }
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding-inline: 26px;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 600 1.15rem/1 var(--serif);
+  letter-spacing: 0;
+  text-decoration: none;
+}
+.button:hover { background: #333; color: var(--paper); }
+
 @media (max-width: 660px) {
   .interior__section { grid-template-columns: minmax(0, 1fr); }
+  .statements { grid-template-columns: minmax(0, 1fr); }
   .research-page .record { grid-template-columns: minmax(0, 1fr); }
   .research-page .record > *, .research-page .record > .section-heading { grid-column: 1; grid-row: auto; }
 }

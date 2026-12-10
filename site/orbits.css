@@ -15,9 +15,9 @@
 
 .orbit-plate figcaption {
   max-inline-size: 55ch;
-  margin-block-start: .7rem;
+  margin-block-start: 1rem;
   color: var(--muted, #595952);
-  font: .8rem/1.5 var(--sans, system-ui, sans-serif);
+  font: 1rem/1.5 var(--serif, Georgia, serif);
   text-wrap: pretty;
 }
 

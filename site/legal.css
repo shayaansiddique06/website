@@ -2,13 +2,13 @@
    that stays in view, the text across the right, in the same black-and-white layout as the
    other pages. Only the layout lives here; the words are in each page. */
 
-.legal-page .updated { margin-top: 14px; color: var(--muted); font-size: .95rem; }
+.legal-page .updated { margin-top: 18px; color: var(--muted); font-size: 1.15rem; }
 
 .legal {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
-  gap: 17px clamp(32px, 5vw, 100px);
-  padding-block: clamp(25px, 4vw, 48px) clamp(42px, 6vw, 78px);
+  gap: 28px clamp(32px, 5vw, 100px);
+  padding-block: clamp(36px, 4.5vw, 64px) clamp(56px, 7vw, 100px);
   border-top: 1px solid var(--rule);
 }
 
@@ -17,7 +17,7 @@
 .legal__toc li { border-bottom: 1px solid var(--rule); }
 .legal__toc a {
   display: block;
-  padding-block: 10px;
+  padding-block: 13px;
   font: 400 clamp(1.15rem, 1rem + .4vw, 1.4rem)/1.25 var(--serif);
   text-decoration: none;
 }
@@ -25,8 +25,8 @@
 
 .legal__body {
   max-width: 76ch;
-  font-size: clamp(1rem, .85rem + .4vw, 1.2rem);
-  line-height: 1.65;
+  font-size: clamp(1.18rem, 1rem + .45vw, 1.42rem);
+  line-height: 1.6;
 }
 .legal__body h2 {
   margin: 2.1em 0 .55em;
@@ -50,10 +50,8 @@
 .legal__body th {
   border-top: 1px solid var(--ink);
   color: var(--muted);
-  font-size: .78em;
-  font-weight: 500;
-  letter-spacing: .04em;
-  text-transform: uppercase;
+  font-size: .9em;
+  font-weight: 600;
 }
 
 @media (max-width: 660px) {
@@ -69,8 +67,7 @@
     content: attr(data-label);
     display: block;
     color: var(--muted);
-    font-size: .78em;
-    letter-spacing: .04em;
-    text-transform: uppercase;
+    font-size: .9em;
+    font-weight: 600;
   }
 }

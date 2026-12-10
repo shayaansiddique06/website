@@ -211,10 +211,9 @@ async function handle(req: Request): Promise<Response> {
   const website = link(text(form.get("website"), 300));
   const why = text(form.get("why"), 4000);
   const extra = text(form.get("extra"), 4000);
-  const consent = form.get("consent") === "yes";
   const resume = form.get("resume");
 
-  if (!name || !email || !why || !consent || !(resume instanceof File)) {
+  if (!name || !email || !why || !(resume instanceof File)) {
     return reply(req, allowed, role, { ok: false, error: "missing", status: 400 });
   }
   const ext = (resume.name.split(".").pop() ?? "").toLowerCase();
