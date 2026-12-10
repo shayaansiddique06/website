@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Papers, benchmark audits, and tools from Millennium Research.">
+  <title>Research · Millennium Research</title>
+  <link rel="canonical" href="https://www.millenniumresearch.ai/research/">
+  <link rel="icon" href="/site/icon.png" type="image/png">
+  <link rel="stylesheet" href="/site/home.css">
+  <link rel="stylesheet" href="/site/inner.css">
+  <link rel="stylesheet" href="/site/orbits.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead folio">
+    <a class="masthead__name" href="/">Millennium Research</a>
+    <nav aria-label="Main">
+      <a href="/research/" aria-current="page">Research</a>
+      <a href="/lab/">Lab</a>
+      <a href="/careers/">Careers</a>
+    </nav>
+  </header>
+  <main class="folio interior research-page" id="main">
+    <header class="interior__intro">
+      <h1>Research</h1>
+      <p>Read our proofs, reproduce our checks, and explore our tools.</p>
+      <nav class="interior__local-nav" aria-label="On this page">
+        <a href="#feature-title">Featured paper</a>
+        <a href="#papers">Publications</a>
+        <a href="#audits">Audits</a>
+        <a href="#tools">Tools</a>
+      </nav>
+    </header>
+
+    <article class="feature" aria-labelledby="feature-title">
+      <div class="feature__heading">
+        <p class="metadata">Erdős problem 414 <span aria-hidden="true">·</span> <time datetime="2026-09-14">September 2026</time></p>
+        <h2 id="feature-title">When number sequences meet</h2>
+      </div>
+      <figure class="orbit-plate">
+        <picture>
+          <source media="(max-width: 580px)" srcset="/site/orbits-compact.png" width="680" height="520">
+          <img src="/site/orbits.png" width="1360" height="568" alt="Paths starting at 1 and 3 meet at 7. The path from 6 joins at 18. The paths from 11 and 16 meet at 21, then join the others at 38.">
+        </picture>
+        <figcaption><strong>Five starting values, one shared path.</strong> Each step adds the number of divisors of the current integer. Horizontal position gives its value.</figcaption>
+      </figure>
+      <div class="feature__body">
+        <p class="standfirst">Start with a positive integer, count its divisors, and add that count to the number. Repeat. Will two sequences started at different numbers ever share a value?</p>
+        <p>Using Lean, we checked that the answer is yes for every pair of starting numbers below 100 million. The general conjecture is still open.</p>
+        <div class="feature__links">
+          <a href="https://arxiv.org/abs/2609.22298">Read the paper <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/ibrahimmian36/hastatus">Lean source <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </article>
+
+    <section class="record" id="record" aria-labelledby="record-title">
+      <div class="section-heading">
+        <h2 id="record-title">Research archive</h2>
+      </div>
+      <h3 class="record__label" id="papers">Papers</h3>
+      <ul class="index">
+        <li><a href="https://arxiv.org/abs/2609.25011"><span class="entry-id">2609.25011</span> <span class="entry-title">A Kernel-Certified Verification of the Erdős–Mollin–Walsh Conjecture below 10¹⁴</span> <span class="arrow" aria-hidden="true">↗</span></a></li>
+        <li><a href="https://arxiv.org/abs/2609.22380"><span class="entry-id">2609.22380</span> <span class="entry-title">A Machine-Checked Proof that Gardam’s Ã₂ Lattice Does Not Have Unique Products</span> <span class="arrow" aria-hidden="true">↗</span></a></li>
+        <li><a href="https://arxiv.org/abs/2609.22298"><span class="entry-id">2609.22298</span> <span class="entry-title">Kernel-Checked Frontier Certificates for Erdős Problem 414</span> <span class="arrow" aria-hidden="true">↗</span></a></li>
+        <li><a href="https://arxiv.org/abs/2608.17880"><span class="entry-id">2608.17880</span> <span class="entry-title">A Kernel-Checked Exclusion Certificate for Erdős Problem 647</span> <span class="arrow" aria-hidden="true">↗</span></a></li>
+        <li><a href="https://arxiv.org/abs/2607.26413"><span class="entry-id">2607.26413</span> <span class="entry-title">Machine-Checked Certificates for the Geometric Half of the Minimum Kochen–Specker Bound</span> <span class="arrow" aria-hidden="true">↗</span></a></li>
+        <li><a href="https://arxiv.org/abs/2607.25628"><span class="entry-id">2607.25628</span> <span class="entry-title">Kernel-Checked Exclusions for the Erdős–Selfridge Odd Covering Problem</span> <span class="arrow" aria-hidden="true">↗</span></a></li>
+      </ul>
+      <div class="record__details">
+        <details id="audits" open>
+          <summary>Benchmark audits</summary>
+          <ul class="index index--audits">
+            <li><a href="https://huggingface.co/datasets/cat-searcher/minif2f-lean4/discussions/2"><span class="entry-title">miniF2F Faithfulness Audit</span> <span class="arrow" aria-hidden="true">↗</span></a></li>
+            <li><a href="https://github.com/roozbeh-mohit/miniF2F_v2/issues/2"><span class="entry-title">miniF2F-v2 Faithfulness Audit</span> <span class="arrow" aria-hidden="true">↗</span></a></li>
+            <li><a href="https://huggingface.co/datasets/PAug/ProofNetSharp/discussions/2"><span class="entry-title">ProofNet# Faithfulness Audit</span> <span class="arrow" aria-hidden="true">↗</span></a></li>
+            <li><a href="https://github.com/ibrahimmian36/proofnetverif-audit"><span class="entry-title">ProofNetVerif Faithfulness Audit</span> <span class="arrow" aria-hidden="true">↗</span></a></li>
+            <li><a href="https://github.com/ibrahimmian36/putnambench-audit"><span class="entry-title">PutnamBench Faithfulness Audit</span> <span class="arrow" aria-hidden="true">↗</span></a></li>
+            <li><a href="https://github.com/ibrahimmian36/clever-audit"><span class="entry-title">CLEVER Faithfulness Audit</span> <span class="arrow" aria-hidden="true">↗</span></a></li>
+            <li><a href="https://github.com/ibrahimmian36/arc-agi-3-audit"><span class="entry-title">Auditing the ARC-AGI-3 Public Benchmark: Human Baselines, Scoring Rule, and Environments</span> <span class="arrow" aria-hidden="true">↗</span></a></li>
+          </ul>
+        </details>
+        <details id="tools" open>
+          <summary>Tools</summary>
+          <ul class="index index--tools">
+            <li><a href="https://github.com/ibrahimmian36/leanscreen"><span>LeanScreen <span class="entry-caption">Flags discrepancies between mathematical claims and their Lean formalizations.</span></span> <span class="arrow" aria-hidden="true">↗</span></a></li>
+            <li><a href="/yolo/"><span>YOLO <span class="entry-caption">A Mac app for reviewing and controlling coding-agent actions.</span></span> <span class="arrow" aria-hidden="true">↗</span></a></li>
+          </ul>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="folio footer">
+    <p>© 2026 Millennium Research</p>
+    <nav class="footer__social" aria-label="Social links">
+      <a href="https://www.linkedin.com/company/millennium-research-ai/" aria-label="LinkedIn">
+        <img src="/site/linkedin.png" width="20" height="20" alt="">
+      </a>
+      <a href="https://github.com/Millennium-Research" aria-label="GitHub">
+        <img src="/site/github.png" width="20" height="20" alt="">
+      </a>
+    </nav>
+  </footer>
+</body>
+</html>
