@@ -27,9 +27,9 @@
 .mr-doors-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  border: 1px solid var(--rule);
-  background: var(--rule);
-  gap: 1px;
+  /* The lines are drawn by the cards, so a last row that is not full leaves no grey cell. */
+  border-top: 1px solid var(--rule);
+  border-left: 1px solid var(--rule);
 }
 .mr-door-card {
   display: grid;
@@ -38,6 +38,8 @@
   min-height: 256px;
   padding: 24px 22px 22px;
   background: var(--paper);
+  border-right: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
   text-decoration: none;
   transition: background .22s ease;
 }
@@ -74,10 +76,6 @@
   line-height: 1.62;
   color: var(--muted);
 }
-
-.mr-doors-more { margin-top: 16px; text-align: right; font-size: .92rem; }
-.mr-doors-more a { text-decoration: none; }
-.mr-doors-more a:hover { text-decoration: underline; }
 
 @media (max-width: 1080px) {
   .mr-doors-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
