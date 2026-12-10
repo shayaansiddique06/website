@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build and evaluate learning systems that reason about mathematics and produce machine-checkable results.">
+  <title>ML Engineer · Careers · Millennium Research</title>
+  <link rel="canonical" href="https://www.millenniumresearch.ai/careers/ml-engineer/">
+  <link rel="icon" href="/site/icon.png" type="image/png">
+  <link rel="stylesheet" href="/site/home.css">
+  <link rel="stylesheet" href="/site/inner.css">
+  <link rel="stylesheet" href="/site/apply.css">
+  <script src="/site/apply.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead folio">
+    <a class="masthead__name" href="/">Millennium Research</a>
+    <nav aria-label="Main">
+      <a href="/software/yolo/">YOLO</a>
+      <a href="/careers/" aria-current="page">Careers</a>
+      <a href="/fellowship/">Fellowship</a>
+    </nav>
+  </header>
+  <main class="folio interior apply-page" id="main">
+    <header class="interior__intro apply-role">
+      <a class="apply-back" href="/careers/">← All roles</a>
+      <h1>ML Engineer</h1>
+      <p>Train and evaluate models that write proofs. Work on reward design, data pipelines, evaluation harnesses, and inference with a proof checker in the loop.</p>
+    </header>
+
+    <section class="apply" aria-labelledby="apply-title">
+      <h2 id="apply-title">Apply</h2>
+      <form class="apply-form" action="https://dhwpmfcxmvignksdsssk.supabase.co/functions/v1/apply" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="role" value="ml-engineer">
+        <fieldset>
+          <legend class="apply-trap">About you</legend>
+          <div class="apply-pair">
+            <label>Full name <input type="text" name="name" autocomplete="name" maxlength="120" required></label>
+            <label>Email <input type="email" name="email" autocomplete="email" maxlength="254" required></label>
+          </div>
+          <div class="apply-pair">
+            <label>Phone <small>Optional</small> <input type="tel" name="phone" autocomplete="tel" maxlength="40"></label>
+            <label>Location <small>City and country</small> <input type="text" name="location" autocomplete="address-level2" maxlength="120"></label>
+          </div>
+          <div class="apply-pair">
+            <label>LinkedIn <small>Optional</small> <input type="text" name="linkedin" inputmode="url" maxlength="300" placeholder="linkedin.com/in/..."></label>
+            <label>GitHub <small>Optional</small> <input type="text" name="github" inputmode="url" maxlength="300" placeholder="github.com/..."></label>
+          </div>
+          <label>Website or portfolio <small>Optional</small> <input type="text" name="website" inputmode="url" maxlength="300"></label>
+        </fieldset>
+        <label>Resume <small>PDF or Word, up to 5 MB</small>
+          <input type="file" name="resume" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required>
+        </label>
+        <label>Why this role? <textarea name="why" maxlength="4000" required></textarea></label>
+        <label>Anything else we should know <small>Optional</small> <textarea name="extra" maxlength="4000"></textarea></label>
+        <div class="apply-trap" aria-hidden="true">
+          <label>Leave this empty <input type="text" name="company_website" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <label class="apply-consent"><input type="checkbox" name="consent" value="yes" required> <span>Millennium Research may use this application to consider me for this role. See the <a href="/privacy/">privacy notice</a>.</span></label>
+        <button type="submit">Send application</button>
+        <p class="apply-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="folio footer">
+    <p>© 2026 Millennium Research</p>
+    <nav class="footer__legal" aria-label="Legal">
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+      <a href="/cookies/">Cookies</a>
+      <a href="/security/">Security</a>
+    </nav>
+  </footer>
+</body>
+</html>
