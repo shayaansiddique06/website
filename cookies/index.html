@@ -36,6 +36,7 @@
     footer a { color: #8a8a86; text-decoration: none; }
     footer a:hover { color: #f2f2ee; }
     @media (max-width: 520px) { .page { padding: 24px 20px 40px; } h1 { font-size: 27px; margin-top: 36px; } body { font-size: 16px; } }
+    @media (max-width: 520px) { .scroll table, .scroll tbody, .scroll tr, .scroll td { display: block; width: 100%; } .scroll thead { display: none; } .scroll tr { padding: 12px 0; border-bottom: 1px solid #1f1f1d; } .scroll tr:first-child { border-top: 1px solid #1f1f1d; } .scroll td { border: 0; padding: 2px 0; } .scroll td::before { content: attr(data-label); display: block; color: #8a8a86; font: 400 11px/1.6 "IBM Plex Mono", ui-monospace, monospace; } }
   </style>
 </head>
 <body>
@@ -51,7 +52,7 @@
 <div class="scroll"><table>
 <thead><tr><th>Name</th><th>Set by</th><th>Purpose</th><th>Type</th><th>Duration</th></tr></thead>
 <tbody>
-<tr><td><code>__Host-yolo-session</code></td><td>YOLO accounts</td><td>Keeps you signed in.</td><td>Strictly necessary</td><td>1 day</td></tr>
+<tr><td data-label="Name"><code>__Host-yolo-session</code></td><td data-label="Set by">YOLO accounts</td><td data-label="Purpose">Keeps you signed in.</td><td data-label="Type">Strictly necessary</td><td data-label="Duration">1 day</td></tr>
 </tbody></table></div>
 <p>The main site (millenniumresearch.ai) and the YOLO waitlist set no cookies. We use no analytics cookies and no advertising cookies.</p>
 

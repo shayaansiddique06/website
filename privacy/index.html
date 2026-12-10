@@ -36,6 +36,7 @@
     footer a { color: #8a8a86; text-decoration: none; }
     footer a:hover { color: #f2f2ee; }
     @media (max-width: 520px) { .page { padding: 24px 20px 40px; } h1 { font-size: 27px; margin-top: 36px; } body { font-size: 16px; } }
+    @media (max-width: 520px) { .scroll table, .scroll tbody, .scroll tr, .scroll td { display: block; width: 100%; } .scroll thead { display: none; } .scroll tr { padding: 12px 0; border-bottom: 1px solid #1f1f1d; } .scroll tr:first-child { border-top: 1px solid #1f1f1d; } .scroll td { border: 0; padding: 2px 0; } .scroll td::before { content: attr(data-label); display: block; color: #8a8a86; font: 400 11px/1.6 "IBM Plex Mono", ui-monospace, monospace; } }
   </style>
 </head>
 <body>
@@ -70,14 +71,14 @@
 <div class="scroll"><table>
 <thead><tr><th>Provider</th><th>Purpose</th></tr></thead>
 <tbody>
-<tr><td>Vercel</td><td>Hosts the main site and keeps request logs.</td></tr>
-<tr><td>Supabase</td><td>Stores the YOLO waitlist.</td></tr>
-<tr><td>Resend</td><td>Sends the waitlist emails.</td></tr>
-<tr><td>Cloudflare</td><td>Receives only the domain part of a waitlist email, for a mail check.</td></tr>
-<tr><td>Render</td><td>Runs the YOLO accounts service and stores the account email.</td></tr>
-<tr><td>Google sign-in</td><td>Signs you in to YOLO accounts. We receive your email address.</td></tr>
-<tr><td>Stripe</td><td>Takes payment for YOLO Pro and handles card data.</td></tr>
-<tr><td>Google Workspace</td><td>Hosts our company email, including messages you send us.</td></tr>
+<tr><td data-label="Provider">Vercel</td><td data-label="Purpose">Hosts the main site and keeps request logs.</td></tr>
+<tr><td data-label="Provider">Supabase</td><td data-label="Purpose">Stores the YOLO waitlist.</td></tr>
+<tr><td data-label="Provider">Resend</td><td data-label="Purpose">Sends the waitlist emails.</td></tr>
+<tr><td data-label="Provider">Cloudflare</td><td data-label="Purpose">Receives only the domain part of a waitlist email, for a mail check.</td></tr>
+<tr><td data-label="Provider">Render</td><td data-label="Purpose">Runs the YOLO accounts service and stores the account email.</td></tr>
+<tr><td data-label="Provider">Google sign-in</td><td data-label="Purpose">Signs you in to YOLO accounts. We receive your email address.</td></tr>
+<tr><td data-label="Provider">Stripe</td><td data-label="Purpose">Takes payment for YOLO Pro and handles card data.</td></tr>
+<tr><td data-label="Provider">Google Workspace</td><td data-label="Purpose">Hosts our company email, including messages you send us.</td></tr>
 </tbody></table></div>
 
 <h2>6. International Transfers</h2>
