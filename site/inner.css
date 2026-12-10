@@ -46,6 +46,8 @@
 .interior__prose { max-width: 55ch; }
 .interior__prose > p + p { margin-top: .75em; }
 .interior__prose a { color: var(--blue); }
+.interior__prose code { font-size: .86em; }
+.interior__prose strong { font-weight: 500; color: var(--ink); }
 .interior .record { padding-bottom: clamp(47px, 7vw, 92px); }
 .role-list { list-style: none; padding: 0; margin: 0; }
 .role-list li + li { border-top: 1px solid var(--rule); margin-top: 19px; padding-top: 22px; }
