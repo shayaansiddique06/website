@@ -1,0 +1,5 @@
+Contact: mailto:security@millenniumresearch.ai
+Expires: 2027-12-10T00:00:00Z
+Preferred-Languages: en
+Policy: https://www.millenniumresearch.ai/security/
+Canonical: https://www.millenniumresearch.ai/.well-known/security.txt
