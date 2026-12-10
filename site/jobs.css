@@ -1,0 +1,76 @@
+.career-roles {
+  padding-block: clamp(25px, 4vw, 48px) clamp(31px, 5vw, 63px);
+  border-top: 1px solid var(--rule);
+}
+.career-roles > h2, .career-role-detail h2 {
+  margin-bottom: 20px;
+  font-size: clamp(2.25rem, 5vw, 4.15rem);
+  letter-spacing: -.037em;
+}
+.career-role-list {
+  max-width: 920px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ink);
+}
+.career-role-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: baseline;
+  padding: 24px 14px;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 2px;
+  text-decoration: none;
+  transition: background .18s ease;
+}
+.career-role-row:is(:hover, :focus-visible) { background: var(--doors-tint); }
+.career-role-row:focus-visible { outline-offset: -2px; }
+.career-role-row h3 {
+  font: 400 clamp(22px, 2vw, 28px)/1.14 var(--doors-serif);
+  letter-spacing: -.015em;
+  color: var(--ink);
+}
+.career-role-summary {
+  grid-column: 2 / 3;
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.career-role-mark, .career-role-status {
+  font: 400 11.5px/1.5 var(--doors-mono);
+  letter-spacing: .1em;
+  color: var(--blue);
+}
+.career-role-mark { font-size: 16px; }
+.career-role-status { text-transform: uppercase; }
+.career-role-detail:not(:target) { display: none; }
+.career-role-detail:target {
+  animation: career-fade-up .45s cubic-bezier(.16, 1, .3, 1) both;
+}
+.career-role-detail .career-back {
+  display: inline-block;
+  margin-bottom: 16px;
+}
+.career-role-detail .interior__prose { max-width: 63ch; }
+
+@keyframes career-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 460px) {
+  .career-role-row {
+    grid-template-columns: 17px minmax(0, 1fr) auto;
+    column-gap: 7px;
+    row-gap: 8px;
+    padding-inline: 10px;
+  }
+  .career-role-summary { grid-column: 2 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .career-role-row { transition: none; }
+  .career-role-detail:target { animation: none; }
+}

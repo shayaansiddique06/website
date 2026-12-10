@@ -1,0 +1,35 @@
+.orbit-plate {
+  min-width: 0;
+  margin: 0;
+}
+
+.orbit-plate picture,
+.orbit-plate img {
+  display: block;
+  width: 100%;
+}
+
+.orbit-plate img {
+  height: auto;
+}
+
+.orbit-plate figcaption {
+  max-inline-size: 55ch;
+  margin-block-start: .7rem;
+  color: var(--muted, #595952);
+  font: .8rem/1.5 var(--sans, system-ui, sans-serif);
+  text-wrap: pretty;
+}
+
+.orbit-plate figcaption strong {
+  color: var(--ink, #242322);
+  font-weight: 600;
+}
+
+@media (forced-colors: active) {
+  .orbit-plate picture {
+    padding: .5rem;
+    background: #f6f5f0;
+    forced-color-adjust: none;
+  }
+}

@@ -1,0 +1,44 @@
+.hero-field {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero-field::before {
+  position: absolute;
+  inset: 0;
+  background: url("./field.webp") center / 100% 100% no-repeat;
+  content: "";
+}
+
+.hero-field.is-rendered::before { display: none; }
+
+/* The static art scales independently of headline wraps and zoom. */
+.hero-field:not(.is-rendered) + .hero__copy::before {
+  position: absolute;
+  z-index: -1;
+  inset: -12px;
+  background: var(--paper);
+  box-shadow: 0 0 13px 10px var(--paper);
+  content: "";
+  pointer-events: none;
+}
+
+
+.hero-field canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 600px) {
+  .hero-field::before { background-image: url("./field-mobile.webp"); }
+}
+
+@media (forced-colors: active) {
+  .hero-field { display: none; }
+}

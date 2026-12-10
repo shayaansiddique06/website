@@ -1,6 +1,7 @@
 {
   "redirects": [
-    { "source": "/(team|contact|dataset|research|thesis|verification|leanscreen|millennium-research)(\\.html)?", "destination": "/", "permanent": false }
+    { "source": "/research.html", "destination": "/research/", "permanent": false },
+    { "source": "/(team|contact|dataset|thesis|verification|leanscreen|millennium-research)(\\.html)?", "destination": "/", "permanent": false }
   ],
   "headers": [
     {
