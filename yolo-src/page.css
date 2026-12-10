@@ -512,6 +512,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 .footer__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3) var(--s6); font-size: .875rem; color: var(--ink-3); }
 .footer__row a { display: inline-flex; align-items: center; gap: 6px; padding-block: var(--s2); }
 .footer__row a svg { width: 10px; height: 10px; transition: transform .28s var(--ease); }
+.footer__legal { display: flex; flex-wrap: wrap; gap: 0 var(--s5); }
 
 /* ---------- small laptop ---------- */
 @media (min-width: 1248px) {
