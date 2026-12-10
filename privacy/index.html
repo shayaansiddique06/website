@@ -6,63 +6,69 @@
   <meta name="color-scheme" content="dark">
   <meta name="description" content="How Millennium Research collects and uses personal data.">
   <link rel="canonical" href="https://www.millenniumresearch.ai/privacy/">
-  <title>Privacy policy · Millennium Research</title>
+  <title>Privacy Policy &middot; Millennium Research</title>
   <style>
-    @font-face { font-family: "IBM Plex Mono"; src: url("/yolo/fonts/ibm-plex-mono-latin-300-normal.woff2") format("woff2"); font-weight: 300; font-style: normal; font-display: swap; }
+    @font-face { font-family: "IBM Plex Sans"; src: url("/yolo/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+    @font-face { font-family: "IBM Plex Sans"; src: url("/yolo/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
     @font-face { font-family: "IBM Plex Mono"; src: url("/yolo/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
     * { box-sizing: border-box; }
-    body { margin: 0; background: #000000; color: #f2f2ee; font: 400 15px/1.7 "IBM Plex Mono", ui-monospace, monospace; }
-    a { color: #f2f2ee; text-underline-offset: .2em; text-decoration-color: #8a8a86; }
-    a:hover { color: #ffffff; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: #000; color: #f2f2ee; font: 400 16px/1.7 "IBM Plex Sans", system-ui, sans-serif; }
+    .page { max-width: 680px; margin: 0 auto; padding: 32px 24px 48px; }
+    a { color: #f2f2ee; text-decoration: underline; text-decoration-color: #8a8a86; text-underline-offset: .2em; }
+    a:hover { text-decoration-color: #f2f2ee; }
     a:focus-visible { outline: 2px solid #f2f2ee; outline-offset: 3px; }
-    header, main, footer { max-width: 46rem; margin: 0 auto; padding-left: clamp(20px, 4vw, 32px); padding-right: clamp(20px, 4vw, 32px); }
-    header { padding-top: clamp(18px, 4vw, 28px); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #8a8a86; }
-    header a { text-decoration: none; text-transform: none; letter-spacing: 0; font-size: 15px; }
-    main { padding-top: clamp(28px, 6vw, 56px); padding-bottom: 48px; }
-    h1 { margin: 0 0 8px; font-weight: 300; font-size: clamp(26px, 5vw, 38px); line-height: 1.2; letter-spacing: -.02em; }
-    h2 { margin: 40px 0 8px; font-weight: 400; font-size: 17px; line-height: 1.4; }
-    p, li { color: #c9c9c4; }
-    p { margin: 0 0 14px; }
-    ul { margin: 0 0 14px; padding-left: 1.3em; }
+    .top { font: 400 13px/1.4 "IBM Plex Mono", ui-monospace, monospace; text-decoration: none; color: #8a8a86; }
+    .top:hover { color: #f2f2ee; }
+    h1 { margin: 48px 0 8px; font-weight: 500; font-size: 32px; line-height: 1.2; letter-spacing: -.01em; }
+    h2 { margin: 40px 0 8px; font-weight: 500; font-size: 18px; line-height: 1.4; }
+    p { margin: 0 0 16px; }
+    ul { margin: 0 0 16px; padding-left: 1.25em; }
     li { margin-bottom: 6px; }
-    .meta { color: #8a8a86; font-size: 13px; }
-    table { width: 100%; border-collapse: collapse; margin: 0 0 14px; font-size: 13.5px; }
-    th, td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid #1f1f1d; color: #c9c9c4; }
-    th { color: #8a8a86; font-weight: 400; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
-    .scroll { overflow-x: auto; }
-    footer { padding-top: 20px; padding-bottom: 32px; border-top: 1px solid #1f1f1d; font-size: 11px; letter-spacing: .06em; color: #8a8a86; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
-    footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+    .updated { margin: 0 0 24px; color: #8a8a86; font-size: 14px; }
+    code { font: 400 .9em "IBM Plex Mono", ui-monospace, monospace; }
+    .scroll { overflow-x: auto; margin: 0 0 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    th, td { text-align: left; vertical-align: top; padding: 10px 16px 10px 0; border-bottom: 1px solid #1f1f1d; }
+    th { color: #8a8a86; font: 400 12px/1.4 "IBM Plex Mono", ui-monospace, monospace; border-top: 1px solid #1f1f1d; }
+    footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid #1f1f1d; color: #8a8a86; font: 400 12px/1.6 "IBM Plex Mono", ui-monospace, monospace; }
+    footer p { margin: 0 0 6px; }
     footer a { color: #8a8a86; text-decoration: none; }
     footer a:hover { color: #f2f2ee; }
+    @media (max-width: 520px) { .page { padding: 24px 20px 40px; } h1 { font-size: 27px; margin-top: 36px; } body { font-size: 16px; } }
   </style>
 </head>
 <body>
-<header><a href="/">&larr; Millennium Research</a></header>
+<div class="page">
+<a class="top" href="/">Millennium Research</a>
 <main>
-<h1>Privacy policy</h1>
-<p class="meta">Effective 2026-12-10</p>
-<h2>Who we are</h2>
-<p>Millennium Research, Inc. is a Delaware corporation. We are the controller of the personal data described here. This policy covers our website at millenniumresearch.ai, the YOLO waitlist, YOLO accounts, and emails people send us.</p>
+<h1>Privacy Policy</h1>
+<p class="updated">Last updated December 10, 2026</p>
+<h2>1. Introduction</h2>
+<p>Millennium Research, Inc. is a Delaware corporation. We are the controller of the personal data described in this policy.</p>
+<p>This policy covers our website at millenniumresearch.ai, the YOLO waitlist, YOLO accounts, and emails people send us.</p>
 
-<h2>What we collect</h2>
-<p><strong>Site visitors.</strong> The main site sets no cookies, loads no third-party scripts and has no forms. It is hosted by Vercel. Vercel keeps request logs (IP address, user agent and time) under its own policy.</p>
-<p><strong>The YOLO waitlist (<a href="/yolo">/yolo</a>).</strong> We collect your email address, the signup time, whether you confirmed, and, if present, the referring host and UTM tags. The full notice is at <a href="/yolo/privacy/">/yolo/privacy/</a>. In short: Supabase stores the list, Resend sends the emails, and Cloudflare is sent only the domain part of your email for a mail check. Rate-limit counters are salted hashes of network addresses and are deleted after two days. The waitlist uses no cookies.</p>
-<p><strong>YOLO accounts (the paid YOLO Pro pilot).</strong> The service runs on Render. We store your account email. You sign in with Google, and we receive your email address (we ask for the scopes <code>openid email</code> only). Payments go through Stripe, which handles card data. We never see full card numbers. The service sets one strictly necessary sign-in cookie (see the <a href="/cookies/">cookie notice</a>).</p>
-<p><strong>Emails you send us.</strong> We keep your message and your email address so we can reply.</p>
-<p><strong>Design partners and pilots.</strong> Data from design partners and pilots is covered by the signed pilot agreement, not by this policy.</p>
+<h2>2. Information We Collect</h2>
+<p><strong>Site visitors.</strong> The main site sets no cookies, loads no third-party scripts and has no forms. It is hosted by Vercel, which keeps request logs (IP address, user agent and time) under its own policy.</p>
+<p><strong>YOLO waitlist.</strong> We collect your email address, the signup time, whether you confirmed, and, if present, the referring host and UTM tags. The full notice is at <a href="/yolo/privacy/">/yolo/privacy/</a>. In short: Supabase stores the list, Resend sends the emails, and Cloudflare is sent only the domain part of your email for a mail check. Rate-limit counters are salted hashes of network addresses and are deleted after two days. The waitlist uses no cookies.</p>
+<p><strong>YOLO accounts (the paid YOLO Pro pilot).</strong> The service runs on Render. We store your account email. You sign in with Google, and we receive your email address; we request the scopes <code>openid email</code> only. Payments go through Stripe, which handles card data. We never see full card numbers. The service sets one strictly necessary sign-in cookie (see the <a href="/cookies/">Cookie Policy</a>).</p>
+<p><strong>Communications.</strong> If you email us, we keep your message and your email address so that we can reply.</p>
 
-<h2>Why we use it</h2>
+<h2>3. How We Use Information</h2>
 <ul>
 <li>To run the site and keep it secure (site visitors).</li>
 <li>To send the waitlist emails you asked for and to prevent abuse (waitlist).</li>
 <li>To create and run your account, sign you in and take payment (YOLO accounts).</li>
-<li>To answer your messages (email).</li>
+<li>To answer your messages (communications).</li>
 </ul>
-<p>Under GDPR and UK GDPR our legal bases are your request or contract with us, our legitimate interest in running and securing our services, and, where we ask, your consent.</p>
 
-<h2>Service providers</h2>
+<h2>4. Legal Bases (EEA and UK)</h2>
+<p>Under the GDPR and the UK GDPR, our legal bases are your request or contract with us, our legitimate interest in running and securing our services, and, where we ask, your consent.</p>
+
+<h2>5. Service Providers</h2>
+<p>We use the following providers to process personal data on our behalf.</p>
 <div class="scroll"><table>
-<thead><tr><th>Provider</th><th>Role</th></tr></thead>
+<thead><tr><th>Provider</th><th>Purpose</th></tr></thead>
 <tbody>
 <tr><td>Vercel</td><td>Hosts the main site and keeps request logs.</td></tr>
 <tr><td>Supabase</td><td>Stores the YOLO waitlist.</td></tr>
@@ -73,9 +79,11 @@
 <tr><td>Stripe</td><td>Takes payment for YOLO Pro and handles card data.</td></tr>
 <tr><td>Google Workspace</td><td>Hosts our company email, including messages you send us.</td></tr>
 </tbody></table></div>
-<p>We do not sell personal data. We do not share it for cross-context behavioural advertising.</p>
 
-<h2>How long we keep it</h2>
+<h2>6. International Transfers</h2>
+<p>We and our providers process data in the United States and may do so elsewhere. If you are in the EEA or the UK, your data is transferred to the United States.</p>
+
+<h2>7. Data Retention</h2>
 <ul>
 <li>Waitlist rate-limit counters: deleted after two days.</li>
 <li>Vercel request logs: kept under Vercel&rsquo;s own policy.</li>
@@ -83,25 +91,29 @@
 <li>Emails to us: kept as long as needed to answer you and keep a record of the exchange.</li>
 </ul>
 
-<h2>Your rights</h2>
-<p>If you are in the EU or UK, you can ask us for access to your data, correction, deletion, restriction, portability, and you can object to our use of it. If you are in California, you have the rights to know, to correct, to delete, and not to be discriminated against for using these rights. We do not sell or share personal data for cross-context advertising. To use a right, write to <a href="mailto:privacy@millenniumresearch.ai">privacy@millenniumresearch.ai</a>. We may need to confirm it is you. You can also complain to your data protection authority.</p>
+<h2>8. Your Rights (EEA and UK)</h2>
+<p>If you are in the EEA or the UK, you may ask us for access to your data, correction, deletion, restriction and portability, and you may object to our use of it. To exercise a right, write to <a href="mailto:privacy@millenniumresearch.ai">privacy@millenniumresearch.ai</a>. We may need to confirm your identity. You may also complain to your data protection authority.</p>
 
-<h2>Transfers to the US</h2>
-<p>We and our providers process data in the United States and may do so elsewhere. If you are in the EU or UK, your data is transferred to the US.</p>
+<h2>9. California Residents</h2>
+<p>If you are a California resident, you have the right to know what personal information we collect, to correct it, to delete it, and not to be discriminated against for exercising these rights. To exercise them, write to <a href="mailto:privacy@millenniumresearch.ai">privacy@millenniumresearch.ai</a>.</p>
+<p>We do not sell personal information. We do not share it for cross-context behavioral advertising.</p>
 
-<h2>Children</h2>
-<p>Our services are not aimed at children under 16. We do not knowingly collect their data. If you think a child gave us data, write to us and we will delete it.</p>
+<h2>10. Children</h2>
+<p>Our services are not aimed at children under 16. We do not knowingly collect their data. If you believe a child has given us data, write to us and we will delete it.</p>
 
-<h2>Changes</h2>
-<p>We may update this policy. The effective date at the top shows the current version.</p>
+<h2>11. Design Partners and Pilots</h2>
+<p>Data from design partners and pilots is governed by the signed pilot agreement, not by this policy.</p>
 
-<h2>Contact</h2>
-<p>Privacy requests: <a href="mailto:privacy@millenniumresearch.ai">privacy@millenniumresearch.ai</a><br>
-Millennium Research, Inc., a Delaware corporation</p>
+<h2>12. Changes to This Policy</h2>
+<p>We may update this policy. The date at the top shows when it was last updated.</p>
+
+<h2>13. Contact</h2>
+<p>Privacy requests: <a href="mailto:privacy@millenniumresearch.ai">privacy@millenniumresearch.ai</a><br>Millennium Research, Inc., a Delaware corporation</p>
 </main>
 <footer>
-<span>&copy; 2026 Millennium Research, Inc.</span>
-<nav aria-label="Legal"><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/cookies/">Cookies</a><a href="/security/">Security</a></nav>
+<p>&copy; 2026 Millennium Research, Inc.</p>
+<p>Privacy &middot; <a href="/terms/">Terms</a> &middot; <a href="/cookies/">Cookies</a> &middot; <a href="/security/">Security</a></p>
 </footer>
+</div>
 </body>
 </html>

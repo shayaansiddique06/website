@@ -6,68 +6,74 @@
   <meta name="color-scheme" content="dark">
   <meta name="description" content="The main site and waitlist set no cookies. YOLO accounts sets one sign-in cookie.">
   <link rel="canonical" href="https://www.millenniumresearch.ai/cookies/">
-  <title>Cookie notice · Millennium Research</title>
+  <title>Cookie Policy &middot; Millennium Research</title>
   <style>
-    @font-face { font-family: "IBM Plex Mono"; src: url("/yolo/fonts/ibm-plex-mono-latin-300-normal.woff2") format("woff2"); font-weight: 300; font-style: normal; font-display: swap; }
+    @font-face { font-family: "IBM Plex Sans"; src: url("/yolo/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+    @font-face { font-family: "IBM Plex Sans"; src: url("/yolo/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
     @font-face { font-family: "IBM Plex Mono"; src: url("/yolo/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
     * { box-sizing: border-box; }
-    body { margin: 0; background: #000000; color: #f2f2ee; font: 400 15px/1.7 "IBM Plex Mono", ui-monospace, monospace; }
-    a { color: #f2f2ee; text-underline-offset: .2em; text-decoration-color: #8a8a86; }
-    a:hover { color: #ffffff; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: #000; color: #f2f2ee; font: 400 16px/1.7 "IBM Plex Sans", system-ui, sans-serif; }
+    .page { max-width: 680px; margin: 0 auto; padding: 32px 24px 48px; }
+    a { color: #f2f2ee; text-decoration: underline; text-decoration-color: #8a8a86; text-underline-offset: .2em; }
+    a:hover { text-decoration-color: #f2f2ee; }
     a:focus-visible { outline: 2px solid #f2f2ee; outline-offset: 3px; }
-    header, main, footer { max-width: 46rem; margin: 0 auto; padding-left: clamp(20px, 4vw, 32px); padding-right: clamp(20px, 4vw, 32px); }
-    header { padding-top: clamp(18px, 4vw, 28px); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #8a8a86; }
-    header a { text-decoration: none; text-transform: none; letter-spacing: 0; font-size: 15px; }
-    main { padding-top: clamp(28px, 6vw, 56px); padding-bottom: 48px; }
-    h1 { margin: 0 0 8px; font-weight: 300; font-size: clamp(26px, 5vw, 38px); line-height: 1.2; letter-spacing: -.02em; }
-    h2 { margin: 40px 0 8px; font-weight: 400; font-size: 17px; line-height: 1.4; }
-    p, li { color: #c9c9c4; }
-    p { margin: 0 0 14px; }
-    ul { margin: 0 0 14px; padding-left: 1.3em; }
+    .top { font: 400 13px/1.4 "IBM Plex Mono", ui-monospace, monospace; text-decoration: none; color: #8a8a86; }
+    .top:hover { color: #f2f2ee; }
+    h1 { margin: 48px 0 8px; font-weight: 500; font-size: 32px; line-height: 1.2; letter-spacing: -.01em; }
+    h2 { margin: 40px 0 8px; font-weight: 500; font-size: 18px; line-height: 1.4; }
+    p { margin: 0 0 16px; }
+    ul { margin: 0 0 16px; padding-left: 1.25em; }
     li { margin-bottom: 6px; }
-    .meta { color: #8a8a86; font-size: 13px; }
-    table { width: 100%; border-collapse: collapse; margin: 0 0 14px; font-size: 13.5px; }
-    th, td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid #1f1f1d; color: #c9c9c4; }
-    th { color: #8a8a86; font-weight: 400; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
-    .scroll { overflow-x: auto; }
-    footer { padding-top: 20px; padding-bottom: 32px; border-top: 1px solid #1f1f1d; font-size: 11px; letter-spacing: .06em; color: #8a8a86; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
-    footer nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+    .updated { margin: 0 0 24px; color: #8a8a86; font-size: 14px; }
+    code { font: 400 .9em "IBM Plex Mono", ui-monospace, monospace; }
+    .scroll { overflow-x: auto; margin: 0 0 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    th, td { text-align: left; vertical-align: top; padding: 10px 16px 10px 0; border-bottom: 1px solid #1f1f1d; }
+    th { color: #8a8a86; font: 400 12px/1.4 "IBM Plex Mono", ui-monospace, monospace; border-top: 1px solid #1f1f1d; }
+    footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid #1f1f1d; color: #8a8a86; font: 400 12px/1.6 "IBM Plex Mono", ui-monospace, monospace; }
+    footer p { margin: 0 0 6px; }
     footer a { color: #8a8a86; text-decoration: none; }
     footer a:hover { color: #f2f2ee; }
+    @media (max-width: 520px) { .page { padding: 24px 20px 40px; } h1 { font-size: 27px; margin-top: 36px; } body { font-size: 16px; } }
   </style>
 </head>
 <body>
-<header><a href="/">&larr; Millennium Research</a></header>
+<div class="page">
+<a class="top" href="/">Millennium Research</a>
 <main>
-<h1>Cookie notice</h1>
-<p class="meta">Effective 2026-12-10</p>
-<h2>Short version</h2>
-<p>The main site and the YOLO waitlist set no cookies. YOLO accounts sets one strictly necessary cookie. We use no analytics cookies and no advertising cookies anywhere.</p>
+<h1>Cookie Policy</h1>
+<p class="updated">Last updated December 10, 2026</p>
+<h2>1. What Cookies Are</h2>
+<p>Cookies are small files that a website stores in your browser. They are used, for example, to keep you signed in.</p>
 
-<h2>What sets what</h2>
+<h2>2. Cookies We Use</h2>
 <div class="scroll"><table>
-<thead><tr><th>Where</th><th>Cookies</th></tr></thead>
+<thead><tr><th>Name</th><th>Set by</th><th>Purpose</th><th>Type</th><th>Duration</th></tr></thead>
 <tbody>
-<tr><td>millenniumresearch.ai (main site)</td><td>None.</td></tr>
-<tr><td>YOLO waitlist (/yolo)</td><td>None.</td></tr>
-<tr><td>YOLO accounts</td><td>One: the sign-in session. It is Secure, HttpOnly and SameSite=Strict, and lasts 1 day.</td></tr>
+<tr><td><code>__Host-yolo-session</code></td><td>YOLO accounts</td><td>Keeps you signed in.</td><td>Strictly necessary</td><td>1 day</td></tr>
 </tbody></table></div>
+<p>The main site (millenniumresearch.ai) and the YOLO waitlist set no cookies. We use no analytics cookies and no advertising cookies.</p>
 
-<h2>Consent</h2>
-<p>The sign-in cookie is strictly necessary: without it you cannot stay signed in. Because it is the only cookie we set, and it is strictly necessary, we show no consent banner.</p>
+<h2>3. Consent</h2>
+<p>The sign-in cookie is strictly necessary: without it you cannot stay signed in. Strictly necessary cookies need no consent, so we show no cookie banner.</p>
 
-<h2>Other sites</h2>
-<p>When you sign in with Google or pay through Stripe, you are on Google's or Stripe's own pages, which set their own cookies under their own policies.</p>
+<h2>4. Third-Party Sites</h2>
+<p>When you sign in with Google or pay through Stripe, you are on Google&rsquo;s or Stripe&rsquo;s own pages, which set their own cookies under their own policies.</p>
 
-<h2>How to clear cookies</h2>
-<p>Every browser lets you view and delete cookies in its settings, usually under Privacy or Security. Deleting the sign-in cookie signs you out of YOLO accounts. You can sign in again at any time. You can also set your browser to block cookies, but then you cannot sign in.</p>
+<h2>5. Managing Cookies</h2>
+<p>Every browser lets you view and delete cookies in its settings, usually under Privacy or Security. Deleting the sign-in cookie signs you out of YOLO accounts, and you can sign in again at any time. You can also set your browser to block cookies, but then you cannot sign in.</p>
 
-<h2>More</h2>
-<p>See the <a href="/privacy/">privacy policy</a> for the data we collect. Questions: <a href="mailto:privacy@millenniumresearch.ai">privacy@millenniumresearch.ai</a>.</p>
+<h2>6. Changes</h2>
+<p>We may update this policy. The date at the top shows when it was last updated.</p>
+
+<h2>7. Contact</h2>
+<p>See the <a href="/privacy/">Privacy Policy</a> for the data we collect. Questions: <a href="mailto:privacy@millenniumresearch.ai">privacy@millenniumresearch.ai</a>.</p>
 </main>
 <footer>
-<span>&copy; 2026 Millennium Research, Inc.</span>
-<nav aria-label="Legal"><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/cookies/">Cookies</a><a href="/security/">Security</a></nav>
+<p>&copy; 2026 Millennium Research, Inc.</p>
+<p><a href="/privacy/">Privacy</a> &middot; <a href="/terms/">Terms</a> &middot; Cookies &middot; <a href="/security/">Security</a></p>
 </footer>
+</div>
 </body>
 </html>
