@@ -4,7 +4,7 @@ const { chromium, webkit } = require('playwright');
 
 const compatibility = [
   ['Claude Code', 'CLI'], ['Codex', 'CLI'], ['Antigravity', 'CLI'], ['GitHub Copilot', 'CLI'],
-  ['Grok Build', 'CLI planner'], ['Chrome', 'Browser'], ['Safari', 'Browser']
+  ['Grok Build', 'CLI planner']
 ];
 const base = process.env.YOLO_BASE || 'http://localhost:8765';
 const engine = process.argv[2] || 'chromium';

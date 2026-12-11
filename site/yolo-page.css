@@ -55,7 +55,7 @@
 /* Grey logos in an even grid, the way ollama.com shows the companies that use it. */
 .logo-grid {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: clamp(22px, 2.6vw, 36px) clamp(10px, 1.6vw, 24px);
   margin: 0;
   padding: 0;
@@ -226,7 +226,6 @@
   .yolo-first { min-height: calc(100svh - 106px); }
 }
 @media (max-width: 520px) {
-  .logo-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .join__row { flex-direction: column; }
   .feature-list--short { grid-template-columns: minmax(0, 1fr); }
 }
