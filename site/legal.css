@@ -1,6 +1,6 @@
-/* The legal pages (/privacy/, /terms/, /cookies/, /security/): a list of sections on the left
-   that stays in view, the text across the right, in the same black-and-white layout as the
-   other pages. Only the layout lives here; the words are in each page. */
+/* The legal pages (/privacy/, /terms/), in the same black-and-white layout as the other pages. They are kept
+   to what the law asks for, so the text stands alone in one column (.legal--single); the two-column layout,
+   with a list of sections on the left, remains for a longer page. Only the layout lives here. */
 
 .legal-page .updated { margin-top: 18px; color: var(--muted); font-size: 1.05rem; }
 
@@ -11,6 +11,9 @@
   padding-block: clamp(36px, 4.5vw, 64px) clamp(56px, 7vw, 100px);
   border-top: 1px solid var(--rule);
 }
+
+.legal--single { grid-template-columns: minmax(0, 1fr); }
+.legal--single .legal__body { max-width: 68ch; }
 
 .legal__toc { position: sticky; top: 24px; align-self: start; }
 .legal__toc ol { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); }

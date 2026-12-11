@@ -1,7 +1,10 @@
 {
   "redirects": [
     { "source": "/research.html", "destination": "/research/", "permanent": false },
-    { "source": "/(team|contact|dataset|thesis|verification|leanscreen|millennium-research)(\\.html)?", "destination": "/", "permanent": false }
+    { "source": "/(team|contact|dataset|thesis|verification|leanscreen|millennium-research)(\\.html)?", "destination": "/", "permanent": false },
+    { "source": "/cookies(/)?", "destination": "/privacy/#cookies", "permanent": false },
+    { "source": "/security(/)?", "destination": "/.well-known/security.txt", "permanent": false },
+    { "source": "/yolo/privacy(/)?", "destination": "/privacy/", "permanent": false }
   ],
   "headers": [
     {
