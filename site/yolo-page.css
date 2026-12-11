@@ -63,7 +63,6 @@
 
 /* The logos and the features run the full width, each in a band of its own, with no title. */
 .yolo-band { padding-block: clamp(44px, 5.5vw, 80px); border-top: 1px solid var(--rule); }
-.yolo-logos .logo-grid { max-width: 1180px; margin-inline: auto; }
 /* The features carry their own rules, so their band needs none over it. */
 .yolo-band + .yolo-band { border-top: 0; padding-top: 0; }
 .feature-list--short { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(30px, 3.4vw, 48px) clamp(26px, 3vw, 48px); }

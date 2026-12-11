@@ -57,7 +57,10 @@
 .apply-done { padding: 22px 20px; border: 1px solid var(--ink); }
 .apply-done h3 { font: 400 1.6rem/1.15 var(--serif); margin-bottom: 6px; }
 
-@media (max-width: 660px) {
+@media (max-width: 900px) {
   .apply { grid-template-columns: minmax(0, 1fr); }
+  .apply-reqs { max-width: none; }
+}
+@media (max-width: 520px) {
   .apply .apply-pair { grid-template-columns: minmax(0, 1fr); }
 }

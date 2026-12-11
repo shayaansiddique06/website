@@ -1,7 +1,5 @@
 :root {
   --doors-tint: #f3f3f3;
-  --doors-serif: var(--serif);
-  --doors-mono: var(--serif);
 }
 
 .mr-doors { padding-block: clamp(56px, 7vw, 96px); }

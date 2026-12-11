@@ -1,9 +1,5 @@
 /* The roles sit straight under the intro, with no title over them. */
 .career-roles { padding-block: 0 clamp(56px, 7vw, 100px); }
-.career-roles > h2, .career-role-detail h2 {
-  font-size: clamp(2.25rem, 5vw, 4.15rem);
-  letter-spacing: -.037em;
-}
 .career-role-list {
   list-style: none;
   margin: 0;
@@ -40,20 +36,7 @@
   color: var(--blue);
 }
 .career-role-mark { font-size: 1.1rem; }
-.career-role-detail:not(:target) { display: none; }
-.career-role-detail:target {
-  animation: career-fade-up .45s cubic-bezier(.16, 1, .3, 1) both;
-}
-.career-role-detail .career-back {
-  display: inline-block;
-  margin-bottom: 16px;
-}
-.career-role-detail .interior__prose { max-width: 63ch; }
 
-@keyframes career-fade-up {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
 
 @media (max-width: 460px) {
   .career-role-row {
@@ -67,5 +50,4 @@
 
 @media (prefers-reduced-motion: reduce) {
   .career-role-row { transition: none; }
-  .career-role-detail:target { animation: none; }
 }

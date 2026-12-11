@@ -54,9 +54,11 @@
   font-weight: 600;
 }
 
-@media (max-width: 660px) {
+@media (max-width: 900px) {
   .legal { grid-template-columns: minmax(0, 1fr); }
   .legal__toc { position: static; }
+}
+@media (max-width: 660px) {
   /* Each table row becomes a stacked card, each cell headed by its column name. */
   .legal__body .scroll table, .legal__body .scroll tbody, .legal__body .scroll tr, .legal__body .scroll td { display: block; width: 100%; }
   .legal__body .scroll thead { display: none; }
