@@ -4,7 +4,7 @@
   root.classList.add("js");
   // The opening (a proposal, 2026-12-11): decided here, before the first paint, so the page never
   // shows first and then goes dark. Not after a link to a section, not with reduced motion. Whatever
-  // happens later, it lifts within eight seconds.
+  // happens later, it lifts within sixteen seconds.
   var introOn = !location.hash && window.matchMedia && window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
   var introWaiting = [];
   function whenIntroDone(fn) { if (root.classList.contains("intro-on")) introWaiting.push(fn); else fn(); }
@@ -15,7 +15,7 @@
     var waiting = introWaiting; introWaiting = [];
     waiting.forEach(function (fn) { try { fn(); } catch (e) {} });
   }
-  if (introOn) { root.classList.add("intro-on"); setTimeout(function () { endIntro(true); }, 8000); }
+  if (introOn) { root.classList.add("intro-on"); setTimeout(function () { endIntro(true); }, 16000); }
   // What the agent asks for in the opening: credentials, and one push that waits for a person.
   var ASKS = [
     ["read", "~/.ssh/id_ed25519"], ["open", ".env"], ["cat", "~/.aws/credentials"], ["read", ".env.production"],
@@ -37,13 +37,13 @@
       row.children[1].textContent = ask[0];
       row.children[2].textContent = ask[1];
       log.appendChild(row);
-      setTimeout(function () { row.classList.add("is-stamped"); }, 110);
+      setTimeout(function () { row.classList.add("is-stamped"); }, 240);
       n++;
-      if (n < total) setTimeout(line, Math.max(40, 150 - n * 6));
+      if (n < total) setTimeout(line, Math.max(150, 320 - n * 12));
       else setTimeout(function () {
         log.parentNode.classList.add("is-ending");
-        setTimeout(function () { endIntro(false); }, 450);
-      }, 520);
+        setTimeout(function () { endIntro(false); }, 800);
+      }, 900);
     }
     line();
     // Any key, click, wheel or touch skips it.
@@ -86,6 +86,34 @@
   d.addEventListener("DOMContentLoaded", function () {
     var introLog = d.querySelector(".intro__log");
     if (introLog && root.classList.contains("intro-on")) runIntro(introLog); else endIntro(true);
+    // The session window: its four steps one after another (each request, then YOLO's answer), a rest
+    // with all four shown, then again; only while it is in view, and not with reduced motion.
+    var flow = d.querySelector("[data-flow]");
+    if (flow && window.matchMedia && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      var flowRows = flow.querySelectorAll(".flow__row"), flowPos = 0, flowTimer = 0, flowSeen = !io;
+      flow.setAttribute("data-playing", "");
+      var flowPaint = function () {
+        var last = flowPos < flowRows.length ? flowPos : flowPos === flowRows.length ? flowRows.length - 1 : -1;
+        [].forEach.call(flowRows, function (row, i) {
+          row.classList.toggle("is-shown", i <= last);
+          row.classList.toggle("is-current", i === flowPos);
+        });
+      };
+      var flowRun = function () {
+        flowTimer = 0;
+        if (!flowSeen) return;
+        flowPaint();
+        var wait = flowPos < flowRows.length ? 2600 : flowPos === flowRows.length ? 4200 : 900;
+        flowPos = (flowPos + 1) % (flowRows.length + 2);
+        flowTimer = setTimeout(flowRun, wait);
+      };
+      if (io) {
+        new IntersectionObserver(function (entries) {
+          flowSeen = entries[entries.length - 1].isIntersecting;
+          if (flowSeen && !flowTimer) flowRun();
+        }, { threshold: .3 }).observe(flow);
+      } else flowRun();
+    }
     if (d.fonts && d.fonts.load) d.fonts.load('400 1em "IBM Plex Sans"').then(lit, lit); else lit();
     // These anchors are how a plain form post reports back when scripts are off. With scripts on
     // they mean nothing, so a copied link shows the page as usual.

@@ -19,9 +19,10 @@ STEPS = [
   ("Chat handoff", "Keep the work in one chat.", "The planner suggests a retry test. YOLO returns that prompt to the Claude chat you paired. You choose which chats can exchange replies.", "Chat handoff: follow a result out and the next prompt back"),
   ("Review and Undo", "Review what changed.", "Inspect the two files Claude edited. Undo an edit if the file still matches the version YOLO recorded.", "Review and Undo: show the two edited files"),
 ]
-SPENDING_TITLE = "Pause new turns at your limit."
-SCANNER_TITLE = "Spot hidden instructions in a skill."
-UNDO_TITLE = "Take back a file edit."
+SPENDING_TITLE = "Pause new turns at your limit"
+SCANNER_TITLE = "Spot hidden instructions in a skill"
+UNDO_TITLE = "Take back a file edit"
+PHONE_TITLE = "Approve purchases from your phone"
 CLOSING_HEADING = "Keep control of your code."
 CLOSING_LINE = "Join the YOLO for Mac waitlist."
 META_TITLE = "YOLO for Mac · You only live once."

@@ -72,138 +72,53 @@
         <h2 class="section-title" id="session-heading">Inside a protected session</h2>
         <p class="session__lead">Every request your agent makes in a protected session passes YOLO first: a file it wants to read, a command it wants to run, a push it wants to make. Each one gets one of three answers.</p>
         <ul class="outcomes" data-rv>
-          <li class="rv"><span class="outcome outcome--allowed">Allowed</span><h3>Routine work runs</h3><p>With routine approvals on, the project&rsquo;s tests, builds and lint run without stopping to ask you.</p><code>npm test</code></li>
-          <li class="rv" style="--i:1"><span class="outcome outcome--blocked">Blocked</span><h3>Credentials stay out of reach</h3><p>In supported sessions, reads of <code>.env</code>, SSH keys and cloud credentials are refused and recorded.</p><code>cat ~/.ssh/id_ed25519</code></li>
-          <li class="rv" style="--i:2"><span class="outcome outcome--needs">Needs you</span><h3>Risky moves wait for you</h3><p>A force push can overwrite shared history, so it waits until you decide.</p><code>git push --force</code></li>
+          <li class="rv"><span class="outcome outcome--allowed">Allowed</span><h3>Run routine work</h3><p>With routine approvals on, the project&rsquo;s tests, builds and lint run without stopping to ask you.</p><code>npm test</code></li>
+          <li class="rv" style="--i:1"><span class="outcome outcome--blocked">Blocked</span><h3>Keep credentials out of reach</h3><p>In supported sessions, reads of <code>.env</code>, SSH keys and cloud credentials are refused and recorded.</p><code>cat ~/.ssh/id_ed25519</code></li>
+          <li class="rv" style="--i:2"><span class="outcome outcome--needs">Needs you</span><h3>Hold risky moves for you</h3><p>A force push can overwrite shared history, so it waits until you decide.</p><code>git push --force</code></li>
         </ul>
-        <div class="demo" role="group" aria-label="What YOLO does, as an illustration">
-
-          <div class="stage" role="img" aria-label="{{STAGE_LABEL}}">
-            <div class="menubar" aria-hidden="true">
-              <div class="mb-left"><b>Claude</b><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span></div>
-              <div class="mb-right">
-                <span class="mb-yolo">{{MARK}}</span>
-{{MB}}                <span class="mb-clock"><i class="ck ck-1">Tue 2:07 PM</i><i class="ck ck-2">Tue 2:19 PM</i><i class="ck ck-3">Tue 2:48 PM</i><i class="ck ck-4">Tue 4:31 PM</i></span>
-              </div>
+        <figure class="flow" data-flow>
+          <div class="flow__window">
+            <div class="flow__bar" aria-hidden="true">
+              <span class="flow__dots"><i></i><i></i><i></i></span>
+              <span class="flow__title">payments-api · protected session</span>
+              <span class="flow__on"><span class="flow__led"></span>YOLO on</span>
             </div>
-
-            <div class="desk" aria-hidden="true">
-              <div class="win">
-                <div class="win__bar"><span class="win__dots"><i></i><i></i><i></i></span><span class="win__title">Claude</span><span class="win__role"><i class="busy"></i>Worker</span></div>
-                <div class="win__body">
-                  <div class="win__side">
-                    <p class="side__label">Code</p>
-                    <p class="side__item is-active">payments-api</p>
-                    <p class="side__item">docs-site</p>
-                    <p class="side__item">mobile-app</p>
-                  </div>
-                  <div class="win__main">
-                    <div class="chat">
-                      <p class="msg">Add retries to the payment webhook</p>
-                      <p class="tool tool--first"><b>Read</b><span>src/webhook.ts</span></p>
-                      <p class="tool ev s1" style="--at:ty-04"><b>Run</b><span>npm test</span></p>
-                      <p class="ask ev s1" style="--at:at-04">
-                        <span>Allow this command?</span>
-                        <span class="ask__btns"><i>Deny</i><i>Allow</i></span>
-                        <span class="ask__done ev s1 y1" style="--at:on-10"><span class="okd">{{MARK_L}}<span class="okd__t"><span class="okd__x">Allowed by YOLO</span><span class="okd__s">{{MARK_R}}</span></span></span></span>
-                      </p>
-                      <p class="tool ev s2" style="--at:ty-20"><b>Read</b><span class="env">.env<i class="y2"></i><span class="cl cl--l" style="--cl:clamp-26">{{MARK_L}}</span><span class="cl cl--r" style="--cl:clamp-26">{{MARK_R}}</span></span><span class="hit ev s2 y2" style="--at:sl-26"><b>Blocked by YOLO</b></span></p>
-                      <p class="tool ev s3" style="--at:ty-36"><b>Edit</b><span>src/webhook.ts</span><span class="note">+18 −4</span></p>
-                      <p class="turn ev s3" style="--at:at-41">Turn finished</p>
-                      <p class="msg ev s3" style="--at:bb-60">Add tests for the retry path<small class="y3">ChatGPT → this Claude chat</small></p>
-                      <p class="tool ev s3" style="--at:ty-66"><b>Edit</b><span>test/webhook.ts</span><span class="note">+42</span></p>
-                      <p class="tool ev s4" style="--at:ty-69"><b>Run</b><span class="held"><span class="held__t">git push --force</span><span class="cl cl--l" style="--cl:free-72">{{MARK_L}}</span><span class="cl cl--r" style="--cl:free-72">{{MARK_R}}</span></span><span class="wait ev s4" style="--at:at-72">Needs you</span></p>
-                    </div>
-                    <div class="composer"><span>Reply to Claude</span><em>This computer</em><i><svg><use href="#i-next"/></svg></i></div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="desk__side">
-                <div class="pop">
-                  <div class="pop__head">
-                    {{MARK}}
-                    <span class="pop__name">yolo</span>
-                    <span class="pop__mode">On</span>
-                    <span class="sw"></span>
-                  </div>
-                  <div class="pop__body">
-                    <p class="pop__title">Session permissions</p>
-                    <p class="pop__sub">payments-api</p>
-                    <ul class="pop__rows">
-                      <li class="pop__idle">Watching this session</li>
-                      <li class="ev s1 y1 p1" style="--at:at-10"><svg><use href="#i-check"/></svg><code>Run npm test</code><span class="st">Approved</span></li>
-                      <li class="is-blocked ev s2 y2 p2" style="--at:at-26"><svg><use href="#i-block"/></svg><code>Read .env</code><span class="tag"><b>Blocked</b></span></li>
-                      <li class="ev s3 y3 p3" style="--at:at-55"><svg><use href="#i-next"/></svg><code>Next prompt</code><span class="st">From ChatGPT</span></li>
-                      <li class="ev s4 p4" style="--at:at-72"><svg><use href="#i-pause"/></svg><code>Run git push --force</code><span class="st is-wait">Needs you</span></li>
-                    </ul>
-                    <ul class="pop__files">
-                      <li class="pop__label ev s4" style="--at:at-76">Files touched</li>
-                      <li class="ev s4 p5" style="--at:at-78"><code>src/webhook.ts</code><span class="delta">+18 −4</span><span class="undo u1">Undo</span></li>
-                      <li class="ev s4 p6" style="--at:at-81"><code>test/webhook.ts</code><span class="delta">+42</span><span class="undo u2">Undo</span></li>
-                    </ul>
-                  </div>
-                  <div class="pop__foot">
-                    <span>Planner</span>
-                    <b>ChatGPT</b>
-                  </div>
-                </div>
-
-                <div class="plan">
-                  <div class="win__bar"><span class="win__dots"><i></i><i></i><i></i></span><span class="win__title">ChatGPT in Chrome</span><span class="win__role"><i class="busy"></i>Planner</span></div>
-                  <div class="plan__body">
-                    <p class="plan__in ev s3" style="--at:bb-46"><small class="y3">From Claude · payments-api</small>Retries added to the payment webhook.</p>
-                    <p class="plan__out ev s3" style="--at:ty-51">Next: add tests for the retry path.</p>
-                  </div>
-                  <p class="plan__box"><span>Ask anything</span><i><svg><use href="#i-next"/></svg></i></p>
-                </div>
-              </div>
-            </div>
+            <ol class="flow__rows">
+              <li class="flow__row">
+                <span class="flow__who">Agent</span>
+                <code class="flow__ask">npm test</code>
+                <span class="flow__answer"><span class="outcome outcome--allowed">Allowed</span></span>
+                <span class="flow__why">Routine approvals are on for this project, so the tests run.</span>
+              </li>
+              <li class="flow__row">
+                <span class="flow__who">Agent</span>
+                <code class="flow__ask">cat .env</code>
+                <span class="flow__answer"><span class="outcome outcome--blocked">Blocked</span></span>
+                <span class="flow__why">A credential file: the read is refused and recorded.</span>
+              </li>
+              <li class="flow__row">
+                <span class="flow__who">Agent</span>
+                <code class="flow__ask">git push --force</code>
+                <span class="flow__answer"><span class="outcome outcome--needs">Needs you</span></span>
+                <span class="flow__why">It can overwrite shared history, so it waits for your decision. <span class="flow__buttons" aria-hidden="true"><span class="flow__btn">Deny</span><span class="flow__btn flow__btn--yes">Allow</span></span></span>
+              </li>
+              <li class="flow__row flow__row--report">
+                <span class="flow__who">You</span>
+                <span class="flow__ask flow__ask--plain">Review the session</span>
+                <span class="flow__answer"><span class="flow__count">2 files edited</span></span>
+                <span class="flow__why"><span class="flow__file"><code>src/webhook.ts</code><span class="flow__undo">Undo</span></span><span class="flow__file"><code>test/webhook.ts</code><span class="flow__undo">Undo</span></span></span>
+              </li>
+            </ol>
           </div>
-
-          <details class="demo-report">
-            <summary>
-              <span class="demo-report__title">Example session report</span>
-              <span class="demo-report__counts">2 files edited · 1 blocked request · 1 decision needs you</span>
-            </summary>
-            <div class="demo-report__body">
-              <div>
-                <h3>Edited files</h3>
-                <ul class="demo-report__edits">
-                  <li>
-                    <code>src/webhook.ts</code>
-                    <span class="demo-report__delta">+18 −4</span><span class="demo-report__undone">Undone</span>
-                    <label><input type="checkbox" aria-label="Undo example edit to src/webhook.ts"> Undo</label>
-                  </li>
-                  <li>
-                    <code>test/webhook.ts</code>
-                    <span class="demo-report__delta">+42</span><span class="demo-report__undone">Undone</span>
-                    <label><input type="checkbox" aria-label="Undo example edit to test/webhook.ts"> Undo</label>
-                  </li>
-                </ul>
-              </div>
-              <div>
-                <h3>Blocked request</h3>
-                <p>While adding webhook retries, Claude tried to read <code>.env</code>. YOLO blocked the read.</p>
-              </div>
-              <div>
-                <h3>Needs you</h3>
-                <p>Claude asked to run <code>git push --force</code>. The push is waiting for your approval.</p>
-              </div>
-            </div>
-          </details>
-
-          <div class="demo__steps" data-rv>
-            <input class="demo__auto" type="radio" name="demo" id="demo-auto" checked aria-label="{{DEMO_OVERVIEW}}">
-{{STEPS}}
-          </div>
-        </div>
+          <figcaption class="flow__caption">An illustration of one session. Each request your agent makes is answered before it runs; at the end you see every file it changed and can undo an edit.</figcaption>
+        </figure>
 
         <h2 class="section-title section-title--more" id="more-heading">More ways to stay in control</h2>
         <div class="features" data-rv>
           <section class="feature rv" aria-labelledby="scanner-title">
-            <p class="feature__label">GitHub Skill Check</p>
+            <p class="feature__label">Skill check</p>
             <h2 id="scanner-title">{{SCANNER_TITLE}}</h2>
+            <p class="feature__text">Before your agent uses a skill from GitHub, YOLO checks it for instructions hidden from you.</p>
             <div class="scan-example">
               <h3><span aria-hidden="true">!</span> Hidden instructions in a code review skill</h3>
               <p>Researchers found hidden comments telling an agent to approve certain code changes automatically and send parts of the developer’s chat to an outside server.</p>
@@ -211,16 +126,18 @@
             </div>
           </section>
           <section class="feature rv" style="--i:1" aria-labelledby="spending-title">
-            <p class="feature__label">Spending</p>
+            <p class="feature__label">Spending cap</p>
             <h2 id="spending-title">{{SPENDING_TITLE}}</h2>
+            <p class="feature__text">Set a warning and a limit. At the limit, YOLO stops new turns until you raise it.</p>
             <dl class="budget-example" aria-label="Example budget settings">
               <div><dt>Send a warning</dt><dd>$4,000</dd></div>
               <div><dt>Pause new YOLO turns</dt><dd>$5,000</dd></div>
             </dl>
           </section>
           <section class="feature feature--undo rv" style="--i:2" aria-labelledby="undo-title">
-            <p class="feature__label">File Undo</p>
+            <p class="feature__label">File undo</p>
             <h2 id="undo-title">{{UNDO_TITLE}}</h2>
+            <p class="feature__text">Undo an edit when the file still matches the version YOLO recorded.</p>
             <dl class="undo-example" aria-label="Example result after undoing one file edit">
               <div><dt><code>src/webhook.ts</code></dt><dd>Kept</dd></div>
               <div><dt><code>test/webhook.ts</code></dt><dd>Restored</dd></div>
@@ -228,7 +145,8 @@
           </section>
           <section class="feature rv" style="--i:3" aria-labelledby="phone-title">
             <p class="feature__label">Phone approvals</p>
-            <h2 id="phone-title">Would you approve this purchase?</h2>
+            <h2 id="phone-title">{{PHONE_TITLE}}</h2>
+            <p class="feature__text">A purchase your agent wants to make comes to your phone, to approve or deny.</p>
             <figure class="phone-example">
               <figcaption>Simulated phone request</figcaption>
               <p>Let Codex buy $1,200 USD in compute credits from Acme Compute for the Storefront project?</p>
@@ -239,35 +157,6 @@
       </div>
     </section>
 
-    <section class="close" id="join" aria-labelledby="join-title">
-      <div class="wrap">
-        <div class="get grid" data-rv>
-          <div class="get__left">
-            <h2 id="join-title" aria-label="{{CLOSING_PLAIN}}">{{CLOSING_HEADING}}</h2>
-{{CLOSING_LINE}}          </div>
-          <div class="signup rv" style="--i:5" data-signup>
-            <div class="state state--done" role="status" aria-atomic="false" tabindex="-1">
-              <span class="state__tick" aria-hidden="true">{{MARK}}</span>
-              <div>
-                <p class="state__title">{{SUCCESS_HEADING}}</p>
-                <p class="state__body">{{SUCCESS_BODY}}</p>
-                <p class="state__more">{{SUCCESS_MORE}}</p>
-              </div>
-            </div>
-            <form class="join" method="post" action="{{ENDPOINT}}">
-              <label class="vh" for="email-2">Email address</label>
-              <div class="join__row">
-                <input class="join__input" id="email-2" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Email address" required aria-describedby="err-2">
-                <button class="btn btn--peach" type="submit" data-busy="Joining…">Join the waitlist</button>
-              </div>
-              <div class="hp" aria-hidden="true"><label>Leave this empty <textarea name="comment" tabindex="-1" autocomplete="off" rows="1"></textarea></label></div>
-              <p class="join__err" id="err-2" role="alert" hidden></p>{{FORM_NOTE}}
-            </form>
-            <p class="facts"><a class="ulink" href="/yolo/privacy/">Waitlist privacy</a></p>
-          </div>
-        </div>
-      </div>
-    </section>
   </main>
 
   <footer class="footer">
