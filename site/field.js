@@ -220,6 +220,7 @@
 
   function reveal() {
     hero.classList.remove('is-drawing');
+    document.documentElement.classList.remove('is-drawing');
   }
 
   function animate(now) {
@@ -276,6 +277,8 @@
 
   if (!reduced.matches) {
     hero.classList.add('is-drawing');
+    // The top bar (name and links) waits for the graph too, and comes in with the headline.
+    document.documentElement.classList.add('is-drawing');
     // The words never wait longer than this, even if a frame is lost.
     setTimeout(reveal, drawTime + 1500);
   }

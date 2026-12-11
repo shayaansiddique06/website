@@ -4,7 +4,20 @@
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 
-.yolo-join { margin-top: clamp(26px, 3vw, 40px); max-width: 36rem; }
+/* The title is the YOLO landing page's wordmark (letters and its two pointed O's), in black;
+   the line and the waitlist sit in a column to its right. */
+.yolo-intro {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: 28px clamp(32px, 5vw, 100px);
+  align-items: end;
+}
+.yolo-wordmark { width: clamp(13rem, 28vw, 26rem); margin: 0; }
+.yolo-wordmark svg { display: block; width: 100%; height: auto; overflow: visible; }
+.yolo-wordmark__letters { fill: var(--ink); }
+.yolo-wordmark__os { fill: none; stroke: var(--ink); stroke-width: 15; stroke-linejoin: round; stroke-linecap: round; }
+.yolo-intro__side > p { font-size: clamp(1.15rem, 1.6vw, 1.42rem); color: var(--muted); }
+.yolo-join { margin-top: clamp(22px, 2.6vw, 34px); max-width: 36rem; }
 .join__row { display: flex; gap: 12px; }
 .join__input {
   flex: 1;
@@ -72,6 +85,9 @@
 @media (max-width: 1100px) {
   .logo-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .feature-list--short { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .yolo-intro { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 520px) {
   .join__row { flex-direction: column; }

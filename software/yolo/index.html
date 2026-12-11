@@ -6,11 +6,11 @@
   <meta name="description" content="Let your coding agent work on its own, safely. YOLO for Mac approves the routine work, keeps your keys out of reach, and holds risky steps like a force push until you say yes. Join the waitlist.">
   <title>YOLO · Millennium Research</title>
   <link rel="canonical" href="https://www.millenniumresearch.ai/software/yolo/">
-  <link rel="icon" href="/site/icon.png?v=20261211f" type="image/png">
-  <link rel="stylesheet" href="/site/home.css?v=20261211f">
-  <link rel="stylesheet" href="/site/inner.css?v=20261211f">
-  <link rel="stylesheet" href="/site/yolo-page.css?v=20261211f">
-  <script src="/site/waitlist.js?v=20261211f" defer></script>
+  <link rel="icon" href="/site/icon.png?v=20261211g" type="image/png">
+  <link rel="stylesheet" href="/site/home.css?v=20261211g">
+  <link rel="stylesheet" href="/site/inner.css?v=20261211g">
+  <link rel="stylesheet" href="/site/yolo-page.css?v=20261211g">
+  <script src="/site/waitlist.js?v=20261211g" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -23,26 +23,39 @@
     </nav>
   </header>
   <main class="folio interior yolo-page" id="main">
-    <header class="interior__intro">
-      <h1>YOLO</h1>
-      <p>Let your coding agent work on its own, safely. YOLO for Mac approves the routine work, keeps your keys out of reach, and holds risky steps like a force push until you say yes.</p>
-
-      <!-- The same waitlist as /yolo/: the same endpoint, fields and messages. -->
-      <div class="yolo-join">
-        <form class="join" method="post" action="https://dhwpmfcxmvignksdsssk.supabase.co/functions/v1/waitlist">
-          <label class="vh" for="yolo-email">Email address</label>
-          <div class="join__row">
-            <input class="join__input" id="yolo-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Email address" required aria-describedby="yolo-err">
-            <button type="submit" data-busy="Joining…">Join the waitlist</button>
+    <header class="interior__intro yolo-intro">
+      <!-- The wordmark of the YOLO landing page (/yolo/, yolo-src/body.html), its final shape, in black. -->
+      <h1 class="yolo-wordmark"><span class="vh">YOLO</span>
+        <svg viewBox="44 -2 900 380" aria-hidden="true" focusable="false">
+          <defs>
+            <path id="yolo-o" d="M-78 -19 C-52 -43 -26 -68 0 -92 C26 -68 52 -43 78 -19 M-78 19 C-52 43 -26 68 0 92 C26 68 52 43 78 19"/>
+          </defs>
+          <g class="yolo-wordmark__letters">
+            <path d="M206.86 91.08H227.95L128.42 333.8Q123.61 345.27 116.39 350.63Q109.18 356 94.01 356H62.19V337.87H105.48L130.64 276.82L54.05 91.08H75.88L140.63 251.29H142.11Z"/>
+            <path d="M533.08 263.87H602.64V26.33H533.08V8.2H623.73V263.87H692.92V282H533.08Z"/>
+          </g>
+          <g class="yolo-wordmark__os"><use href="#yolo-o" x="377" y="191"/><use href="#yolo-o" x="849" y="191"/></g>
+        </svg>
+      </h1>
+      <div class="yolo-intro__side">
+        <p>Let your coding agent work on its own, safely. YOLO for Mac approves the routine work, keeps your keys out of reach, and holds risky steps like a force push until you say yes.</p>
+        <!-- The same waitlist as /yolo/: the same endpoint, fields and messages. -->
+        <div class="yolo-join">
+          <form class="join" method="post" action="https://dhwpmfcxmvignksdsssk.supabase.co/functions/v1/waitlist">
+            <label class="vh" for="yolo-email">Email address</label>
+            <div class="join__row">
+              <input class="join__input" id="yolo-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Email address" required aria-describedby="yolo-err">
+              <button type="submit" data-busy="Joining…">Join the waitlist</button>
+            </div>
+            <div class="hp" aria-hidden="true"><label>Leave this empty <textarea name="comment" tabindex="-1" autocomplete="off" rows="1"></textarea></label></div>
+            <p class="join__err" id="yolo-err" role="alert" hidden></p>
+          </form>
+          <div class="join__done" role="status" tabindex="-1" hidden>
+            <p class="join__title">You’re on the list.</p>
+            <p>We’ll send one email to <b data-email>your address</b> when YOLO opens up.</p>
           </div>
-          <div class="hp" aria-hidden="true"><label>Leave this empty <textarea name="comment" tabindex="-1" autocomplete="off" rows="1"></textarea></label></div>
-          <p class="join__err" id="yolo-err" role="alert" hidden></p>
-        </form>
-        <div class="join__done" role="status" tabindex="-1" hidden>
-          <p class="join__title">You’re on the list.</p>
-          <p>We’ll send one email to <b data-email>your address</b> when YOLO opens up.</p>
+          <p class="join__facts">Apple silicon · macOS 14 or later · <a href="/yolo/privacy/">Waitlist privacy</a></p>
         </div>
-        <p class="join__facts">Apple silicon · macOS 14 or later · <a href="/yolo/privacy/">Waitlist privacy</a></p>
       </div>
     </header>
 

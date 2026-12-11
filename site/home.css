@@ -170,12 +170,15 @@ summary:hover { color: var(--blue); }
 .footer__legal a { font-size: .98rem; color: var(--muted); text-decoration: none; padding-block: 12px; }
 .footer__legal a:hover { color: var(--ink); text-decoration: underline; }
 
-/* The graph is drawn first; the words come in when it has crossed the page (site/field.js). */
+/* The graph is drawn first; the words and the top bar come in when it has crossed the page
+   (site/field.js). */
 .hero.is-drawing .hero__copy,
 .hero.is-drawing .hero__down { opacity: 0; transform: translateY(10px); }
+html.is-drawing .masthead { opacity: 0; }
 .hero__copy, .hero__down { transition: opacity .9s ease, transform .9s ease; }
+.masthead { transition: opacity .9s ease; }
 @media (prefers-reduced-motion: reduce) {
-  .hero__copy, .hero__down { transition: none; }
+  .hero__copy, .hero__down, .masthead { transition: none; }
 }
 
 @media (max-width: 920px) {

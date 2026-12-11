@@ -5,7 +5,7 @@
 }
 
 .interior__intro {
-  padding-block: clamp(62px, 9vw, 120px) clamp(42px, 6vw, 78px);
+  padding-block: clamp(36px, 5.5vw, 76px) clamp(42px, 6vw, 78px);
 }
 
 .interior__intro h1 {
