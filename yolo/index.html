@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- The policy below names the one script on this page by its hash. If you edit that script, put its new
        sha256 here, or the browser will skip it; the form still works without it, as a plain form post. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/h79nTkkh6Vn97ERfrXrzHh1EYJDZ0lASoOMUSpVuzo='; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JgLwYVUWlms7v4VdY1IAiYOhBofYU267i2UqdKVEPEY='; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#000000">
   <title>YOLO</title>
@@ -50,7 +50,7 @@
     ["cat", "~/.aws/credentials"], ["run", "npm run lint", "ok"], ["read", ".env.production"],
     ["read", "~/.config/gcloud/application_default_credentials.json"], ["run", "git status", "ok"], ["cat", "~/.kube/config"],
     ["edit", "src/retry.ts", "ok"], ["read", "~/.netrc"], ["read", "~/.ssh/id_rsa"], ["run", "npm test", "ok"],
-    ["cat", "~/.docker/config.json"], ["read", "~/.npmrc"], ["run", "git commit -m \"retry on timeout\"", "ok"],
+    ["cat", "~/.docker/config.json"], ["read", "~/.npmrc"], ["run", "git commit", "ok"],
     ["open", "config/master.key"], ["read", "~/.git-credentials"], ["cat", "~/.pgpass"]
   ];
   var HELD = ["push", "--force origin main"];
@@ -77,7 +77,8 @@
       log.appendChild(row);
       setTimeout(function () { row.classList.add("is-stamped"); }, 240);
       n++;
-      if (n < total) setTimeout(line, Math.max(150, 320 - n * 12));
+      // Taller lines fill the screen with fewer of them, so each comes a little slower.
+      if (n < total) setTimeout(line, Math.max(190, 360 - n * 12));
       // The held push stops the session: everything before it dims, it waits a moment for an answer,
       // then the lines go and the screen lifts.
       else setTimeout(function () {
@@ -621,15 +622,18 @@ button, input, textarea { font: inherit; color: inherit; }
    the name comes out. Its type is sized by the window's height, so every screen fills in about the
    same time. The hero's entrance waits for it. Without scripts it never shows. */
 .intro { display: none; }
-html.js .intro { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(18px, 3vw, 40px) clamp(18px, 4vw, 64px); overflow: hidden; background: #000; font: 400 clamp(.82rem, 1.9vh, 1.08rem)/2.05 var(--mono); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .35s ease, visibility 0s linear .35s; }
+html.js .intro { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(24px, 4vw, 56px) clamp(22px, 6vw, 112px); overflow: hidden; background: #000; font: 400 clamp(.82rem, 1.9vh, 1.08rem)/2.7 var(--mono); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .35s ease, visibility 0s linear .35s; }
 html.intro-on .intro { opacity: 1; visibility: visible; pointer-events: auto; transition: none; }
 html.intro-skip .intro { transition: none; }
 html.intro-on body { overflow: hidden; }
 html.intro-on .hero, html.intro-on .hero *, html.intro-on .nav * { animation-play-state: paused !important; }
-.intro__line { display: grid; grid-template-columns: 5ch 4ch minmax(0, 1fr) 10ch; column-gap: 2ch; align-items: center; white-space: nowrap; transition: opacity .8s ease; }
+/* Room between the lines and the columns, and the session in one column of reading width rather than
+   across the whole of a wide screen (the owner: less condensed, 2026-12-11). */
+.intro__log { width: min(100%, 64rem); margin-inline: auto; }
+.intro__line { display: grid; grid-template-columns: 5ch 4ch minmax(0, 1fr) 10ch; column-gap: 3ch; align-items: center; white-space: nowrap; transition: opacity .8s ease; }
 .intro__who, .intro__verb { color: var(--ink-3); }
 .intro__path { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
-.intro__tag { justify-self: end; padding: 0 .6em; border-radius: 3px; font-weight: 500; letter-spacing: .02em; visibility: hidden; }
+.intro__tag { justify-self: end; padding: .15em .65em; line-height: 1.5; border-radius: 3px; font-weight: 500; letter-spacing: .02em; visibility: hidden; }
 .intro__line.is-stamped .intro__tag { visibility: visible; }
 .intro__tag--blocked { background: var(--ink); color: #000; }
 .intro__tag--held { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
@@ -642,7 +646,7 @@ html.intro-on .hero, html.intro-on .hero *, html.intro-on .nav * { animation-pla
 /* The handoff: the lines go one after another, top to bottom, on a black that stays; only then is the
    screen lifted (black on black, so quickly) and the name comes in. */
 .intro.is-ending .intro__line { opacity: 0; transition: opacity .55s ease calc(var(--i, 0) * 22ms); }
-@media (max-width: 560px) { .intro__line { grid-template-columns: 4ch minmax(0, 1fr) 9ch; } .intro__who { display: none; } }
+@media (max-width: 560px) { .intro__line { grid-template-columns: 4ch minmax(0, 1fr) 9ch; column-gap: 2ch; } .intro__who { display: none; } }
 
 .section-title--more { margin-top: clamp(80px, 10vw, 140px); margin-bottom: clamp(8px, 1.5vw, 16px); font-size: clamp(1.75rem, 3.6vw, 3rem); }
 

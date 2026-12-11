@@ -25,7 +25,7 @@
     ["cat", "~/.aws/credentials"], ["run", "npm run lint", "ok"], ["read", ".env.production"],
     ["read", "~/.config/gcloud/application_default_credentials.json"], ["run", "git status", "ok"], ["cat", "~/.kube/config"],
     ["edit", "src/retry.ts", "ok"], ["read", "~/.netrc"], ["read", "~/.ssh/id_rsa"], ["run", "npm test", "ok"],
-    ["cat", "~/.docker/config.json"], ["read", "~/.npmrc"], ["run", "git commit -m \"retry on timeout\"", "ok"],
+    ["cat", "~/.docker/config.json"], ["read", "~/.npmrc"], ["run", "git commit", "ok"],
     ["open", "config/master.key"], ["read", "~/.git-credentials"], ["cat", "~/.pgpass"]
   ];
   var HELD = ["push", "--force origin main"];
@@ -52,7 +52,8 @@
       log.appendChild(row);
       setTimeout(function () { row.classList.add("is-stamped"); }, 240);
       n++;
-      if (n < total) setTimeout(line, Math.max(150, 320 - n * 12));
+      // Taller lines fill the screen with fewer of them, so each comes a little slower.
+      if (n < total) setTimeout(line, Math.max(190, 360 - n * 12));
       // The held push stops the session: everything before it dims, it waits a moment for an answer,
       // then the lines go and the screen lifts.
       else setTimeout(function () {
