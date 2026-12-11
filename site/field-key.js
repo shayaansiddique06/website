@@ -28,6 +28,9 @@
   if (!pen || !hero) return;
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  // Shown already drawn, without the opening: with reduced motion, and when the visitor came from
+  // another page of this site (the head script marks the root), so a tab change does not replay it.
+  const settled = () => reduced.matches || document.documentElement.getAttribute('data-arrived') === 'inside';
   const TAU = Math.PI * 2;
   const DIGITS = [3, 1, 4, 1, 5, 9];
   const drawTime = 3400;
@@ -35,7 +38,7 @@
   let frame = 0;
   let previous = 0;
   let start;
-  let progress = reduced.matches ? 1 : 0;
+  let progress = settled() ? 1 : 0;
   // The loupe where it is (x, in the field's pixels) and how strongly it shows (s, 0 to 1), and
   // where the pointer asks it to be.
   const lens = { x: 0, s: 0 };
@@ -281,7 +284,7 @@
     draw();
   });
 
-  if (!reduced.matches) {
+  if (!settled()) {
     hero.classList.add('is-drawing');
     document.documentElement.classList.add('is-drawing');
     // The words never wait longer than this, even if a frame is lost.
@@ -291,5 +294,5 @@
   document.fonts?.ready.then(resize);
   if (typeof ResizeObserver === 'function') new ResizeObserver(resize).observe(field);
   else window.addEventListener('resize', resize);
-  if (!reduced.matches) requestDraw();
+  if (!settled()) requestDraw();
 })();

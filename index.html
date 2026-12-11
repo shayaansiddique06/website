@@ -16,25 +16,35 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Millennium Research. Safety Proven Through Mathematics.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="/site/icon.png?v=20261212b" type="image/png">
+  <link rel="icon" href="/site/icon.png?v=20261212c" type="image/png">
   <script>
     /* Before the first paint, so the top bar and the headline start hidden rather than show and
        fade out: they come in when the graph is drawn (site/field-key.js), or after six seconds if
        the scripts never run. The page also opens at its top, not where it was left. */
     (function () {
       if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       var root = document.documentElement;
+      // Arriving from another page of this site (a tab, a link, the back button), the graph is shown
+      // already drawn and the top bar stays where it was, so changing tabs is one smooth step; the
+      // drawing plays when the site is opened from elsewhere or reloaded.
+      var inside = false;
+      try {
+        var entry = performance.getEntriesByType('navigation')[0];
+        inside = (entry && entry.type === 'back_forward') ||
+          (!!document.referrer && new URL(document.referrer).origin === location.origin && !(entry && entry.type === 'reload'));
+      } catch (e) {}
+      if (inside) root.setAttribute('data-arrived', 'inside');
+      if (inside || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       root.classList.add('is-drawing');
       setTimeout(function () { root.classList.remove('is-drawing'); }, 6000);
     })();
   </script>
   <link rel="preload" href="/site/fonts/cormorant-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/site/home.css?v=20261212b">
-  <link rel="stylesheet" href="/site/field.css?v=20261212b">
-  <link rel="stylesheet" href="/site/doors.css?v=20261212b">
-  <script src="/site/field.js?v=20261212b" defer></script>
-  <script src="/site/doors.js?v=20261212b" defer></script>
+  <link rel="stylesheet" href="/site/home.css?v=20261212c">
+  <link rel="stylesheet" href="/site/field.css?v=20261212c">
+  <link rel="stylesheet" href="/site/doors.css?v=20261212c">
+  <script src="/site/field.js?v=20261212c" defer></script>
+  <script src="/site/doors.js?v=20261212c" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>

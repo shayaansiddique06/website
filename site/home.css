@@ -238,3 +238,21 @@ html.is-drawing .masthead { opacity: 0; visibility: hidden; }
 
 /* The up-right arrow, drawn: the text arrow U+2197 is in none of the page's fonts, and an iPhone draws it from its emoji font. */
 .ne { display: inline-block; width: .82em; height: .82em; vertical-align: -.04em; fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: butt; overflow: visible; }
+
+/* Changing pages. The new page fades in over the old one while the top bar stays where it is
+   (a cross-document view transition: Chrome, Edge and Safari 18.2 or later; other browsers change
+   pages as before). The window keeps room for a scroll bar on every page, so a short page and a
+   long one put the bar and its tabs in the same place on screens whose scroll bars take room. */
+html { scrollbar-gutter: stable; }
+@view-transition { navigation: auto; }
+.masthead { view-transition-name: masthead; }
+/* The old page goes out a little before the new one comes in, so two pages' words are never
+   seen on top of each other. */
+::view-transition-group(masthead), ::view-transition-old(masthead), ::view-transition-new(masthead) { animation-duration: .24s; }
+::view-transition-old(root) { animation: page-out .14s ease-in both; }
+::view-transition-new(root) { animation: page-in .22s ease-out .08s both; }
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}

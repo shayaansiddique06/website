@@ -37,13 +37,16 @@
   if (!pen) return;
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  // Shown already drawn, without the opening: with reduced motion, and when the visitor came from
+  // another page of this site (the head script marks the root), so a tab change does not replay it.
+  const settled = () => reduced.matches || document.documentElement.getAttribute('data-arrived') === 'inside';
   const drawTime = 2800;
   const pointer = { x: .5, strength: 0 };
   const target = { x: .5, strength: 0 };
   let layout;
   let frame = 0;
   let previous = 0;
-  let progress = reduced.matches ? 1 : 0;
+  let progress = settled() ? 1 : 0;
   let start;
 
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
@@ -296,7 +299,7 @@
     draw();
   });
 
-  if (!reduced.matches) {
+  if (!settled()) {
     hero.classList.add('is-drawing');
     // The top bar (name and links) waits for the graph too, and comes in with the headline.
     document.documentElement.classList.add('is-drawing');
@@ -308,5 +311,5 @@
   document.fonts?.ready.then(resize);
   if (typeof ResizeObserver === 'function') new ResizeObserver(resize).observe(field);
   else window.addEventListener('resize', resize);
-  if (!reduced.matches) requestDraw();
+  if (!settled()) requestDraw();
 })();
