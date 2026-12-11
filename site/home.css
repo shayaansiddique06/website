@@ -57,6 +57,8 @@ a:hover { color: var(--blue); text-decoration-thickness: .09em; }
   letter-spacing: -.045em;
   text-decoration: none;
   flex-shrink: 0;
+  /* At least 24 pixels to tap (WCAG 2.5.8). */
+  padding-block: 3px;
 }
 .masthead nav { display: flex; flex-wrap: wrap; gap: 2px clamp(16px, 2.6vw, 44px); }
 .masthead nav a { font-size: 1.04rem; text-decoration: none; }

@@ -1,8 +1,10 @@
 (() => {
   // The features on /software/yolo/ as a slideshow that moves on by itself: one feature at a time,
-  // with a bar for each that fills while it shows. Hovering or focusing the slideshow pauses it, as
-  // does leaving the page or scrolling it out of view; a click on a bar shows that feature. With
-  // reduced motion it does not move on by itself, and without scripts the list stays a list.
+  // each with a small drawing of what it does, and a bar for each that fills while it shows. It
+  // keeps running under the pointer; it rests only while it is out of view or the page is hidden,
+  // and its Pause button stops it for anyone who needs the page still (WCAG 2.2.2). A click on a
+  // bar shows that feature. With reduced motion it does not move on by itself, and without scripts
+  // the list stays a list.
   const list = document.querySelector('[data-slides]');
   if (!list || list.children.length < 2) return;
   const slides = [...list.children];
@@ -48,6 +50,18 @@
     bars.appendChild(button);
     return button;
   });
+  // Pause and play: moving content that starts by itself and runs on needs a way to stop it.
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'slides__toggle';
+  toggle.textContent = 'Pause';
+  toggle.setAttribute('aria-pressed', 'false');
+  toggle.addEventListener('click', () => {
+    pause(!paused);
+    toggle.textContent = paused ? 'Play' : 'Pause';
+    toggle.setAttribute('aria-pressed', String(paused));
+  });
+  if (!reduced.matches) bars.appendChild(toggle);
   wrap.appendChild(bars);
   wrap.classList.add('is-on');
 
@@ -89,13 +103,6 @@
     if (on) { cancelAnimationFrame(frame); frame = 0; last = 0; } else wake();
   }
 
-  // Keyboard focus pauses it; a click does not, so a chosen feature still moves on once the
-  // pointer leaves.
-  const keyboardFocus = () => wrap.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
-  wrap.addEventListener('mouseenter', () => pause(true));
-  wrap.addEventListener('mouseleave', () => pause(keyboardFocus()));
-  wrap.addEventListener('focusin', event => { if (event.target.matches(':focus-visible')) pause(true); });
-  wrap.addEventListener('focusout', event => { if (!wrap.contains(event.relatedTarget)) pause(wrap.matches(':hover')); });
   document.addEventListener('visibilitychange', wake);
   reduced.addEventListener('change', wake);
   if ('IntersectionObserver' in window) {
