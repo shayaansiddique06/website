@@ -586,6 +586,17 @@ button, input, textarea { font: inherit; color: inherit; }
 .wordmark svg { transform: translate(5.3%, -2.7%); }
 .hero__cta { width: min(100%, 32rem); margin-top: clamp(28px, 5vh, 56px); }
 .hero .signup { max-width: none; }
+/* The confirmation in the centred hero: the mark above the words and everything on the hero's centre
+   line, as the wordmark and the form above it are (a mark at the left beside centred words looked off). */
+.hero .state--done { flex-direction: column; align-items: center; gap: var(--s3); text-align: center; }
+.hero .state__body { margin-inline: auto; text-wrap: balance; }
+.hero .state__more { justify-content: center; }
+/* Compact, so the confirmation takes about the room the form took and the first screen still ends
+   below the requirements line. */
+.hero .state--done { gap: var(--s2); }
+.hero .state__tick { width: 40px; height: 40px; }
+.hero .state__tick svg { width: 22px; height: 22px; }
+.hero .state__more { margin-top: var(--s2); }
 
 /* The opening (a proposal, 2026-12-11): one agent's session, full screen. The script in the head
    turns it on before the first paint (html.intro-on) when motion is welcome; it writes a line at a
