@@ -601,7 +601,10 @@ button, input, textarea { font: inherit; color: inherit; }
    1000 by 380; about 300 pixels go to the waitlist and the padding), never narrower than 16rem
    and never wider than 1600 pixels. */
 .hero .wrap { width: min(100vw - 2 * var(--gutter), 100%); }
-.wordmark { width: min(100%, 62rem); width: clamp(min(100%, 16rem), calc((100svh - var(--nav) - 300px) * 2.632), min(100%, 1600px)); }
+.wordmark { width: min(100%, 62rem); width: clamp(min(100%, 16rem), calc((100svh - var(--nav) - 380px) * 2.632), min(100%, 1600px)); }
+/* The line under the name: what YOLO is, in the page's sans, quieter than the name and well clear of it.
+   The wordmark above leaves 80 pixels more of the first screen for it. */
+.hero__line { margin-top: clamp(8px, 1.6vh, 20px); color: var(--ink-2); font-size: clamp(1.25rem, 3vh, 2.1rem); font-weight: 400; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
 .wordmark svg { transform: translate(5.3%, -2.7%); }
 .hero__cta { width: min(100%, 32rem); margin-top: clamp(28px, 5vh, 56px); }
 .hero .signup { max-width: none; }
@@ -1110,6 +1113,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   html.js:not(.lit) *, html.js:not(.lit) *::before, html.js:not(.lit) *::after { animation-play-state: paused !important; }
   html.js .nav__links { animation: fade .6s linear .25s backwards; }
   html.js .value { animation: rise .8s var(--ease) .45s backwards; }
+  html.js .hero__line { animation: rise .8s var(--ease) .4s backwards; }
   html.js .hero .signup { animation: rise .8s var(--ease) .52s backwards; }
   html.js .hero .facts { animation: rise .8s var(--ease) .59s backwards; }
   /* The name comes in from a soft blur; its brackets move once it is in (the script waits). */
@@ -1481,6 +1485,39 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   .scene--spend .spend__ask { margin-top: var(--s2); padding: 9px 12px; gap: 4px 16px; }
   .scene--spend .spend__ask-text { font-size: .875rem; }
 }
+
+/* Phones, final word (the owner, 2026-12-11: too condensed on an iPhone). A phone no longer squeezes each
+   feature into one screen: every section is as tall as its content needs, with room around and inside it;
+   the page still settles on a section's top when a scroll ends near one (proximity, not mandatory, so a
+   long section is never jumped over). The type is the size it is everywhere else, nothing is folded away,
+   and the hidden instruction reads as one sentence. These rules come last so they win over the squeeze
+   rules above, which still serve nothing wider than a phone. */
+@media (max-width: 560px) {
+  html { scroll-snap-type: y proximity; }
+  .snap { min-height: 0; }
+  .hero.snap, .hero { min-height: calc(100svh - var(--nav)); }
+  .session.snap { padding-block: 56px 72px; }
+  .scene { padding-block: 64px 72px; border-top: 1px solid var(--line-2); }
+  .scene__grid { row-gap: 32px; }
+  .scene__say h2 { font-size: 1.75rem; line-height: 1.12; letter-spacing: -.03em; }
+  .scene__say p { margin-top: 14px; font-size: 1rem; line-height: 1.6; }
+  .skill__file { display: block; margin-bottom: 12px; font-size: .8125rem; }
+  .skill__lines { font-size: .75rem; line-height: 1.8; }
+  .skill__lines li:nth-child(-n+4) { height: auto; overflow: visible; visibility: visible; }
+  .skill__lines .skill__hidden { white-space: normal; padding-block: 4px; }
+  .skill-result { margin-top: 24px; padding: 16px; gap: 6px 14px; }
+  .skill-result p span { display: inline; font-size: .9375rem; line-height: 1.5; }
+  .skill-result__act { margin-top: 8px; font-size: .8125rem; padding: 6px 12px; }
+  .scene--spend .spend__amount { font-size: 3.5rem; }
+  .scene--spend .spend__head { row-gap: 12px; }
+  .scene--spend .spend__chart { margin-top: 32px; }
+  .scene--spend .spend__axis { margin-top: 12px; font-size: .8125rem; }
+  .scene--spend .spend__ask { margin-top: 28px; padding: 16px; gap: 10px; }
+  .scene--spend .spend__ask-text { font-size: .9375rem; line-height: 1.45; }
+  .takeback__head { margin-bottom: 16px; }
+  .takeback__row { padding-block: 18px; }
+}
+@media (max-width: 560px) { .hero__line { margin-top: 10px; font-size: 1.3rem; } }
 /* The compatible agent list is also the static reduced-motion and print layout. */
 .agents {
   display: grid;
@@ -1614,6 +1651,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
               </g>
             </svg>
           </h1>
+          <p class="hero__line">Auto mode, made safe.</p>
 
           <div class="hero__cta">
             <div class="signup" id="join" data-signup>
