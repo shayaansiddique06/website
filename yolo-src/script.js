@@ -88,6 +88,36 @@
   d.addEventListener("DOMContentLoaded", function () {
     var introLog = d.querySelector(".intro__log");
     if (introLog && root.classList.contains("intro-on")) runIntro(introLog); else endIntro(true);
+    // The feature scenes: each plays once, the first time it is mostly in view; not with reduced motion,
+    // where each stands finished. The spending scene's counter and bar run on one clock.
+    var scenes = d.querySelectorAll("[data-scene]");
+    if (scenes.length && io && window.matchMedia && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      var spendValue = d.querySelector(".spend__value");
+      if (spendValue) spendValue.textContent = "0";
+      var playSpend = function (scene) {
+        var fill = scene.querySelector(".spend__fill"), began = 0;
+        fill.style.width = "0%";
+        var frame = function (now) {
+          if (!began) began = now;
+          var t = Math.min((now - began) / 2600, 1), eased = 1 - Math.pow(1 - t, 3);
+          var dollars = Math.round(5000 * eased / 10) * 10;
+          spendValue.textContent = dollars.toLocaleString("en-US");
+          fill.style.width = eased * 100 + "%";
+          if (dollars >= 4000) scene.classList.add("is-reached-warn");
+          if (t < 1) requestAnimationFrame(frame); else scene.classList.add("is-reached-stop");
+        };
+        requestAnimationFrame(frame);
+      };
+      var sceneWatch = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          sceneWatch.unobserve(entry.target);
+          entry.target.classList.add("is-playing");
+          if (spendValue && entry.target.classList.contains("scene--spend")) playSpend(entry.target);
+        });
+      }, { threshold: .45 });
+      [].forEach.call(scenes, function (scene) { sceneWatch.observe(scene); });
+    }
     if (d.fonts && d.fonts.load) d.fonts.load('400 1em "IBM Plex Sans"').then(lit, lit); else lit();
     // These anchors are how a plain form post reports back when scripts are off. With scripts on
     // they mean nothing, so a copied link shows the page as usual.
