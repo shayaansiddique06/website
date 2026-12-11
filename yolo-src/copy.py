@@ -4,6 +4,8 @@ PRODUCT_NAME = "YOLO"
 TAGLINE = "You only live once. Don’t spend it blindly clicking “Approve.”"
 VALUE = "YOLO lets your coding agent run the tests, blocks it from reading your keys, and asks you before a force push."
 REQUIREMENTS = "Apple silicon · macOS 14 or later"
+# The line under the name in the hero (the owner, 2026-12-11), the same words as the link preview's title.
+HERO_LINE = "Auto mode, made safe."
 SUCCESS_HEADING = "You’re on the list."
 SUCCESS_BODY = "We’ll send one email to <span data-email>your address</span> when YOLO opens up."
 SUCCESS_MORE = "<a class=\"ulink\" href=\"/yolo/\">Add another address</a><span class=\"js-only\"><button class=\"ulink\" type=\"button\" data-copy=\"https://www.millenniumresearch.ai/yolo/?utm_source=share\" data-copied=\"Link copied\">Copy the link for a friend</button></span>"
