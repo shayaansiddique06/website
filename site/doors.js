@@ -6,13 +6,14 @@
     const code = card.querySelector('[data-door-code]');
     const mark = card.querySelector('.mr-door-mark');
     const original = code.textContent;
-    const defaultMark = card.dataset.defaultMark;
+    // The resting mark is an SVG arrow (a text arrow is drawn as an emoji on iPhones), so it is kept as markup.
+    const defaultMark = mark.innerHTML;
     let frame = 0;
 
     function reset() {
       cancelAnimationFrame(frame);
       code.textContent = original;
-      mark.textContent = defaultMark;
+      mark.innerHTML = defaultMark;
     }
 
     function shimmer() {
