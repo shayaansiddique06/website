@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- The policy below names the one script on this page by its hash. If you edit that script, put its new
        sha256 here, or the browser will skip it; the form still works without it, as a plain form post. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JgLwYVUWlms7v4VdY1IAiYOhBofYU267i2UqdKVEPEY='; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/nBp7ZRb9LZISU/dvetYPKCmdeaUw6xavUa0bzx/LDg='; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#000000">
   <title>YOLO</title>
@@ -85,8 +85,9 @@
         log.parentNode.classList.add("is-waiting");
         setTimeout(function () {
           log.parentNode.classList.add("is-ending");
-          // Every line gone (.55 s each, 22 ms apart), then the screen lifts.
-          setTimeout(function () { endIntro(false); }, 600 + Math.min(n, 30) * 22);
+          // The lines fade together (.8 s), the held one a quarter second after; a beat of black, then the
+          // screen lifts and the name comes in from its blur.
+          setTimeout(function () { endIntro(false); }, 1350);
         }, 1700);
       }, 500);
     }
@@ -625,7 +626,8 @@ button, input, textarea { font: inherit; color: inherit; }
 html.js .intro { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(24px, 4vw, 56px) clamp(22px, 6vw, 112px); overflow: hidden; background: #000; font: 400 clamp(.82rem, 1.9vh, 1.08rem)/2.7 var(--mono); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .35s ease, visibility 0s linear .35s; }
 html.intro-on .intro { opacity: 1; visibility: visible; pointer-events: auto; transition: none; }
 html.intro-skip .intro { transition: none; }
-html.intro-on body { overflow: hidden; }
+/* The page is not locked while the opening plays (any scroll, key or touch ends it), so its scroll bar is
+   there throughout and nothing shifts sideways when the opening lifts. */
 html.intro-on .hero, html.intro-on .hero *, html.intro-on .nav * { animation-play-state: paused !important; }
 /* Room between the lines and the columns, and the session in one column of reading width rather than
    across the whole of a wide screen (the owner: less condensed, 2026-12-11). */
@@ -645,7 +647,10 @@ html.intro-on .hero, html.intro-on .hero *, html.intro-on .nav * { animation-pla
 @keyframes wait-pulse { to { box-shadow: inset 0 0 0 1px var(--ink), 0 0 0 4px rgba(255, 255, 255, .18); } }
 /* The handoff: the lines go one after another, top to bottom, on a black that stays; only then is the
    screen lifted (black on black, so quickly) and the name comes in. */
-.intro.is-ending .intro__line { opacity: 0; transition: opacity .55s ease calc(var(--i, 0) * 22ms); }
+/* As specific as the dimming rule above, or the dimmed lines would stay on screen when the opening lifts. */
+.intro.is-ending .intro__line, .intro.is-waiting.is-ending .intro__line:not(.intro__line--held) { opacity: 0; transition: opacity .8s ease-in-out; }
+/* The held push goes last, so the eye ends on it; then a moment of black before the name. */
+.intro.is-ending .intro__line--held { transition: opacity .8s ease-in-out .25s; }
 @media (max-width: 560px) { .intro__line { grid-template-columns: 4ch minmax(0, 1fr) 9ch; column-gap: 2ch; } .intro__who { display: none; } }
 
 .section-title--more { margin-top: clamp(80px, 10vw, 140px); margin-bottom: clamp(8px, 1.5vw, 16px); font-size: clamp(1.75rem, 3.6vw, 3rem); }
@@ -1615,7 +1620,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
       <div class="wrap">
         <div class="demo" role="group" aria-label="What YOLO does, as an illustration">
 
-          <div class="stage" role="img" aria-label="An illustration of one session while the developer is away. A coding agent asks to run npm test and YOLO approves it. The agent asks to read .env and YOLO blocks it. The turn finishes, YOLO sends the result to a planning chat and brings the next prompt back to the same Claude chat. The agent then asks to force-push, and YOLO leaves that for the developer. Two hours later the developer is back: YOLO lists the two files the agent edited, each with an Undo button.">
+          <div class="stage" role="img" aria-label="An illustration of one session while the developer is away. A coding agent asks to run npm test and YOLO approves it. The agent asks to read .env and YOLO blocks it. The task finishes, YOLO sends the result to a planning chat and brings the next prompt back to the same Claude chat. The agent then asks to force-push, and YOLO leaves that for the developer. Two hours later the developer is back: YOLO lists the two files the agent edited, each with an Undo button.">
             <div class="menubar" aria-hidden="true">
               <div class="mb-left"><b>Claude</b><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span></div>
               <div class="mb-right">
@@ -1649,7 +1654,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
                       </p>
                       <p class="tool ev s2" style="--at:ty-20"><b>Read</b><span class="env">.env<i class="y2"></i><span class="cl cl--l" style="--cl:clamp-26"><svg class="mk" viewBox="1.5 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__l" d="M9.5 5.5 3 12l6.5 6.5"/></svg></span><span class="cl cl--r" style="--cl:clamp-26"><svg class="mk" viewBox="13 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__r" d="M14.5 5.5 21 12l-6.5 6.5"/></svg></span></span><span class="hit ev s2 y2" style="--at:sl-26"><b>Blocked by YOLO</b></span></p>
                       <p class="tool ev s3" style="--at:ty-36"><b>Edit</b><span>src/webhook.ts</span><span class="note">+18 −4</span></p>
-                      <p class="turn ev s3" style="--at:at-41">Turn finished</p>
+                      <p class="turn ev s3" style="--at:at-41">Task finished</p>
                       <p class="msg ev s3" style="--at:bb-60">Add tests for the retry path<small class="y3">ChatGPT → this Claude chat</small></p>
                       <p class="tool ev s3" style="--at:ty-66"><b>Edit</b><span>test/webhook.ts</span><span class="note">+42</span></p>
                       <p class="tool ev s4" style="--at:ty-69"><b>Run</b><span class="held"><span class="held__t">git push --force</span><span class="cl cl--l" style="--cl:free-72"><svg class="mk" viewBox="1.5 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__l" d="M9.5 5.5 3 12l6.5 6.5"/></svg></span><span class="cl cl--r" style="--cl:free-72"><svg class="mk" viewBox="13 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__r" d="M14.5 5.5 21 12l-6.5 6.5"/></svg></span></span><span class="wait ev s4" style="--at:at-72">Needs you</span></p>
@@ -1766,14 +1771,14 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
     <section class="snap scene scene--spend" data-scene aria-labelledby="spending-title">
       <div class="wrap scene__grid">
           <div class="scene__say">
-            <h3 id="spending-title">Pause new turns at your limit</h3>
-            <p>Set a warning and a limit. At the limit, YOLO stops new turns until you raise it.</p>
+            <h3 id="spending-title">Set a spending limit</h3>
+            <p>Choose a monthly limit and an amount to be warned at. When spending reaches the limit, YOLO pauses your coding agent, and it can&rsquo;t start anything new until you raise the limit.</p>
           </div>
           <div class="scene__stage">
             <div class="spend" aria-hidden="true">
               <div class="spend__head">
                 <p class="spend__amount"><span class="spend__sign">$</span><span class="spend__value">5,000</span></p>
-                <p class="spend__state"><span class="spend__dot"></span>New turns paused<span class="spend__btn">Raise limit</span></p>
+                <p class="spend__state"><span class="spend__dot"></span>Agent paused<span class="spend__btn">Raise limit</span></p>
               </div>
               <div class="spend__chart">
                 <svg viewBox="0 0 640 260" focusable="false">
@@ -1785,7 +1790,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
                 <span class="spend__label spend__label--limit">Limit $5,000</span>
                 <span class="spend__label spend__label--warn">Warning at $4,000</span>
               </div>
-              <p class="spend__axis"><span>This month</span><span>Day 22: the limit</span></p>
+              <p class="spend__axis"><span>This month</span><span>Day 22: limit reached</span></p>
             </div>
           </div>
       </div>

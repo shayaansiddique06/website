@@ -102,7 +102,7 @@
                       </p>
                       <p class="tool ev s2" style="--at:ty-20"><b>Read</b><span class="env">.env<i class="y2"></i><span class="cl cl--l" style="--cl:clamp-26">{{MARK_L}}</span><span class="cl cl--r" style="--cl:clamp-26">{{MARK_R}}</span></span><span class="hit ev s2 y2" style="--at:sl-26"><b>Blocked by YOLO</b></span></p>
                       <p class="tool ev s3" style="--at:ty-36"><b>Edit</b><span>src/webhook.ts</span><span class="note">+18 −4</span></p>
-                      <p class="turn ev s3" style="--at:at-41">Turn finished</p>
+                      <p class="turn ev s3" style="--at:at-41">Task finished</p>
                       <p class="msg ev s3" style="--at:bb-60">Add tests for the retry path<small class="y3">ChatGPT → this Claude chat</small></p>
                       <p class="tool ev s3" style="--at:ty-66"><b>Edit</b><span>test/webhook.ts</span><span class="note">+42</span></p>
                       <p class="tool ev s4" style="--at:ty-69"><b>Run</b><span class="held"><span class="held__t">git push --force</span><span class="cl cl--l" style="--cl:free-72">{{MARK_L}}</span><span class="cl cl--r" style="--cl:free-72">{{MARK_R}}</span></span><span class="wait ev s4" style="--at:at-72">Needs you</span></p>
@@ -201,13 +201,13 @@
       <div class="wrap scene__grid">
           <div class="scene__say">
             <h3 id="spending-title">{{SPENDING_TITLE}}</h3>
-            <p>Set a warning and a limit. At the limit, YOLO stops new turns until you raise it.</p>
+            <p>Choose a monthly limit and an amount to be warned at. When spending reaches the limit, YOLO pauses your coding agent, and it can&rsquo;t start anything new until you raise the limit.</p>
           </div>
           <div class="scene__stage">
             <div class="spend" aria-hidden="true">
               <div class="spend__head">
                 <p class="spend__amount"><span class="spend__sign">$</span><span class="spend__value">5,000</span></p>
-                <p class="spend__state"><span class="spend__dot"></span>New turns paused<span class="spend__btn">Raise limit</span></p>
+                <p class="spend__state"><span class="spend__dot"></span>Agent paused<span class="spend__btn">Raise limit</span></p>
               </div>
               <div class="spend__chart">
                 <svg viewBox="0 0 640 260" focusable="false">
@@ -219,7 +219,7 @@
                 <span class="spend__label spend__label--limit">Limit $5,000</span>
                 <span class="spend__label spend__label--warn">Warning at $4,000</span>
               </div>
-              <p class="spend__axis"><span>This month</span><span>Day 22: the limit</span></p>
+              <p class="spend__axis"><span>This month</span><span>Day 22: limit reached</span></p>
             </div>
           </div>
       </div>

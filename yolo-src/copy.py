@@ -10,7 +10,7 @@ SUCCESS_MORE = "<a class=\"ulink\" href=\"/yolo/\">Add another address</a><span 
 ERROR_INVALID = "Check your email address for typos, including the part after @, and try again."
 ERROR_RATE = "Too many attempts right now. Try again later."
 ERROR_FAILED = "Something went wrong. Try again in a moment."
-STAGE_LABEL = "An illustration of one session while the developer is away. A coding agent asks to run npm test and YOLO approves it. The agent asks to read .env and YOLO blocks it. The turn finishes, YOLO sends the result to a planning chat and brings the next prompt back to the same Claude chat. The agent then asks to force-push, and YOLO leaves that for the developer. Two hours later the developer is back: YOLO lists the two files the agent edited, each with an Undo button."
+STAGE_LABEL = "An illustration of one session while the developer is away. A coding agent asks to run npm test and YOLO approves it. The agent asks to read .env and YOLO blocks it. The task finishes, YOLO sends the result to a planning chat and brings the next prompt back to the same Claude chat. The agent then asks to force-push, and YOLO leaves that for the developer. Two hours later the developer is back: YOLO lists the two files the agent edited, each with an Undo button."
 DEMO_OVERVIEW = "Whole session"
 STEPS = [
   # (label, bold line, sentence, radio aria-label)
@@ -19,7 +19,7 @@ STEPS = [
   ("Chat handoff", "Keep the work in one chat.", "The planner suggests a retry test. YOLO returns that prompt to the Claude chat you paired. You choose which chats can exchange replies.", "Chat handoff: follow a result out and the next prompt back"),
   ("Review and Undo", "Review what changed.", "Inspect the two files Claude edited. Undo an edit if the file still matches the version YOLO recorded.", "Review and Undo: show the two edited files"),
 ]
-SPENDING_TITLE = "Pause new turns at your limit"
+SPENDING_TITLE = "Set a spending limit"
 SCANNER_TITLE = "Spot hidden instructions in a skill"
 UNDO_TITLE = "Take back a file edit"
 PHONE_TITLE = "Approve purchases from your phone"
