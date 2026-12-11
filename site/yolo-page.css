@@ -75,6 +75,11 @@
 
 /* The logos and the features run the full width, each in a band of its own, with no title. */
 .yolo-band { padding-block: clamp(44px, 5.5vw, 80px); border-top: 1px solid var(--rule); }
+/* The title, the line, the waitlist and the logos fill the first screen below the top bar, the
+   logos at its foot; the slideshow starts below. */
+.yolo-first { display: flex; flex-direction: column; min-height: calc(100svh - 80px); }
+.yolo-first > .yolo-intro { flex: 1; align-content: center; }
+.yolo-logos { padding-block: clamp(52px, 6.5vw, 100px); }
 /* The features carry their own rules, so their band needs none over it. */
 .yolo-band + .yolo-band { border-top: 0; padding-top: 0; }
 .feature-list--short { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(30px, 3.4vw, 48px) clamp(26px, 3vw, 48px); }
@@ -95,7 +100,6 @@
   transition: opacity .7s ease, transform .7s ease, visibility 0s linear .7s;
 }
 .slides.is-on .slides__slide.is-current { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
-.slides__n { display: block; margin-bottom: 16px; color: var(--muted); font-size: 1rem; letter-spacing: .04em; }
 .slides.is-on .slides__slide h3 { font: 400 clamp(2.2rem, 4.4vw, 3.8rem)/1.05 var(--serif); letter-spacing: -.03em; }
 .slides.is-on .slides__slide p { margin-top: 16px; color: var(--muted); font-size: clamp(1.15rem, 1.6vw, 1.45rem); }
 .slides__bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) auto; align-items: center; gap: 10px; margin-top: clamp(30px, 3.6vw, 48px); }
@@ -107,19 +111,46 @@
 .slides.is-on .slides__slide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(28px, 5vw, 90px); align-items: center; }
 .slides.is-on .slides__slide > :not(.art) { grid-column: 1; }
 .slides.is-on .art {
+  position: relative;
+  box-shadow: 0 18px 40px -22px rgba(0, 0, 0, .28), 0 2px 6px rgba(0, 0, 0, .04);
+  background: var(--paper);
   display: grid;
   grid-column: 2;
-  grid-row: 1 / span 3;
+  grid-row: 1 / span 2;
   align-content: center;
   gap: 12px;
   width: 100%;
   max-width: 28rem;
   min-height: 12.5rem;
   justify-self: end;
-  padding: 24px 26px;
+  padding: 58px 26px 26px;
   border: 1px solid var(--rule);
-  border-radius: 6px;
+  border-radius: 12px;
   font-size: 1.05rem;
+}
+.slides.is-on .art::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 36px;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 12px 12px 0 0;
+  background:
+    radial-gradient(circle at 18px 18px, #d9d9d9 4.5px, transparent 5px),
+    radial-gradient(circle at 34px 18px, #d9d9d9 4.5px, transparent 5px),
+    radial-gradient(circle at 50px 18px, #d9d9d9 4.5px, transparent 5px),
+    #f7f7f7;
+}
+.slides.is-on .art::after {
+  content: "YOLO";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: .9rem;
+  letter-spacing: .06em;
 }
 .art__row, .art__line, .art__buttons, .art__scale { display: flex; align-items: center; gap: 12px; }
 .art__row { justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
@@ -189,6 +220,9 @@
 }
 @media (max-width: 760px) {
   .yolo-intro { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 550px) {
+  .yolo-first { min-height: calc(100svh - 114px); }
 }
 @media (max-width: 520px) {
   .logo-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }

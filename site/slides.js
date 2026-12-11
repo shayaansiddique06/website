@@ -26,17 +26,11 @@
   wrap.appendChild(list);
   list.classList.add('slides__track');
 
-  const total = String(slides.length).padStart(2, '0');
   slides.forEach((slide, i) => {
     slide.classList.add('slides__slide');
     slide.setAttribute('role', 'group');
     slide.setAttribute('aria-roledescription', 'slide');
     slide.setAttribute('aria-label', `${i + 1} of ${slides.length}`);
-    const count = document.createElement('span');
-    count.className = 'slides__n';
-    count.setAttribute('aria-hidden', 'true');
-    count.textContent = `${String(i + 1).padStart(2, '0')} / ${total}`;
-    slide.prepend(count);
   });
 
   const bars = document.createElement('div');

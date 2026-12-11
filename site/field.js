@@ -7,8 +7,9 @@
   // drawn from left to right, and the headline comes in once it has crossed the page. Move the
   // pointer across the graph and the tangent line follows it along the curve, with its slope,
   // f′(x), worked out exactly from the same roots.
-  // The key experiment (site/field-key.js) is shown instead at /?graph=key, for comparison.
-  if (new URLSearchParams(location.search).get('graph') === 'key') {
+  // The key (site/field-key.js) is the hero's graph; this polynomial is kept at
+  // /?graph=polynomial, to compare.
+  if (new URLSearchParams(location.search).get('graph') !== 'polynomial') {
     const script = document.createElement('script');
     script.src = '/site/field-key.js';
     document.head.appendChild(script);

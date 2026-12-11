@@ -1,11 +1,12 @@
 (() => {
-  // An experiment for the hero, shown at /?graph=key: a key drawn as a graph. Its bow is two
-  // circles, x² + y² = R² and x² + y² = r², around a point on the axis; its blade is the two
-  // lines y = ±w; and its cut edge is the graph of a bitting function b(x) whose six cuts are as
-  // deep as the first six digits of π, 3 1 4 1 5 9, a V at each, joined by flats. It is drawn from
-  // left to right on labelled axes, and the headline comes in once it has crossed the page. Move
-  // the pointer along the cuts and the tangent to b follows it with its slope; over the bow, the
-  // radius to the pointer's angle is drawn.
+  // The hero's graph: a key, drawn as a mathematician would draw it, on faint axes. Its bow is
+  // the circle x² + y² = R² around a point on the axis, with a small hole set toward its edge;
+  // a collar joins it to the blade, whose edges are the lines y = ±w with two milled grooves
+  // between them; and its cut edge is the graph of a bitting function b(x): six V-cuts between
+  // peaks, each as deep as one of the first six digits of π, 3 1 4 1 5 9, printed under its cut.
+  // It is drawn from left to right, and the headline comes in once it has crossed the page. Move
+  // the pointer along the cuts and the tangent to b follows it with its slope, the cut's digit
+  // darkening; over the bow, the radius to the pointer's angle is drawn.
   const field = document.querySelector('.hero-field');
   const hero = field?.closest('.hero');
   const copy = hero?.querySelector('.hero__copy');
@@ -15,9 +16,11 @@
   if (!pen || !copy) return;
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const drawTime = 2800;
+  const drawTime = 3000;
   const pointer = { x: .5, y: .5, strength: 0 };
   const target = { x: .5, y: .5, strength: 0 };
+  const DIGITS = [3, 1, 4, 1, 5, 9];
+  const TAU = Math.PI * 2;
   let layout;
   let frame = 0;
   let previous = 0;
@@ -26,8 +29,6 @@
 
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
-  const TAU = Math.PI * 2;
-  const DIGITS = [3, 1, 4, 1, 5, 9];
 
   function resize() {
     const bounds = field.getBoundingClientRect();
@@ -43,70 +44,79 @@
     pen.lineJoin = 'round';
 
     const narrow = width < 600;
-    const middle = height * .5;
-    // The key's parts in pixels: the bow's centre and radii, the blade's half-width, the teeth's
-    // depth, where the cuts begin and end, and the tip.
-    const R = Math.min(height * .2, width * (narrow ? .17 : .12));
+    // The key sits below the headline's line, so the words read on clear ground; on a phone the
+    // headline takes two lines, so the key sits lower still.
+    const middle = height * (narrow ? .74 : .63);
+    // The key in pixels. A real key's bow is about twice as tall as its blade with the teeth.
+    const R = Math.min(height * .17, width * (narrow ? .16 : .11));
+    const w = R * .26;
     const key = {
-      cx: width * (narrow ? .2 : .16),
+      cx: width * (narrow ? .2 : .155),
       R,
-      r: R * .42,
-      w: R * .22,
-      teeth: R * .62,
-      cutsFrom: width * (narrow ? .5 : .52),
-      cutsTo: width * (narrow ? .86 : .86),
-      tip: width * (narrow ? .93 : .92),
+      hole: { x: -R * .5, r: R * .17 },
+      w,
+      collar: { h: w * 1.45, from: 0, to: 0 },
+      teeth: R * .66,
+      cutsFrom: width * .5,
+      cutsTo: width * .85,
+      tip: width * (narrow ? .93 : .915),
     };
+    key.collar.from = key.cx + Math.sqrt(R * R - key.collar.h ** 2);
+    key.collar.to = key.collar.from + R * .2;
     let clear = null;
     if (headline) {
       const r = headline.getBoundingClientRect();
-      if (r.width) clear = { x: r.left - bounds.left + r.width / 2, y: r.top - bounds.top + r.height / 2, rx: r.width * .58, ry: r.height * 1.1 };
+      if (r.width) clear = { x: r.left - bounds.left + r.width / 2, y: r.top - bounds.top + r.height / 2, rx: r.width * .58, ry: r.height * 1.15 };
     }
     layout = { width, height, middle, key, clear, narrow, left: bounds.left + window.scrollX, top: bounds.top + window.scrollY };
     draw();
   }
 
-  // The bitting function: how far the cut edge sits below the blade's lower line at x, in pixels.
-  // Each of the six cuts is a V reaching up from the teeth's full depth by digit/9 of it.
+  // The bitting function: how far below the blade's lower line the cut edge sits at x. Between
+  // the cuts it is the teeth's full depth; each cut is a V that rises toward the blade in
+  // proportion to its digit.
+  function cutAt(x) {
+    const { cutsFrom, cutsTo } = layout.key;
+    const span = (cutsTo - cutsFrom) / DIGITS.length;
+    return { span, i: Math.min(DIGITS.length - 1, Math.max(0, Math.floor((x - cutsFrom) / span))) };
+  }
   function bitting(x) {
     const { cutsFrom, cutsTo, teeth } = layout.key;
     if (x <= cutsFrom || x >= cutsTo) return teeth;
-    const span = (cutsTo - cutsFrom) / DIGITS.length;
-    const i = Math.min(DIGITS.length - 1, Math.floor((x - cutsFrom) / span));
-    const local = (x - cutsFrom - i * span) / span; // 0 to 1 across this cut's stretch
-    const v = 1 - Math.abs(local - .5) / .5; // 1 at the cut's centre, 0 at the peaks either side
-    return teeth * (1 - (.15 + .8 * DIGITS[i] / 9) * v);
+    const { span, i } = cutAt(x);
+    const local = (x - cutsFrom - i * span) / span;
+    const v = 1 - Math.abs(local - .5) / .5;
+    return teeth * (1 - (.12 + .8 * DIGITS[i] / 9) * v);
   }
-  // Its slope, from the same formula by a symmetric difference (b is piecewise linear).
-  const bittingSlope = x => (bitting(x + .5) - bitting(x - .5));
+  const bittingSlope = x => bitting(x + .5) - bitting(x - .5);
 
-  const label = (text, x, y, align = 'left') => {
-    pen.font = 'italic 400 16px "Cormorant Garamond", Georgia, serif';
+  const label = (text, x, y, align = 'left', size = 16) => {
+    pen.font = `italic 400 ${size}px "Cormorant Garamond", Georgia, serif`;
     pen.textAlign = align;
     pen.textBaseline = 'middle';
     pen.fillText(text, x, y);
   };
 
-  function keyPath() {
+  // The key's outline, once round: the bow from the collar's top edge the long way round to its
+  // bottom edge, the collar, the blade's lower line, the cuts, the tip, and back along the top.
+  function outline() {
     const { middle, key } = layout;
-    const { cx, R, w, cutsFrom, cutsTo, tip } = key;
-    const yTop = middle - w;
-    const yLow = middle + w;
-    // Where the blade leaves the bow: the bow's circle at height ±w.
-    const join = cx + Math.sqrt(R * R - w * w);
-    const path = new Path2D();
-    const a = Math.asin(w / R);
-    path.arc(cx, middle, R, -Math.PI + a + Math.PI, Math.PI - a + Math.PI, false); // around the bow
-    path.moveTo(join, yTop);
-    path.lineTo(tip - w * 1.2, yTop);
-    path.lineTo(tip, middle); // the tip's slope
-    // The underside, back from the tip: the teeth's edge is the graph of the bitting function.
-    path.lineTo(tip - w * 1.2, yLow + key.teeth * .2);
-    path.lineTo(cutsTo + (tip - cutsTo) * .2, yLow + key.teeth);
-    for (let x = cutsTo; x >= cutsFrom; x -= 1) path.lineTo(x, yLow + bitting(x));
-    path.lineTo(cutsFrom - key.teeth * .5, yLow);
-    path.lineTo(join, yLow);
-    return path;
+    const { cx, R, w, collar, teeth, cutsFrom, cutsTo, tip } = key;
+    const p = new Path2D();
+    const a = Math.asin(collar.h / R);
+    p.arc(cx, middle, R, -a, a, true);
+    p.lineTo(collar.to, middle + collar.h);
+    p.lineTo(collar.to, middle + w);
+    p.lineTo(cutsFrom - teeth * .55, middle + w);
+    p.lineTo(cutsFrom, middle + w + teeth);
+    for (let x = cutsFrom; x <= cutsTo; x += 1) p.lineTo(x, middle + w + bitting(x));
+    p.lineTo(tip - w * .5, middle + w + teeth * .35);
+    p.lineTo(tip, middle);
+    p.lineTo(tip - w * 1.15, middle - w);
+    p.lineTo(collar.to, middle - w);
+    p.lineTo(collar.to, middle - collar.h);
+    p.closePath();
+    return p;
   }
 
   function draw() {
@@ -117,46 +127,69 @@
     pen.strokeStyle = '#000';
     pen.fillStyle = '#000';
 
-    // The axes: x through the key's middle, y through the bow's centre.
+    // Faint axes: x along the key, y through the bow's centre.
     pen.beginPath();
     pen.moveTo(0, middle);
     pen.lineTo(reach, middle);
     for (let k = 1; k < 12; k++) {
       const x = k / 12 * width;
       if (x > reach) break;
-      pen.moveTo(x, middle - (k % 3 ? 3.5 : 6));
-      pen.lineTo(x, middle + (k % 3 ? 3.5 : 6));
+      pen.moveTo(x, middle - (k % 3 ? 3 : 5));
+      pen.lineTo(x, middle + (k % 3 ? 3 : 5));
     }
     if (reach > key.cx) {
-      pen.moveTo(key.cx, middle - key.R * 1.35);
-      pen.lineTo(key.cx, middle + key.R * 1.35);
+      pen.moveTo(key.cx, middle - key.R * 1.3);
+      pen.lineTo(key.cx, middle + key.R * 1.3);
     }
-    pen.globalAlpha = .28;
-    pen.lineWidth = .85;
+    pen.globalAlpha = .18;
+    pen.lineWidth = .8;
     pen.stroke();
 
-    // The key, drawn as far as the pen has got.
+    // The key, as far as the pen has got.
     pen.save();
     pen.beginPath();
     pen.rect(0, 0, reach, height);
     pen.clip();
+    const shape = outline();
+    pen.globalAlpha = .035;
+    pen.fill(shape);
     pen.globalAlpha = .95;
-    pen.lineWidth = 1.8;
-    pen.stroke(keyPath());
+    pen.lineWidth = 1.7;
+    pen.stroke(shape);
+    // The hole, toward the bow's edge, and the collar's seam.
+    const seam = key.collar.from + (key.collar.to - key.collar.from) * .45;
     pen.beginPath();
-    pen.arc(key.cx, middle, key.r, 0, TAU); // the bow's hole
-    pen.lineWidth = 1.4;
+    pen.arc(key.cx + key.hole.x, middle, key.hole.r, 0, TAU);
+    pen.moveTo(seam, middle - key.collar.h * .96);
+    pen.lineTo(seam, middle + key.collar.h * .96);
+    pen.lineWidth = 1.3;
+    pen.stroke();
+    // The milled grooves along the blade.
+    pen.beginPath();
+    for (const s of [-.4, .35]) {
+      pen.moveTo(key.collar.to + 10, middle + s * key.w);
+      pen.lineTo(key.tip - key.w * 1.7, middle + s * key.w);
+    }
+    pen.globalAlpha = .45;
+    pen.lineWidth = .9;
     pen.stroke();
     pen.restore();
 
-    // What each part is.
-    pen.globalAlpha = .55;
-    if (reach > key.cx + key.R) label('x² + y² = R²', key.cx + key.R * .78, middle - key.R * 1.02);
-    // The cut edge's labels step aside while the tangent is on the cuts.
+    // What each part is: the bow's equation, and the digit of π that sets each cut.
     const onCuts = pointer.strength > .01 && pointer.x * width > key.cutsFrom && pointer.x * width < key.cutsTo;
-    if (reach > key.cutsTo && !narrow && !onCuts) {
-      label('y = b(x)', (key.cutsFrom + key.cutsTo) / 2, middle + key.w + key.teeth + 26, 'center');
-      label('cuts 3 1 4 1 5 9', (key.cutsFrom + key.cutsTo) / 2, middle + key.w + key.teeth + 46, 'center');
+    const active = onCuts ? cutAt(pointer.x * width).i : -1;
+    pen.globalAlpha = .55;
+    if (reach > key.cx + key.R) label('x² + y² = R²', key.cx, middle + key.R + 24, 'center', narrow ? 14 : 17);
+    const span = (key.cutsTo - key.cutsFrom) / DIGITS.length;
+    DIGITS.forEach((d, i) => {
+      const x = key.cutsFrom + (i + .5) * span;
+      if (x > reach) return;
+      pen.globalAlpha = i === active ? .95 : .5;
+      label(String(d), x, middle + key.w + key.teeth + 22, 'center', narrow ? 14 : 17);
+    });
+    if (reach > key.cutsTo && !narrow) {
+      pen.globalAlpha = .5;
+      label('b(x)', key.cutsTo + 14, middle + key.w + key.teeth + 22, 'left');
     }
 
     // Following the pointer: on the cuts, the tangent to b; over the bow, the radius.
@@ -165,10 +198,10 @@
       const py = pointer.y * height;
       pen.globalAlpha = .85 * pointer.strength;
       pen.lineWidth = 1.1;
-      if (px > key.cutsFrom && px < key.cutsTo) {
+      if (onCuts) {
         const y = middle + key.w + bitting(px);
         const m = bittingSlope(px);
-        const half = 70 / Math.sqrt(1 + m * m);
+        const half = 64 / Math.sqrt(1 + m * m);
         pen.beginPath();
         pen.moveTo(px - half, y - m * half);
         pen.lineTo(px + half, y + m * half);
@@ -176,8 +209,8 @@
         pen.beginPath();
         pen.arc(px, y, 3.6, 0, TAU);
         pen.fill();
-        pen.globalAlpha = .7 * pointer.strength;
-        label(`b′ = ${(-m).toFixed(2).replace('-', '−')}`, px + 10, y + 20);
+        pen.globalAlpha = .75 * pointer.strength;
+        label(`b′ = ${(-m).toFixed(2).replace('-', '−')}`, px + 10, y - 16);
       } else if (Math.abs(px - key.cx) < key.R * 1.6) {
         const angle = Math.atan2(py - middle, px - key.cx);
         const ex = key.cx + key.R * Math.cos(angle);
@@ -191,7 +224,7 @@
         pen.beginPath();
         pen.arc(ex, ey, 3.6, 0, TAU);
         pen.fill();
-        pen.globalAlpha = .7 * pointer.strength;
+        pen.globalAlpha = .75 * pointer.strength;
         label('R', (key.cx + ex) / 2 + 8, (middle + ey) / 2 - 10);
       }
     }
@@ -203,8 +236,8 @@
       pen.translate(clear.x, clear.y);
       pen.scale(clear.rx, clear.ry);
       const fade = pen.createRadialGradient(0, 0, 0, 0, 0, 1);
-      fade.addColorStop(0, 'rgba(0,0,0,.72)');
-      fade.addColorStop(.6, 'rgba(0,0,0,.42)');
+      fade.addColorStop(0, 'rgba(0,0,0,.75)');
+      fade.addColorStop(.6, 'rgba(0,0,0,.45)');
       fade.addColorStop(1, 'rgba(0,0,0,0)');
       pen.fillStyle = fade;
       pen.globalAlpha = 1;
@@ -259,9 +292,21 @@
   }, { passive: true });
   hero.addEventListener('pointerleave', () => { target.strength = 0; requestDraw(); });
 
+  reduced.addEventListener('change', () => {
+    if (!reduced.matches) return;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    progress = 1;
+    target.strength = 0;
+    pointer.strength = 0;
+    reveal();
+    draw();
+  });
+
   if (!reduced.matches) {
     hero.classList.add('is-drawing');
     document.documentElement.classList.add('is-drawing');
+    // The words never wait longer than this, even if a frame is lost.
     setTimeout(reveal, drawTime + 1500);
   }
   resize();
