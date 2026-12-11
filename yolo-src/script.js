@@ -60,8 +60,9 @@
         log.parentNode.classList.add("is-waiting");
         setTimeout(function () {
           log.parentNode.classList.add("is-ending");
-          // Every line gone (.55 s each, 22 ms apart), then the screen lifts.
-          setTimeout(function () { endIntro(false); }, 600 + Math.min(n, 30) * 22);
+          // The lines fade together (.8 s), the held one a quarter second after; a beat of black, then the
+          // screen lifts and the name comes in from its blur.
+          setTimeout(function () { endIntro(false); }, 1350);
         }, 1700);
       }, 500);
     }
