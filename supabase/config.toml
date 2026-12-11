@@ -5,3 +5,8 @@ project_id = "yolo-waitlist"
 # The function checks the caller's origin itself.
 [functions.waitlist]
 verify_jwt = false
+
+# The job application endpoint is public too: the careers pages call it without a login.
+# It checks the caller's origin itself and stores nothing.
+[functions.apply]
+verify_jwt = false

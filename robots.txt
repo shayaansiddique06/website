@@ -1,0 +1,5 @@
+# Every page may be crawled; the one-click leave page asks not to be indexed (its own header).
+User-agent: *
+Allow: /
+
+Sitemap: https://www.millenniumresearch.ai/sitemap.xml

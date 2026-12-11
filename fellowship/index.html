@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="$100,000 for the research you would do if nothing stood in the way. Any field, anyone curious.">
+  <title>Fellowship · Millennium Research</title>
+  <link rel="canonical" href="https://www.millenniumresearch.ai/fellowship/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Fellowship · Millennium Research">
+  <meta property="og:description" content="$100,000 for the research you would do if nothing stood in the way. Any field, anyone curious.">
+  <meta property="og:url" content="https://www.millenniumresearch.ai/fellowship/">
+  <meta property="og:image" content="https://www.millenniumresearch.ai/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Millennium Research. Safety Proven Through Mathematics.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/site/icon.png?v=20261212a" type="image/png">
+  <link rel="stylesheet" href="/site/home.css?v=20261212a">
+  <link rel="stylesheet" href="/site/inner.css?v=20261212a">
+  <link rel="stylesheet" href="/site/apply.css?v=20261212a">
+  <script src="/site/apply.js?v=20261212a" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead folio">
+    <a class="masthead__name" href="/">Millennium Research</a>
+    <nav aria-label="Main">
+      <a href="/software/yolo/">YOLO</a>
+      <a href="/careers/">Careers</a>
+      <a href="/fellowship/" aria-current="page">Fellowship</a>
+    </nav>
+  </header>
+  <main class="folio interior fellowship-page" id="main">
+    <header class="interior__intro">
+      <h1>Fellowship</h1>
+      <p>$100,000 for the research you would do if nothing stood in the way.</p>
+    </header>
+
+    <ul class="facts" aria-label="The fellowship">
+      <li><strong>$100,000</strong><span>Paid to you, for your own research.</span></li>
+      <li><strong>Any field</strong><span>The sciences, mathematics, medicine, engineering, the humanities, and everything between.</span></li>
+      <li><strong>Anyone curious</strong><span>Students, professors, independent researchers. No title or degree required.</span></li>
+    </ul>
+
+    <div class="lede"><p>Some of the best questions never get asked because nobody would fund them. Bring us yours, in whatever field it lives, and we will back the work.</p></div>
+
+    <section class="apply apply--wide" id="apply" aria-label="Apply for the fellowship">
+      <form class="apply-form" action="https://dhwpmfcxmvignksdsssk.supabase.co/functions/v1/apply" method="post" enctype="multipart/form-data" data-missing="Please fill in your name, email, field, where you are now, location and research, and attach your CV." data-file="Please attach your CV as a PDF or Word file of up to 5 MB.">
+        <input type="hidden" name="role" value="fellowship">
+        <fieldset>
+          <legend class="apply-trap">About you</legend>
+          <div class="apply-pair">
+            <label>Full name <input type="text" name="name" autocomplete="name" maxlength="120" required></label>
+            <label>Email <input type="email" name="email" autocomplete="email" maxlength="254" required></label>
+          </div>
+          <div class="apply-pair">
+            <label>Field of research <small>Any field: physics, history, medicine, music…</small> <input type="text" name="field" maxlength="120" required></label>
+            <label>Where you are now <small>A university, a lab, a company, or independent</small> <input type="text" name="affiliation" maxlength="160" required></label>
+          </div>
+          <div class="apply-pair">
+            <label>Location <small>City and country</small> <input type="text" name="location" autocomplete="address-level2" maxlength="120" required></label>
+            <label>Website or profile <small>Optional</small> <input type="text" name="website" inputmode="url" maxlength="300"></label>
+          </div>
+        </fieldset>
+        <label>The research you want to do <small>What question would you pursue, and how?</small> <textarea name="research" maxlength="6000" required></textarea></label>
+        <label>Why it matters to you <small>Optional</small> <textarea name="why" maxlength="4000"></textarea></label>
+        <label>CV <small>PDF or Word, up to 5 MB</small>
+          <input type="file" name="resume" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required>
+        </label>
+        <label>Anything else we should know <small>Optional</small> <textarea name="extra" maxlength="4000"></textarea></label>
+        <div class="apply-trap" aria-hidden="true">
+          <label>Leave this empty <input type="text" name="company_website" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <button type="submit">Send application</button>
+        <p class="apply-note">How we handle your application: <a href="/privacy/">Privacy Policy</a>.</p>
+        <p class="apply-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+  <footer class="folio footer">
+    <p>© 2026 Millennium Research</p>
+    <nav class="footer__legal" aria-label="Legal">
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+      <a href="/cookies/">Cookies</a>
+      <a href="/security/">Security</a>
+    </nav>
+  </footer>
+</body>
+</html>

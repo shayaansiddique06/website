@@ -4,35 +4,46 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Millennium Research uses mathematics and formal verification to check claims about how AI systems behave.">
-  <meta name="theme-color" content="#fbfaf7">
+  <meta name="theme-color" content="#ffffff">
   <title>Millennium Research</title>
   <link rel="canonical" href="https://www.millenniumresearch.ai/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Millennium Research">
-  <meta property="og:description" content="AI safety, grounded in mathematics. Explore our work in formal verification, benchmark audits, and software.">
+  <meta property="og:description" content="Safety Proven Through Mathematics. Explore our work in formal verification, benchmark audits, and software.">
   <meta property="og:url" content="https://www.millenniumresearch.ai/">
   <meta property="og:image" content="https://www.millenniumresearch.ai/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Millennium Research. AI safety, grounded in mathematics.">
+  <meta property="og:image:alt" content="Millennium Research. Safety Proven Through Mathematics.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="/site/icon.png" type="image/png">
+  <link rel="icon" href="/site/icon.png?v=20261212a" type="image/png">
+  <script>
+    /* Before the first paint, so the top bar and the headline start hidden rather than show and
+       fade out: they come in when the graph is drawn (site/field-key.js), or after six seconds if
+       the scripts never run. The page also opens at its top, not where it was left. */
+    (function () {
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      var root = document.documentElement;
+      root.classList.add('is-drawing');
+      setTimeout(function () { root.classList.remove('is-drawing'); }, 6000);
+    })();
+  </script>
   <link rel="preload" href="/site/fonts/cormorant-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/site/home.css">
-  <link rel="stylesheet" href="/site/orbits.css">
-  <link rel="stylesheet" href="/site/field.css">
-  <link rel="stylesheet" href="/site/doors.css">
-  <script src="/site/field.js" defer></script>
-  <script src="/site/doors.js" defer></script>
+  <link rel="stylesheet" href="/site/home.css?v=20261212a">
+  <link rel="stylesheet" href="/site/field.css?v=20261212a">
+  <link rel="stylesheet" href="/site/doors.css?v=20261212a">
+  <script src="/site/field.js?v=20261212a" defer></script>
+  <script src="/site/doors.js?v=20261212a" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="masthead folio">
+  <header class="masthead masthead--over folio">
     <a class="masthead__name" href="/">Millennium Research</a>
     <nav aria-label="Main">
-      <a href="/research/">Research</a>
-      <a href="/lab/">Lab</a>
+      <a href="/software/yolo/">YOLO</a>
       <a href="/careers/">Careers</a>
+      <a href="/fellowship/">Fellowship</a>
     </nav>
   </header>
 
@@ -40,74 +51,129 @@
     <section class="hero" aria-labelledby="mission-title">
       <div class="hero-field" aria-hidden="true"><canvas></canvas></div>
       <div class="hero__copy folio">
-        <h1 id="mission-title">AI safety, grounded in mathematics.</h1>
-        <p>We use formal verification to check what AI systems do.</p>
-        <div class="hero__links">
-          <a class="hero__primary" href="/lab/">Our mission <span aria-hidden="true">→</span></a>
-          <a href="/research/">View research <span aria-hidden="true">→</span></a>
-        </div>
+        <h1 id="mission-title">Safety Proven Through Mathematics</h1>
       </div>
-      <a class="hero__down" href="#featured" aria-label="Scroll to the featured paper">↓</a>
+      <a class="hero__down" href="#research" aria-label="Scroll to our research">↓</a>
     </section>
 
-    <article class="feature folio" id="featured" aria-labelledby="feature-title">
-      <div class="feature__heading">
-        <p class="metadata">Erdős problem 414 <span aria-hidden="true">·</span> <time datetime="2026-09-14">September 2026</time></p>
-        <h2 id="feature-title">When number sequences meet</h2>
-      </div>
-      <figure class="orbit-plate">
-        <picture>
-          <source media="(max-width: 580px)" srcset="/site/orbits-compact.png" width="680" height="520">
-          <img src="/site/orbits.png" width="1360" height="568" alt="Paths starting at 1 and 3 meet at 7. The path from 6 joins at 18. The paths from 11 and 16 meet at 21, then join the others at 38.">
-        </picture>
-        <figcaption><strong>Five starting values, one shared path.</strong> Each step adds the number of divisors of the current integer. Horizontal position gives its value.</figcaption>
-      </figure>
-      <div class="feature__body">
-        <p class="standfirst">Start with a positive integer, count its divisors, and add that count to the number. Repeat. Will two sequences started at different numbers ever share a value?</p>
-        <p>Using Lean, we checked that the answer is yes for every pair of starting numbers below 100 million. The general conjecture is still open.</p>
-        <div class="feature__links">
-          <a href="https://arxiv.org/abs/2609.22298">Read the paper <span aria-hidden="true">↗</span></a>
-          <a href="https://github.com/ibrahimmian36/hastatus">Lean source <span aria-hidden="true">↗</span></a>
-        </div>
-      </div>
-    </article>
-
-    <section class="mr-doors folio" id="explore" aria-label="Explore Millennium Research">
+    <section class="mr-doors folio" id="research" aria-labelledby="research-label">
+      <h2 class="mr-doors-label" id="research-label">Research</h2>
       <div class="mr-doors-grid">
-        <a href="/lab/" class="mr-door-card" data-default-mark="∎">
+        <a href="https://arxiv.org/abs/2609.25011" class="mr-door-card" data-default-mark="↗">
           <div class="mr-door-top" aria-hidden="true">
-            <span data-door-code>01 · METHOD</span>
-            <span class="mr-door-mark">∎</span>
+            <span data-door-code>01 · Paper</span>
+            <span class="mr-door-mark">↗</span>
           </div>
-          <h2 class="mr-door-title">What we do</h2>
-          <p class="mr-door-body">Mathematics, software, quantum. One method: represent, verify, optimize, close.</p>
+          <h3 class="mr-door-title">The Erdős–Mollin–Walsh conjecture, verified below 10<sup>14</sup></h3>
+          <p class="mr-door-body">Can three numbers in a row all be powerful? Erdős bet never. We prove none exist below 10<sup>14</sup>, the first check of this conjecture made end to end by a proof kernel.</p>
         </a>
 
-        <a href="/research/" class="mr-door-card" data-default-mark="→">
+        <a href="https://arxiv.org/abs/2609.22380" class="mr-door-card" data-default-mark="↗">
           <div class="mr-door-top" aria-hidden="true">
-            <span data-door-code>02 · PROOFS</span>
-            <span class="mr-door-mark">→</span>
+            <span data-door-code>02 · Paper</span>
+            <span class="mr-door-mark">↗</span>
           </div>
-          <h2 class="mr-door-title">Record</h2>
-          <p class="mr-door-body">Papers, benchmark audits, and certificates anyone can re-check. Every claim links to its proof.</p>
+          <h3 class="mr-door-title">Gardam’s Ã₂ lattice does not have unique products</h3>
+          <p class="mr-door-body">Announced in 2021 as a new candidate against Kaplansky’s zero-divisor conjecture. We give a proof checked by Lean: two sets of 32 and 28 elements whose 896 products all repeat.</p>
         </a>
 
-        <a href="/careers/" class="mr-door-card" data-default-mark="→">
+        <a href="https://arxiv.org/abs/2609.22298" class="mr-door-card" data-default-mark="↗">
           <div class="mr-door-top" aria-hidden="true">
-            <span data-door-code>03 · CAREERS</span>
-            <span class="mr-door-mark">→</span>
+            <span data-door-code>03 · Paper</span>
+            <span class="mr-door-mark">↗</span>
           </div>
-          <h2 class="mr-door-title">Work with us</h2>
-          <p class="mr-door-body">Founding roles, up to $250k plus equity. We only take the best, and the bar is proof, not pedigree.</p>
+          <h3 class="mr-door-title">When number sequences meet: Erdős problem 414</h3>
+          <p class="mr-door-body">Add a number’s count of divisors to it, and repeat. Do any two starting points always meet? Lean certifies yes for every pair below 100 million.</p>
         </a>
 
-        <a href="/careers/#fellowship" class="mr-door-card" data-default-mark="→">
+        <a href="https://arxiv.org/abs/2608.17880" class="mr-door-card" data-default-mark="↗">
           <div class="mr-door-top" aria-hidden="true">
-            <span data-door-code>04 · GRANT</span>
-            <span class="mr-door-mark">→</span>
+            <span data-door-code>04 · Paper</span>
+            <span class="mr-door-mark">↗</span>
           </div>
-          <h2 class="mr-door-title">Millennium Fellowship</h2>
-          <p class="mr-door-body">Up to $100k for a year of novel research with a machine that checks every step. Very few are taken.</p>
+          <h3 class="mr-door-title">An exclusion certificate for Erdős problem 647</h3>
+          <p class="mr-door-body">Earlier searches went further but outside any proof kernel. We prove no solution exists up to one billion, replaying 6,685,922 factorization witnesses in Lean.</p>
+        </a>
+
+        <a href="https://arxiv.org/abs/2607.26413" class="mr-door-card" data-default-mark="↗">
+          <div class="mr-door-top" aria-hidden="true">
+            <span data-door-code>05 · Paper</span>
+            <span class="mr-door-mark">↗</span>
+          </div>
+          <h3 class="mr-door-title">The minimum Kochen–Specker bound: its geometric half</h3>
+          <p class="mr-door-body">The best bound, 24 vectors, rested on a solver that leaves no proof behind. We certify the 180 graphs of its blocking lists exactly, with a checker proved sound in Lean.</p>
+        </a>
+
+        <a href="https://arxiv.org/abs/2607.25628" class="mr-door-card" data-default-mark="↗">
+          <div class="mr-door-top" aria-hidden="true">
+            <span data-door-code>06 · Paper</span>
+            <span class="mr-door-mark">↗</span>
+          </div>
+          <h3 class="mr-door-title">Exclusions for the Erdős–Selfridge odd covering problem</h3>
+          <p class="mr-door-body">Can the integers be covered by congruences with distinct odd moduli? Nobody knows. Lean proves any such covering needs moduli whose lcm exceeds 10,000.</p>
+        </a>
+
+        <a href="https://huggingface.co/datasets/cat-searcher/minif2f-lean4/discussions/2" class="mr-door-card" data-default-mark="↗">
+          <div class="mr-door-top" aria-hidden="true">
+            <span data-door-code>07 · Audit</span>
+            <span class="mr-door-mark">↗</span>
+          </div>
+          <h3 class="mr-door-title">Auditing miniF2F</h3>
+          <p class="mr-door-body">We read all 488 Lean statements against their problems. 23 ask something else: some true for trivial reasons, some missing half the claim.</p>
+        </a>
+
+        <a href="https://github.com/roozbeh-mohit/miniF2F_v2/issues/2" class="mr-door-card" data-default-mark="↗">
+          <div class="mr-door-top" aria-hidden="true">
+            <span data-door-code>08 · Audit</span>
+            <span class="mr-door-mark">↗</span>
+          </div>
+          <h3 class="mr-door-title">Auditing miniF2F-v2</h3>
+          <p class="mr-door-body">The expert-corrected version still has 23 statements that miss their problem, and for 8 of them the correction introduced the error.</p>
+        </a>
+
+        <a href="https://huggingface.co/datasets/PAug/ProofNetSharp/discussions/2" class="mr-door-card" data-default-mark="↗">
+          <div class="mr-door-top" aria-hidden="true">
+            <span data-door-code>09 · Audit</span>
+            <span class="mr-door-mark">↗</span>
+          </div>
+          <h3 class="mr-door-title">Auditing ProofNet#</h3>
+          <p class="mr-door-body">30 of 371 textbook exercises are formalized so that the Lean no longer says what the exercise asks.</p>
+        </a>
+
+        <a href="https://github.com/ibrahimmian36/proofnetverif-audit" class="mr-door-card" data-default-mark="↗">
+          <div class="mr-door-top" aria-hidden="true">
+            <span data-door-code>10 · Audit</span>
+            <span class="mr-door-mark">↗</span>
+          </div>
+          <h3 class="mr-door-title">Auditing ProofNetVerif</h3>
+          <p class="mr-door-body">In the 2,300-row validation split, 10 reference formalizations are wrong and 33 predictions labeled correct are not.</p>
+        </a>
+
+        <a href="https://github.com/ibrahimmian36/putnambench-audit" class="mr-door-card" data-default-mark="↗">
+          <div class="mr-door-top" aria-hidden="true">
+            <span data-door-code>11 · Audit</span>
+            <span class="mr-door-mark">↗</span>
+          </div>
+          <h3 class="mr-door-title">Auditing PutnamBench</h3>
+          <p class="mr-door-body">All 672 Putnam problems checked: 15 places where the Lean and the problem disagree. Two have since been fixed upstream.</p>
+        </a>
+
+        <a href="https://github.com/ibrahimmian36/clever-audit" class="mr-door-card" data-default-mark="↗">
+          <div class="mr-door-top" aria-hidden="true">
+            <span data-door-code>12 · Audit</span>
+            <span class="mr-door-mark">↗</span>
+          </div>
+          <h3 class="mr-door-title">Auditing CLEVER</h3>
+          <p class="mr-door-body">Seven specifications miss their docstrings. Five are met by a function that returns a constant, and Lean proves it.</p>
+        </a>
+
+        <a href="https://github.com/ibrahimmian36/arc-agi-3-audit" class="mr-door-card" data-default-mark="↗">
+          <div class="mr-door-top" aria-hidden="true">
+            <span data-door-code>13 · Audit</span>
+            <span class="mr-door-mark">↗</span>
+          </div>
+          <h3 class="mr-door-title">Auditing ARC-AGI-3</h3>
+          <p class="mr-door-body">The public harness’s own reset after a game over spends the agent’s action budget. We also rebuild 165 of the 183 human baselines from the released replays.</p>
         </a>
       </div>
     </section>
@@ -115,13 +181,11 @@
 
   <footer class="folio footer">
     <p>© 2026 Millennium Research</p>
-    <nav class="footer__social" aria-label="Social links">
-      <a href="https://www.linkedin.com/company/millennium-research-ai/" aria-label="LinkedIn">
-        <img src="/site/linkedin.png" width="20" height="20" alt="">
-      </a>
-      <a href="https://github.com/Millennium-Research" aria-label="GitHub">
-        <img src="/site/github.png" width="20" height="20" alt="">
-      </a>
+    <nav class="footer__legal" aria-label="Legal">
+      <a href="/privacy/">Privacy</a>
+      <a href="/terms/">Terms</a>
+      <a href="/cookies/">Cookies</a>
+      <a href="/security/">Security</a>
     </nav>
   </footer>
 </body>

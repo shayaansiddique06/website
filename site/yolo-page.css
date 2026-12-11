@@ -1,0 +1,237 @@
+/* The YOLO page (/software/yolo/): the waitlist form under the title, the logos it works with,
+   and the short list of what it does. */
+
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+/* The title is the YOLO landing page's wordmark (letters and its two pointed O's), in black;
+   the line and the waitlist sit in a column to its right. */
+.yolo-intro {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: 28px clamp(32px, 5vw, 100px);
+  align-items: end;
+}
+.yolo-wordmark { width: clamp(13rem, 28vw, 26rem); margin: 0; }
+.yolo-wordmark svg { display: block; width: 100%; height: auto; overflow: visible; }
+.yolo-wordmark__letters { fill: var(--ink); }
+.yolo-wordmark__os { fill: none; stroke: var(--ink); stroke-width: 15; stroke-linejoin: round; stroke-linecap: round; }
+.yolo-intro__side > p { font-size: clamp(1.15rem, 1.6vw, 1.42rem); color: var(--muted); }
+.yolo-join { margin-top: clamp(22px, 2.6vw, 34px); max-width: 36rem; }
+.join__row { display: flex; gap: 12px; }
+.join__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 50px;
+  padding: 0 14px;
+  border: 1px solid #bdbdbd;
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.1rem/1.2 var(--serif);
+}
+.join__input:focus { outline: 2px solid var(--ink); outline-offset: 1px; border-color: var(--ink); }
+.join__input[aria-invalid="true"] { border-color: #a1000b; }
+.join button {
+  min-height: 50px;
+  padding-inline: 22px;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 600 1.06rem var(--serif);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.join button:hover { background: #333; }
+.join button[aria-busy="true"] { opacity: .6; cursor: progress; }
+.join__err { margin-top: 12px; color: #a1000b; font-size: 1.02rem; }
+.join__done { padding: 16px 18px; border: 1px solid var(--ink); }
+.join__done:focus { outline: none; }
+.join__title { font: 400 1.6rem/1.15 var(--serif); margin-bottom: 4px; }
+.join__facts { margin-top: 16px; color: var(--muted); font-size: 1rem; }
+.join__facts a { color: inherit; }
+
+/* Grey logos in an even grid, the way ollama.com shows the companies that use it. */
+.logo-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(22px, 2.6vw, 36px) clamp(10px, 1.6vw, 24px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.logo-grid li {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  color: var(--ink);
+  opacity: .5;
+  text-align: center;
+  transition: opacity .18s ease;
+}
+.logo-grid li:hover { opacity: 1; }
+.logo-grid svg { width: clamp(34px, 3.6vw, 56px); height: clamp(34px, 3.6vw, 56px); }
+
+/* The logos and the features run the full width, each in a band of its own; the logos sit under
+   a small "Works with" label, the features have no title. */
+.yolo-band { padding-block: clamp(44px, 5.5vw, 80px); border-top: 1px solid var(--rule); }
+/* The title, the line, the waitlist and the logos fill the first screen below the top bar, the
+   logos at its foot; the slideshow starts below. */
+/* 76 and 106 pixels: a little under the bar's smallest height (77 to 80 on a computer, 110 on a
+   phone), so the slideshow's top line always starts below the first screen, never on its edge. */
+.yolo-first { display: flex; flex-direction: column; min-height: calc(100svh - 76px); }
+.yolo-first > .yolo-intro { flex: 1; align-content: center; }
+.yolo-logos { padding-block: clamp(52px, 6.5vw, 100px); }
+.yolo-logos__label { margin: 0 0 clamp(24px, 2.8vw, 38px); font: 400 1.08rem/1.2 var(--serif); letter-spacing: 0; color: var(--muted); text-align: center; }
+/* The features carry their own rules, so their band needs none over it. */
+.yolo-band + .yolo-band { border-top: 0; padding-top: 0; }
+.feature-list--short { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(30px, 3.4vw, 48px) clamp(26px, 3vw, 48px); }
+.feature-list--short li { padding-top: 18px; }
+.feature-list--short p { margin-top: 8px; }
+
+/* The features as a slideshow (site/slides.js): one at a time and large, a bar for each that
+   fills while it shows. Without scripts the list above stays a grid. */
+.yolo-band.yolo-slides-band { border-top: 1px solid var(--rule); padding-top: clamp(44px, 5.5vw, 80px); }
+.slides.is-on .slides__track { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.slides.is-on .slides__slide {
+  grid-area: 1 / 1;
+  padding-top: 0;
+  border-top: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(14px);
+  transition: opacity .7s ease, transform .7s ease, visibility 0s linear .7s;
+}
+.slides.is-on .slides__slide.is-current { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.slides.is-on .slides__slide h3 { font: 400 clamp(2.2rem, 4.4vw, 3.8rem)/1.05 var(--serif); letter-spacing: -.03em; }
+.slides.is-on .slides__slide p { margin-top: 16px; color: var(--muted); font-size: clamp(1.15rem, 1.6vw, 1.45rem); }
+.slides__bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: center; gap: 10px; margin-top: clamp(30px, 3.6vw, 48px); }
+
+/* Each feature's drawing sits to the right of its words, and plays while its slide shows. */
+.art { display: none; }
+.slides.is-on .slides__slide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(28px, 5vw, 90px); align-items: center; }
+.slides.is-on .slides__slide > :not(.art) { grid-column: 1; }
+.slides.is-on .art {
+  position: relative;
+  box-shadow: 0 18px 40px -22px rgba(0, 0, 0, .28), 0 2px 6px rgba(0, 0, 0, .04);
+  background: var(--paper);
+  display: grid;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-content: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 28rem;
+  min-height: 12.5rem;
+  justify-self: end;
+  padding: 58px 26px 26px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  font-size: 1.05rem;
+}
+.slides.is-on .art::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 36px;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 12px 12px 0 0;
+  background:
+    radial-gradient(circle at 18px 18px, #d9d9d9 4.5px, transparent 5px),
+    radial-gradient(circle at 34px 18px, #d9d9d9 4.5px, transparent 5px),
+    radial-gradient(circle at 50px 18px, #d9d9d9 4.5px, transparent 5px),
+    #f7f7f7;
+}
+.slides.is-on .art::after {
+  content: "YOLO";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: .9rem;
+  letter-spacing: .06em;
+}
+.art__row, .art__line, .art__buttons, .art__scale { display: flex; align-items: center; gap: 12px; }
+.art__row { justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+.art__cmd { font-style: italic; }
+.art__tag, .art__verdict, .art__wait, .art__btn { padding: 2px 10px; border: 1px solid var(--ink); border-radius: 999px; font-size: .95rem; line-height: 1.5; }
+.art__tag, .art__verdict { background: var(--ink); color: var(--paper); }
+.art__verdict, .art__wait { justify-self: start; }
+.art__who, .art__file { padding: 2px 10px; border: 1px solid var(--rule); border-radius: 4px; }
+.art__arrow { flex: 1; height: 1px; background: var(--ink); transform-origin: left; position: relative; }
+.art__arrow::after { content: ""; position: absolute; right: -1px; top: -4px; border: 4.5px solid transparent; border-left: 7px solid var(--ink); }
+.art__delta { margin-left: auto; color: var(--muted); }
+.art__bubble { max-width: 85%; padding: 8px 12px; border: 1px solid var(--rule); border-radius: 10px; }
+.art__bubble--out { justify-self: end; background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.art__doc { position: relative; display: grid; gap: 9px; padding: 12px; border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+.art__doc i { display: block; height: 6px; border-radius: 3px; background: #e2e2e2; }
+.art__doc i:nth-child(2) { width: 80%; } .art__doc i:nth-child(3) { width: 92%; } .art__doc i:nth-child(5) { width: 60%; }
+.art__beam { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--ink); opacity: .7; }
+.art__meter { position: relative; height: 10px; border: 1px solid var(--ink); border-radius: 999px; overflow: hidden; }
+.art__fill { position: absolute; left: 0; top: 0; bottom: 0; width: 80%; background: var(--ink); transform-origin: left; }
+.art__limit { position: absolute; left: 80%; top: -6px; bottom: -6px; width: 1px; background: var(--ink); }
+.art__scale { justify-content: space-between; color: var(--muted); font-size: .95rem; }
+.art__scale span:last-child { margin-right: 20%; transform: translateX(50%); }
+
+/* The plays: each part comes in after the last, while its slide shows. */
+@keyframes art-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes art-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes art-scan { from { top: 0; } to { top: 100%; } }
+@keyframes art-dark { to { background: var(--ink); } }
+@keyframes art-press { to { background: var(--ink); color: var(--paper); } }
+@keyframes art-fade { to { opacity: .35; text-decoration: line-through; } }
+@keyframes art-pulse { 50% { opacity: .45; } }
+.is-current .art > *, .is-current .art__row > .art__tag, .is-current .art__line > * { animation: art-in .5s ease both; }
+.is-current .art--approve .art__row:nth-child(1) { animation-delay: .2s; } .is-current .art--approve .art__row:nth-child(1) .art__tag { animation-delay: .6s; }
+.is-current .art--approve .art__row:nth-child(2) { animation-delay: .9s; } .is-current .art--approve .art__row:nth-child(2) .art__tag { animation-delay: 1.3s; }
+.is-current .art--approve .art__row:nth-child(3) { animation-delay: 1.6s; } .is-current .art--approve .art__row:nth-child(3) .art__tag { animation-delay: 2s; }
+.is-current .art--keys .art__arrow { animation: art-grow 1s .5s ease both; }
+.is-current .art--keys .art__file { animation-delay: .2s; }
+.is-current .art--keys .art__verdict { animation-delay: 1.6s; }
+.is-current .art--call .art__wait { animation: art-in .5s .7s ease both, art-pulse 1.4s 1.2s ease-in-out infinite; }
+.is-current .art--call .art__buttons { animation-delay: 1.4s; }
+.is-current .art--call .art__btn--yes { animation: art-press .3s 2.4s ease both; }
+.is-current .art--undo .art__row:nth-child(2) { animation-delay: .5s; }
+.is-current .art--undo .art__row--first .art__btn { animation: art-press .3s 1.5s ease both; }
+.is-current .art--undo .art__row--first .art__delta { animation: art-fade .4s 1.7s ease both; }
+.is-current .art--undo .art__verdict { animation-delay: 2s; }
+.is-current .art--chat .art__bubble--in { animation-delay: .2s; }
+.is-current .art--chat .art__bubble--out { animation-delay: 1.3s; }
+.is-current .art--scan .art__beam { animation: art-scan 1.8s .4s linear both; }
+.is-current .art--scan .art__bad { animation: art-dark .3s 1.4s ease both; }
+.is-current .art--scan .art__verdict { animation-delay: 2.1s; }
+.is-current .art--spend .art__fill { animation: art-grow 1.8s .3s ease-out both; }
+.is-current .art--spend .art__verdict { animation-delay: 2.2s; }
+.slides__bar { position: relative; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; }
+.slides__bar::before, .slides__bar::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; }
+.slides__bar::before { background: var(--rule); }
+.slides__bar::after { background: var(--ink); transform-origin: left; transform: scaleX(var(--p, 0)); }
+.slides__bar:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+@media (max-width: 760px) {
+  .slides.is-on .slides__slide { grid-template-columns: minmax(0, 1fr); row-gap: 22px; }
+  .slides.is-on .art { grid-column: 1; grid-row: auto; justify-self: stretch; max-width: none; }
+  .slides__bars { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  }
+@media (max-width: 1100px) {
+  .feature-list--short { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .yolo-intro { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 550px) {
+  .yolo-first { min-height: calc(100svh - 106px); }
+}
+@media (max-width: 520px) {
+  .join__row { flex-direction: column; }
+  .feature-list--short { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-grid li { transition: none; }
+  .slides.is-on .slides__slide { transition: none; transform: none; }
+  .is-current .art *, .is-current .art { animation: none !important; }
+}
+

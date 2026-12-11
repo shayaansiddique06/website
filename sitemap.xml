@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The pages linked from the home page, by hand; /research/, /lab/ and /ramp-demo/ are not linked and are left out. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://www.millenniumresearch.ai/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://www.millenniumresearch.ai/software/yolo/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://www.millenniumresearch.ai/careers/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://www.millenniumresearch.ai/careers/formalization-engineer/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://www.millenniumresearch.ai/careers/go-to-market/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://www.millenniumresearch.ai/careers/ml-engineer/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://www.millenniumresearch.ai/fellowship/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://www.millenniumresearch.ai/yolo/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://www.millenniumresearch.ai/yolo/privacy/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://www.millenniumresearch.ai/privacy/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://www.millenniumresearch.ai/terms/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://www.millenniumresearch.ai/cookies/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://www.millenniumresearch.ai/security/</loc><lastmod>2026-12-11</lastmod></url>
+</urlset>

@@ -1,66 +1,71 @@
 (() => {
+  // One graph across the hero, drawn as a mathematician would: axes with their ticks, and the
+  // curve of a polynomial of degree seven,
+  //   f(x) = c · (x − r₁)(x − r₂) … (x − r₇),
+  // whose seven roots are spaced unevenly, so its swings differ in height and it reads as one
+  // particular function rather than a pattern. The roots are marked on the axis. The curve is
+  // drawn from left to right, and the headline comes in once it has crossed the page. Move the
+  // pointer across the graph and the tangent line follows it along the curve, with its slope,
+  // f′(x), worked out exactly from the same roots.
+  // The key (site/field-key.js) is the hero's graph; this polynomial is kept at
+  // /?graph=polynomial, to compare.
+  // The home page always opens at its top, where the graph is drawn: the browser does not put
+  // back the place it was left at, and a #section left in the address by the arrow is dropped,
+  // on a fresh visit, a reload, and a return with the back button alike.
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  const toTop = () => {
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    window.scrollTo(0, 0);
+  };
+  toTop();
+  window.addEventListener('load', toTop);
+  window.addEventListener('pageshow', event => { if (event.persisted) toTop(); });
+
+  if (new URLSearchParams(location.search).get('graph') !== 'polynomial') {
+    const script = document.createElement('script');
+    // The same version tag as this file's, so a new key is never served from an old cache.
+    script.src = '/site/field-key.js' + (document.currentScript ? new URL(document.currentScript.src).search : '');
+    document.head.appendChild(script);
+    return;
+  }
   const field = document.querySelector('.hero-field');
   const hero = field?.closest('.hero');
   const copy = hero?.querySelector('.hero__copy');
+  const headline = copy?.querySelector('h1');
   const canvas = field?.querySelector('canvas');
   const pen = canvas?.getContext('2d');
-  if (!pen || !copy) return;
+  if (!pen) return;
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const lines = 33;
-  const duration = 3500;
-  const pointerDeadZone = 2.5;
-  const sections = [.12, .155, .19, .23, .73, .775, .82, .86];
-  const markers = [.16, .51, .78, .91];
-  const pointer = { x: .5, y: .5, strength: 0 };
-  const target = { x: .5, y: .5, strength: 0 };
+  const drawTime = 2800;
+  const pointer = { x: .5, strength: 0 };
+  const target = { x: .5, strength: 0 };
   let layout;
   let frame = 0;
   let previous = 0;
-  let intro = reduced.matches ? 1 : 0;
+  let progress = reduced.matches ? 1 : 0;
   let start;
 
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
-  const peak = (at, center, span) => Math.exp(-(((at - center) / span) ** 2));
-  const blend = (from, to, amount) => from + (to - from) * amount;
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+  const TAU = Math.PI * 2;
+  const MINUS = '−';
 
-  function softenEdge(value) {
-    if (value < .15) return .025 + .125 * Math.exp((value - .15) / .125);
-    if (value > .85) return .975 - .125 * Math.exp((.85 - value) / .125);
-    return value;
-  }
-
-  function shape(t, upper, opening) {
-    const crestA = peak(t, (upper ? .20 : .13) + .09 * opening, .23);
-    const crestB = peak(t, (upper ? .72 : .82) - .08 * opening, .19);
-    const angle = (t * 2.38 + (upper ? .12 : .62) + .44 * opening) * Math.PI;
-    const tilt = Math.sin(angle);
-    const lean = Math.cos(angle);
-    const spine = upper ? .52 + .23 * crestA - .27 * crestB : .46 - .21 * crestA + .26 * crestB;
-    const radius = .16 + .12 * crestA + .11 * crestB;
-    return {
-      tilt, drift: .032 * lean, spine: spine + opening * (upper ? -.075 : .075),
-      fold: tilt * radius, curl: .057 * lean,
-    };
-  }
-
-  function makeBand(top, span, upper, samples) {
-    const column = t => ({ t, first: shape(t, upper, 1), last: shape(t, upper, 0) });
-    return {
-      top, span,
-      trace: Array.from({ length: samples + 1 }, (_, i) => column(-.08 + 1.16 * i / samples)),
-      sections: sections.map(column),
-      markers: markers.map(column),
-    };
-  }
+  // The roots, on x from −1 to 1, and the constant that makes the tallest swing between the first
+  // and last root exactly 1 (found once, by sampling, when these roots were chosen).
+  const roots = [-.898, -.674, -.317, .031, .379, .64, .895];
+  const scale = 1 / .014650301533722064;
+  const f = x => scale * roots.reduce((product, r) => product * (x - r), 1);
+  // The derivative by the product rule: the sum over each root of the product of the others.
+  const slope = x => scale * roots.reduce((sum, _, i) =>
+    sum + roots.reduce((product, r, j) => (j === i ? product : product * (x - r)), 1), 0);
 
   function resize() {
     const bounds = field.getBoundingClientRect();
-    const content = copy.getBoundingClientRect();
     const { width, height } = bounds;
     if (!width || !height) return;
 
-    const density = Math.min(window.devicePixelRatio || 1, 1.5);
+    const density = Math.min(window.devicePixelRatio || 1, 2);
     const pixelWidth = Math.round(width * density);
     const pixelHeight = Math.round(height * density);
     if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
@@ -71,122 +76,193 @@
     pen.lineCap = 'round';
     pen.lineJoin = 'round';
 
-    const ink = pen.createLinearGradient(0, 0, width, 0);
-    ink.addColorStop(0, '#839dea');
-    ink.addColorStop(.18, '#415fd2');
-    ink.addColorStop(.49, '#a4b3ec');
-    ink.addColorStop(.77, '#2a49bf');
-    ink.addColorStop(1, '#748eec');
-
-    const distance = width < 600 ? 20 : 28;
-    const lower = clamp(content.bottom - bounds.top + distance, 0, height);
-    const samples = clamp(Math.ceil(width / 12), 62, 145);
+    let clear = null;
+    if (headline) {
+      const r = headline.getBoundingClientRect();
+      if (r.width) {
+        clear = {
+          x: r.left - bounds.left + r.width / 2,
+          y: r.top - bounds.top + r.height / 2,
+          rx: r.width * .58,
+          ry: r.height * 1.1,
+        };
+      }
+    }
     layout = {
-      width, height, ink, left: bounds.left + window.scrollX, top: bounds.top + window.scrollY,
-      bands: [
-        makeBand(0, Math.max(0, content.top - bounds.top - distance), true, samples),
-        makeBand(lower, Math.max(0, height - lower - 47), false, samples),
-      ],
+      width, height, clear,
+      narrow: width < 600,
+      samples: clamp(Math.ceil(width / 2), 240, 900),
+      middle: height * .5,
+      // One unit of f is this many pixels: the tallest swing reaches four tenths of the way to
+      // the top; the curve's two ends leave the frame, as a polynomial's do.
+      unit: height * .4,
+      left: bounds.left + window.scrollX,
     };
-    pen.clearRect(0, 0, width, height);
     draw();
   }
 
-  // Each lane in a column shares the same base shape and pointer displacement.
-  // Evaluate the expensive functions once per column before tracing any lanes.
-  function prepare(columns, influence) {
-    const { width } = layout;
-    for (const column of columns) {
-      const { t, first, last } = column;
-      const distance = t - pointer.x;
-      const pull = influence ? influence * peak(t, pointer.x, .133) : 0;
-      const tilt = blend(first.tilt, last.tilt, intro);
-      column.x = (t + (pull ? .018 * pull * Math.sin(distance * 15 - .46) : 0)) * width;
-      column.xLane = blend(first.drift, last.drift, intro) * width;
-      column.y = blend(first.spine, last.spine, intro) + pull * .154 * tilt;
-      column.yLane = blend(first.fold, last.fold, intro) + .036 * pull;
-      column.curl = blend(first.curl, last.curl, intro);
-    }
-  }
+  const toX = x => (x + 1) / 2 * layout.width;
+  const toY = y => layout.middle - y * layout.unit;
 
-  function plot(column, lane, band, first) {
-    const x = column.x + column.xLane * lane;
-    const y = band.top + band.span * softenEdge(column.y + column.yLane * lane + column.curl * (lane * lane - .25));
-    if (first) pen.moveTo(x, y);
-    else pen.lineTo(x, y);
+  function label(text, x, y, align) {
+    pen.font = 'italic 400 15px "Cormorant Garamond", Georgia, serif';
+    pen.textAlign = align;
+    pen.textBaseline = 'middle';
+    pen.fillText(text, x, y);
   }
+  const number = v => (v < 0 ? MINUS : '') + Math.abs(v).toFixed(Number.isInteger(v) ? 0 : 1);
 
   function draw() {
     if (!layout) return;
-    const { width, height, ink, bands } = layout;
-    const opacity = .49 + .51 * intro;
+    const { width, height, samples, middle, unit, clear, narrow } = layout;
+    pen.clearRect(0, 0, width, height);
+    const reach = ease(progress) * width;
+    pen.strokeStyle = '#000';
+    pen.fillStyle = '#000';
 
-    for (const band of bands) {
-      if (band.span < 10) continue;
-      const influence = pointer.strength ? pointer.strength * peak((band.top + band.span * .48) / height, pointer.y, .33) : 0;
-      prepare(band.trace, influence);
-      prepare(band.sections, influence);
-      prepare(band.markers, influence);
-      pen.clearRect(0, band.top, width, band.span);
-      pen.strokeStyle = ink;
-
-      // Batch lanes with the same ink. Two interleaved light passes keep crossings visible.
-      for (let pass = 0; pass < 3; pass++) {
-        pen.beginPath();
-        for (let i = 0; i < lines; i++) {
-          if ((i % 7 === 0 ? 2 : i % 2) !== pass) continue;
-          const lane = i * 2 / (lines - 1) - 1;
-          for (let sample = 0; sample < band.trace.length; sample++) {
-            plot(band.trace[sample], lane, band, sample === 0);
-          }
-        }
-        pen.globalAlpha = (pass === 2 ? .84 : .49) * opacity;
-        pen.lineWidth = pass === 2 ? 1.06 : .7;
-        pen.stroke();
+    // The x-axis, with a tick every quarter and a label every half.
+    pen.beginPath();
+    pen.moveTo(0, middle);
+    pen.lineTo(reach, middle);
+    for (let k = -3; k <= 3; k++) {
+      const x = toX(k / 4);
+      if (x > reach) continue;
+      const size = k % 2 === 0 ? 6 : 3.5;
+      pen.moveTo(x, middle - size);
+      pen.lineTo(x, middle + size);
+    }
+    // The y-axis through the origin, with ticks at ±0.5 and ±1.
+    const ox = toX(0);
+    if (reach > ox) {
+      pen.moveTo(ox, toY(1.12));
+      pen.lineTo(ox, toY(-1.12));
+      for (const v of [-1, -.5, .5, 1]) {
+        pen.moveTo(ox - 4, toY(v));
+        pen.lineTo(ox + 4, toY(v));
       }
+    }
+    pen.globalAlpha = .32;
+    pen.lineWidth = .85;
+    pen.stroke();
 
+    pen.globalAlpha = .5;
+    if (!narrow) {
+      for (const v of [-.5, .5]) if (toX(v) < reach) label(number(v), toX(v), middle + 18, 'center');
+    }
+    if (reach > ox) for (const v of [-1, -.5, .5, 1]) label(number(v), ox - 10, toY(v), 'right');
+
+    // The curve.
+    pen.beginPath();
+    let tip = null;
+    for (let i = 0; i <= samples; i++) {
+      const x = -1 + 2 * i / samples;
+      const px = toX(x);
+      if (px > reach + .5) break;
+      const py = toY(f(x));
+      if (i === 0) pen.moveTo(px, py); else pen.lineTo(px, py);
+      tip = [px, py];
+    }
+    pen.globalAlpha = .95;
+    pen.lineWidth = 1.8;
+    pen.stroke();
+
+    // The roots: small open circles where the curve meets the axis.
+    for (const r of roots) {
+      const x = toX(r);
+      if (x > reach) continue;
       pen.beginPath();
-      for (const column of band.sections) {
-        for (let i = 0; i <= 16; i++) plot(column, i / 8 - 1, band, i === 0);
-      }
-      pen.globalAlpha = .3 * intro;
-      pen.lineWidth = .67;
+      pen.arc(x, middle, 3.4, 0, TAU);
+      pen.globalAlpha = 1;
+      pen.fillStyle = '#fff';
+      pen.fill();
+      pen.globalAlpha = .8;
+      pen.lineWidth = 1.1;
       pen.stroke();
+      pen.fillStyle = '#000';
+    }
 
+    // The tangent at the pointer: the point on the curve, its drop to the axis, the tangent line
+    // and its slope.
+    if (pointer.strength > .01 && progress === 1) {
+      const x = clamp(-1 + 2 * pointer.x, -.98, .98);
+      const px = toX(x);
+      const py = toY(f(x));
+      const m = -slope(x) * unit * 2 / width; // the slope in screen pixels
+      const half = 110 / Math.sqrt(1 + m * m);
+      pen.globalAlpha = .45 * pointer.strength;
+      pen.lineWidth = .8;
+      pen.setLineDash([3, 4]);
       pen.beginPath();
-      for (const column of band.markers) {
-        const y = band.top + band.span * softenEdge(column.y - .25 * column.curl);
-        pen.moveTo(column.x + 1.95, y);
-        pen.arc(column.x, y, 1.95, 0, Math.PI * 2);
-      }
-      pen.fillStyle = '#2346bb';
-      pen.globalAlpha = .8 * intro;
+      pen.moveTo(px, middle);
+      pen.lineTo(px, py);
+      pen.stroke();
+      pen.setLineDash([]);
+      pen.globalAlpha = .9 * pointer.strength;
+      pen.lineWidth = 1.1;
+      pen.beginPath();
+      pen.moveTo(px - half, py - m * half);
+      pen.lineTo(px + half, py + m * half);
+      pen.stroke();
+      pen.beginPath();
+      pen.arc(px, py, 4, 0, TAU);
+      pen.fill();
+      pen.globalAlpha = .75 * pointer.strength;
+      label(`f′(${number(Math.round(x * 100) / 100)}) = ${number(Math.round(slope(x) * 10) / 10)}`, px + 12, py - 18, 'left');
+    }
+
+    // Everything thins out behind the headline, so the words stay clear.
+    if (clear) {
+      pen.save();
+      pen.globalCompositeOperation = 'destination-out';
+      pen.translate(clear.x, clear.y);
+      pen.scale(clear.rx, clear.ry);
+      const fade = pen.createRadialGradient(0, 0, 0, 0, 0, 1);
+      fade.addColorStop(0, 'rgba(0,0,0,.72)');
+      fade.addColorStop(.6, 'rgba(0,0,0,.42)');
+      fade.addColorStop(1, 'rgba(0,0,0,0)');
+      pen.fillStyle = fade;
+      pen.globalAlpha = 1;
+      pen.beginPath();
+      pen.arc(0, 0, 1, 0, TAU);
+      pen.fill();
+      pen.restore();
+      pen.fillStyle = '#000';
+    }
+
+    // The pen's tip while the curve is being drawn.
+    if (progress < 1 && tip) {
+      pen.beginPath();
+      pen.arc(tip[0], tip[1], 3.4, 0, TAU);
+      pen.globalAlpha = 1;
       pen.fill();
     }
     pen.globalAlpha = 1;
-    if (!field.classList.contains('is-rendered')) field.classList.add('is-rendered');
+  }
+
+  function reveal() {
+    hero.classList.remove('is-drawing');
+    document.documentElement.classList.remove('is-drawing');
   }
 
   function animate(now) {
     frame = 0;
     start ??= now;
-    const progress = Math.min((now - start) / duration, 1);
-    if (intro < 1) intro = progress * progress * (3 - 2 * progress);
-
-    const elapsed = Math.min(now - (previous || now - 16), 36);
-    const follow = 1 - Math.exp(-elapsed / 32);
+    const elapsed = Math.min(now - (previous || now - 16), 50);
     previous = now;
+    if (progress < 1) {
+      progress = Math.min((now - start) / drawTime, 1);
+      if (progress === 1) reveal();
+    }
+    const follow = 1 - Math.exp(-elapsed / 60);
     let moving = false;
-    for (const coordinate of ['x', 'y', 'strength']) {
+    for (const coordinate of ['x', 'strength']) {
       const distance = target[coordinate] - pointer[coordinate];
-      if (Math.abs(distance) < .002) pointer[coordinate] = target[coordinate];
-      else {
-        pointer[coordinate] += distance * follow;
-        moving = true;
-      }
+      if (Math.abs(distance) < .0005) pointer[coordinate] = target[coordinate];
+      else { pointer[coordinate] += distance * follow; moving = true; }
     }
     draw();
-    if (intro < 1 || moving) requestDraw();
+    // The graph stands still once drawn; it is drawn again only while something moves.
+    if (progress < 1 || moving) requestDraw();
     else previous = 0;
   }
 
@@ -197,24 +273,13 @@
   hero.addEventListener('pointermove', event => {
     if (!layout || reduced.matches || event.pointerType === 'touch') return;
     const x = clamp((event.pageX - layout.left) / layout.width, 0, 1);
-    const y = clamp((event.pageY - layout.top) / layout.height, 0, 1);
-    if (target.strength) {
-      const dx = (x - target.x) * layout.width;
-      const dy = (y - target.y) * layout.height;
-      // Ignore slight pointer jitter while held over the artwork.
-      if (dx * dx + dy * dy < pointerDeadZone ** 2) return;
-    } else if (!pointer.strength) {
-      pointer.x = x;
-      pointer.y = y;
-    }
+    if (!target.strength && !pointer.strength) pointer.x = x;
     target.x = x;
-    target.y = y;
     target.strength = 1;
     requestDraw();
   }, { passive: true });
 
   hero.addEventListener('pointerleave', () => {
-    if (!target.strength) return;
     target.strength = 0;
     requestDraw();
   });
@@ -224,17 +289,24 @@
     cancelAnimationFrame(frame);
     frame = 0;
     previous = 0;
-    intro = 1;
+    progress = 1;
     target.strength = 0;
     pointer.strength = 0;
+    reveal();
     draw();
   });
 
+  if (!reduced.matches) {
+    hero.classList.add('is-drawing');
+    // The top bar (name and links) waits for the graph too, and comes in with the headline.
+    document.documentElement.classList.add('is-drawing');
+    // The words never wait longer than this, even if a frame is lost.
+    setTimeout(reveal, drawTime + 1500);
+  }
   resize();
-  if (typeof ResizeObserver === 'function') {
-    const observer = new ResizeObserver(resize);
-    observer.observe(field);
-    observer.observe(copy);
-  } else window.addEventListener('resize', resize);
+  // The headline's place and the labels' typeface arrive with the fonts; measure and draw again.
+  document.fonts?.ready.then(resize);
+  if (typeof ResizeObserver === 'function') new ResizeObserver(resize).observe(field);
+  else window.addEventListener('resize', resize);
   if (!reduced.matches) requestDraw();
 })();

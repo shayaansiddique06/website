@@ -5,53 +5,145 @@
 }
 
 .interior__intro {
-  padding-block: clamp(62px, 9vw, 120px) clamp(42px, 6vw, 78px);
+  padding-block: clamp(36px, 5.5vw, 76px) clamp(42px, 6vw, 78px);
 }
 
 .interior__intro h1 {
-  font-size: clamp(3.6rem, 9.5vw, 8rem);
+  font-size: clamp(3rem, 7vw, 6rem);
   line-height: .92;
   letter-spacing: -.047em;
 }
 
 .interior__intro > p {
-  margin-top: 17px;
-  max-width: 43ch;
-  font-size: clamp(1.15rem, 2vw, 1.54rem);
+  margin-top: clamp(22px, 2.4vw, 32px);
+  max-width: 54ch;
+  font-size: clamp(1.15rem, 1.6vw, 1.42rem);
   color: var(--muted);
 }
 
 .interior__local-nav {
   display: flex;
   flex-wrap: wrap;
-  gap: .35em 1.5em;
-  margin-top: 1.45rem;
+  gap: .6em 1.8em;
+  margin-top: 2rem;
   color: var(--blue);
-  font-size: .92rem;
+  font-size: 1.04rem;
 }
 
 .interior__section {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
-  gap: 17px clamp(32px, 5vw, 100px);
-  padding-block: clamp(25px, 4vw, 48px) clamp(31px, 5vw, 63px);
+  gap: 24px clamp(32px, 5vw, 100px);
+  padding-block: clamp(36px, 4.5vw, 64px) clamp(40px, 5vw, 72px);
   border-top: 1px solid var(--rule);
 }
 
 .interior__section h2 {
-  font-size: clamp(2.25rem, 5vw, 4.15rem);
+  font-size: clamp(2rem, 3.8vw, 3.3rem);
   letter-spacing: -.037em;
 }
 
-.interior__prose { max-width: 55ch; }
-.interior__prose > p + p { margin-top: .75em; }
+/* On these pages the line under the title runs from margin to margin. */
+:is(.yolo-page, .careers-page, .apply-page, .fellowship-page) .interior__intro > p { max-width: none; }
+
+/* The text column fills the right side of each section; the type grows with the screen so a
+   wide window reads as a page, not a strip down the left. */
+.interior__prose { max-width: 72ch; font-size: clamp(1.1rem, .98rem + .3vw, 1.3rem); line-height: 1.55; }
+.interior__prose > p + p { margin-top: 1em; }
 .interior__prose a { color: var(--blue); }
+.interior__prose code { font-size: .86em; }
+.interior__prose strong { font-weight: 600; color: var(--ink); }
 .interior .record { padding-bottom: clamp(47px, 7vw, 92px); }
 .role-list { list-style: none; padding: 0; margin: 0; }
 .role-list li + li { border-top: 1px solid var(--rule); margin-top: 19px; padding-top: 22px; }
 .role-list h3 { font-size: clamp(1.75rem, 3.4vw, 2.6rem); letter-spacing: -.023em; }
 .role-list p { margin-block: 6px; }
 
+/* A list of short items laid out across the text column (YOLO's features). */
+.feature-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: clamp(22px, 2.4vw, 34px) clamp(26px, 3vw, 48px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.feature-list li { padding-top: 18px; border-top: 1px solid var(--ink); }
+.feature-list h3 { font: 600 clamp(1.12rem, 1rem + .25vw, 1.3rem)/1.25 var(--serif); }
+.feature-list p { margin-top: 8px; color: var(--muted); font-size: clamp(1.04rem, .96rem + .2vw, 1.16rem); line-height: 1.5; }
+.feature-list code { font-size: .88em; }
+
+/* The research archive: heading on the left, the lists across the right, like the other pages. */
+.research-page .record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+  column-gap: clamp(32px, 5vw, 100px);
+  max-width: none;
+}
+.research-page .record > * { grid-column: 2; }
+.research-page .record > .section-heading { grid-column: 1; grid-row: 1 / span 4; align-self: start; }
+.research-page .index a { font-size: clamp(1.1rem, .98rem + .3vw, 1.3rem); padding-block: 15px; }
+.research-page .feature__heading, .research-page .feature__body { max-width: 34rem; }
+.research-page .feature__body > p { max-width: 52ch; }
+
+/* Fellowship: three facts set large, then one invitation with its button. */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px clamp(28px, 4vw, 72px);
+  margin: 0;
+  padding: clamp(36px, 4.5vw, 64px) 0 clamp(44px, 5.5vw, 80px);
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+.facts li { display: grid; gap: 12px; align-content: start; }
+.facts strong { font: 400 clamp(1.6rem, 2.4vw, 2.3rem)/1.1 var(--serif); letter-spacing: -.015em; }
+.facts span { color: var(--muted); font-size: clamp(1.04rem, .96rem + .2vw, 1.16rem); }
+/* Fellowship: one paragraph set large, then the year in three numbered steps. */
+.lede { padding-block: clamp(36px, 4.5vw, 64px); border-top: 1px solid var(--rule); }
+.lede p { max-width: none; font: 400 clamp(1.45rem, 2.1vw, 2rem)/1.3 var(--serif); letter-spacing: -.01em; }
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px clamp(28px, 4vw, 72px);
+  margin: 0;
+  padding: 0 0 clamp(44px, 5.5vw, 80px);
+  list-style: none;
+}
+.steps li { display: grid; gap: 10px; align-content: start; padding-top: 18px; border-top: 1px solid var(--ink); }
+.steps__n { color: var(--muted); font-size: .95rem; letter-spacing: .04em; }
+.steps strong { font: 400 clamp(1.3rem, 1.8vw, 1.65rem)/1.15 var(--serif); }
+.steps li > span:last-child { color: var(--muted); font-size: clamp(1.04rem, .96rem + .2vw, 1.16rem); }
+.invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px 40px;
+  padding-block: clamp(32px, 4vw, 56px) clamp(56px, 7vw, 100px);
+  border-top: 1px solid var(--rule);
+}
+.invite p { max-width: 40ch; font: 400 clamp(1.3rem, 1.8vw, 1.7rem)/1.3 var(--serif); }
+.button { margin-top: clamp(24px, 2.6vw, 34px); }
+.button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 50px;
+  padding-inline: 24px;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 600 1.06rem/1 var(--serif);
+  letter-spacing: 0;
+  text-decoration: none;
+}
+.button:hover { background: #333; color: var(--paper); }
+
 @media (max-width: 660px) {
   .interior__section { grid-template-columns: minmax(0, 1fr); }
+  .facts { grid-template-columns: minmax(0, 1fr); }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .research-page .record { grid-template-columns: minmax(0, 1fr); }
+  .research-page .record > *, .research-page .record > .section-heading { grid-column: 1; grid-row: auto; }
 }
