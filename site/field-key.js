@@ -69,7 +69,9 @@
     // On a short screen (a phone held sideways) the key moves down, and only if it still does not
     // fit, shrinks, so that the bow never reaches into the headline or the key past the frame.
     const ceiling = below + 16;
-    const floor = height - 16;
+    // The arrow down to the research sits at the foot; the key stays above it.
+    const arrow = hero.querySelector('.hero__down')?.getBoundingClientRect();
+    const floor = Math.min(height - 16, arrow?.height ? arrow.top - bounds.top - 6 : height);
     const reach = .3 + teethShare; // how far below the middle the teeth go, in units of R
     R = Math.max(0, Math.min(R, (floor - ceiling) / (1 + reach)));
     mid = clamp(mid, ceiling + R, floor - reach * R);

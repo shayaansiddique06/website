@@ -9,6 +9,18 @@
   // f′(x), worked out exactly from the same roots.
   // The key (site/field-key.js) is the hero's graph; this polynomial is kept at
   // /?graph=polynomial, to compare.
+  // The home page always opens at its top, where the graph is drawn: the browser does not put
+  // back the place it was left at, and a #section left in the address by the arrow is dropped,
+  // on a fresh visit, a reload, and a return with the back button alike.
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  const toTop = () => {
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    window.scrollTo(0, 0);
+  };
+  toTop();
+  window.addEventListener('load', toTop);
+  window.addEventListener('pageshow', event => { if (event.persisted) toTop(); });
+
   if (new URLSearchParams(location.search).get('graph') !== 'polynomial') {
     const script = document.createElement('script');
     // The same version tag as this file's, so a new key is never served from an old cache.
