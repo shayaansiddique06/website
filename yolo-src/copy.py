@@ -25,9 +25,9 @@ UNDO_TITLE = "Take back a file edit"
 PHONE_TITLE = "Approve purchases from your phone"
 CLOSING_HEADING = "Keep control of your code."
 CLOSING_LINE = "Join the YOLO for Mac waitlist."
-META_TITLE = "YOLO for Mac · You only live once."
-META_DESCRIPTION = "YOLO for Mac protects credentials in supported coding sessions, approves routine project work and pauses risky requests for you. Join the waitlist."
-OG_ALT = "YOLO for Mac. An example permission check blocks a request to read a private SSH key."
+META_TITLE = "YOLO · Auto mode, made safe."
+META_DESCRIPTION = "Run your coding agent in auto mode, safely. YOLO for Mac keeps credentials out of reach in supported coding sessions, approves routine project work and pauses risky requests for you. Join the waitlist."
+OG_ALT = "YOLO. Auto mode, made safe. In an agent's session, reads of a private SSH key, an .env file and cloud credentials are blocked, the tests and a commit run, and a force push waits for you."
 
 # ---- the remove-me page
 LEAVE_TITLE = "Leave the YOLO waitlist"
