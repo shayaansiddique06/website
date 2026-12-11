@@ -95,7 +95,7 @@ def page(*, preview=False):
       '{{MB}}':mb,'{{STEPS}}':steps(),'{{AGENTS}}':R('part-agents.html').strip(),
       '{{SPENDING_TITLE}}':c.SPENDING_TITLE,
       '{{SCANNER_TITLE}}':c.SCANNER_TITLE,
-      '{{UNDO_TITLE}}':c.UNDO_TITLE,
+      '{{UNDO_TITLE}}':c.UNDO_TITLE,'{{PHONE_TITLE}}':c.PHONE_TITLE,
       '{{CLOSING_HEADING}}':words(c.CLOSING_HEADING),'{{CLOSING_PLAIN}}':html.escape(c.CLOSING_HEADING,quote=True),
       '{{CLOSING_LINE}}':closing_line,
       '{{FORM_NOTE}}':'<p class="facts">Preview only · Test signups stay on this Mac.</p>' if preview else '',
@@ -105,9 +105,16 @@ def page(*, preview=False):
         rep.update({
             '{{SUCCESS_HEADING}}':'Test signup complete.',
             '{{SUCCESS_BODY}}':'The preview accepted the form. To join the waitlist today, use the live site.',
-            '{{SUCCESS_MORE}}':'<a class="ulink" href="https://www.millenniumresearch.ai/yolo/#join">Join on the live site</a>',
+            '{{SUCCESS_MORE}}':'<a class="ulink" href="https://www.millenniumresearch.ai/yolo/">Join on the live site</a>',
         })
+    # The simple page (a proposal, 2026-12-11) drops the tagline, the value line, Works with and the
+    # closing waitlist; their keys are left out on purpose, every other key must still be found, so a
+    # typo in body.html is still caught.
+    dropped={'{{TAGLINE}}','{{VALUE}}','{{AGENTS}}','{{CLOSING_HEADING}}','{{CLOSING_PLAIN}}','{{CLOSING_LINE}}'}
     for k,v in rep.items():
+        if k in dropped:
+            assert k not in body, k
+            continue
         assert k in body, k
         body=body.replace(k,v)
     script=R('script.js').strip()
