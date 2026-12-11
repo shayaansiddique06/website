@@ -73,13 +73,17 @@
 .logo-grid li:hover { opacity: 1; }
 .logo-grid svg { width: clamp(34px, 3.6vw, 56px); height: clamp(34px, 3.6vw, 56px); }
 
-/* The logos and the features run the full width, each in a band of its own, with no title. */
+/* The logos and the features run the full width, each in a band of its own; the logos sit under
+   a small "Works with" label, the features have no title. */
 .yolo-band { padding-block: clamp(44px, 5.5vw, 80px); border-top: 1px solid var(--rule); }
 /* The title, the line, the waitlist and the logos fill the first screen below the top bar, the
    logos at its foot; the slideshow starts below. */
-.yolo-first { display: flex; flex-direction: column; min-height: calc(100svh - 80px); }
+/* 76 and 106 pixels: a little under the bar's smallest height (77 to 80 on a computer, 110 on a
+   phone), so the slideshow's top line always starts below the first screen, never on its edge. */
+.yolo-first { display: flex; flex-direction: column; min-height: calc(100svh - 76px); }
 .yolo-first > .yolo-intro { flex: 1; align-content: center; }
 .yolo-logos { padding-block: clamp(52px, 6.5vw, 100px); }
+.yolo-logos__label { margin: 0 0 clamp(24px, 2.8vw, 38px); font: 400 1.08rem/1.2 var(--serif); letter-spacing: 0; color: var(--muted); text-align: center; }
 /* The features carry their own rules, so their band needs none over it. */
 .yolo-band + .yolo-band { border-top: 0; padding-top: 0; }
 .feature-list--short { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(30px, 3.4vw, 48px) clamp(26px, 3vw, 48px); }
@@ -219,7 +223,7 @@
   .yolo-intro { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 550px) {
-  .yolo-first { min-height: calc(100svh - 114px); }
+  .yolo-first { min-height: calc(100svh - 106px); }
 }
 @media (max-width: 520px) {
   .logo-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -232,5 +236,3 @@
   .is-current .art *, .is-current .art { animation: none !important; }
 }
 
-/* The trademark notice at the foot of the page: small and quiet. */
-.trademarks { margin: 56px 0 0; max-width: 52rem; font-size: .92rem; line-height: 1.5; color: var(--muted); }
