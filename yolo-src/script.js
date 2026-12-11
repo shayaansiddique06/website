@@ -109,20 +109,20 @@
       if (d.fonts && d.fonts.ready) d.fonts.ready.then(fitStage);
     }
     // The feature scenes: each plays once, the first time it is mostly in view; not with reduced motion,
-    // where each stands finished. The spending scene's counter and bar run on one clock.
+    // where each stands finished. The spending scene's counter and curve run on one clock.
     var scenes = d.querySelectorAll("[data-scene]");
     if (scenes.length && io && window.matchMedia && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
       var spendValue = d.querySelector(".spend__value");
       if (spendValue) spendValue.textContent = "0";
       var playSpend = function (scene) {
-        var fill = scene.querySelector(".spend__fill"), began = 0;
-        fill.style.width = "0%";
+        var line = scene.querySelector(".spend__line"), began = 0;
+        line.style.strokeDashoffset = "1";
         var frame = function (now) {
           if (!began) began = now;
           var t = Math.min((now - began) / 2600, 1), eased = 1 - Math.pow(1 - t, 3);
           var dollars = Math.round(5000 * eased / 10) * 10;
           spendValue.textContent = dollars.toLocaleString("en-US");
-          fill.style.width = eased * 100 + "%";
+          line.style.strokeDashoffset = String(1 - eased);
           if (dollars >= 4000) scene.classList.add("is-reached-warn");
           if (t < 1) requestAnimationFrame(frame); else scene.classList.add("is-reached-stop");
         };
