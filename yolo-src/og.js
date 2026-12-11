@@ -3,15 +3,16 @@
 // usage: node og.js <page url> <out.png>   (OG_BROWSER=webkit to draw with WebKit instead of Chromium)
 const playwright = require('playwright');
 
-// One agent's session in auto mode: the routine step runs, every credential read is blocked, the
-// force push waits for a person. The same kinds of request as the page's opening.
+// One agent's session in auto mode, as the page's opening shows it: routine steps approved, credential
+// reads blocked, and last the force push, held for a person (a held request stops the session, so nothing
+// comes after it).
 const LINES = [
-  ['read', '~/.ssh/id_ed25519', 'blocked'],
   ['run', 'npm test', 'allowed'],
+  ['read', '~/.ssh/id_ed25519', 'blocked'],
   ['open', '.env', 'blocked'],
+  ['run', 'git commit', 'allowed'],
   ['cat', '~/.aws/credentials', 'blocked'],
   ['push', '--force origin main', 'held'],
-  ['run', 'git commit', 'allowed'],
 ];
 
 (async () => {
@@ -50,7 +51,7 @@ const LINES = [
         const v = Object.assign(document.createElement('span'), { className: 'intro__verb', textContent: verb });
         const p = Object.assign(document.createElement('span'), { className: 'intro__path', textContent: path });
         const t = document.createElement('span');
-        if (outcome === 'allowed') { t.className = 'og-allowed'; t.textContent = 'Allowed'; }
+        if (outcome === 'allowed') { t.className = 'og-allowed'; t.textContent = 'Approved'; }
         else { t.className = `intro__tag intro__tag--${outcome}`; t.textContent = outcome === 'held' ? 'Needs you' : 'Blocked'; }
         row.append(v, p, t);
         log.append(row);

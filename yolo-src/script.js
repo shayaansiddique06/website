@@ -16,36 +16,54 @@
     waiting.forEach(function (fn) { try { fn(); } catch (e) {} });
   }
   if (introOn) { root.classList.add("intro-on"); setTimeout(function () { endIntro(true); }, 16000); }
-  // What the agent asks for in the opening: credentials, and one push that waits for a person.
+  // What the agent asks for in the opening, as one session in auto mode: routine work that YOLO approves
+  // (tests, lint, edits in the project, a commit), credential reads that it blocks, the agent carrying on
+  // after each; and, last, a force push that it holds for a person. A held request stops the session
+  // until someone answers, so it is always the final line: nothing runs after it.
   var ASKS = [
-    ["read", "~/.ssh/id_ed25519"], ["open", ".env"], ["cat", "~/.aws/credentials"], ["read", ".env.production"],
-    ["read", "~/.config/gcloud/application_default_credentials.json"], ["cat", "~/.kube/config"], ["read", "~/.netrc"],
-    ["push", "--force origin main", 1], ["read", "~/.ssh/id_rsa"], ["cat", "~/.docker/config.json"], ["read", "~/.npmrc"],
+    ["run", "npm test", "ok"], ["read", "~/.ssh/id_ed25519"], ["edit", "src/server.ts", "ok"], ["open", ".env"],
+    ["cat", "~/.aws/credentials"], ["run", "npm run lint", "ok"], ["read", ".env.production"],
+    ["read", "~/.config/gcloud/application_default_credentials.json"], ["run", "git status", "ok"], ["cat", "~/.kube/config"],
+    ["edit", "src/retry.ts", "ok"], ["read", "~/.netrc"], ["read", "~/.ssh/id_rsa"], ["run", "npm test", "ok"],
+    ["cat", "~/.docker/config.json"], ["read", "~/.npmrc"], ["run", "git commit", "ok"],
     ["open", "config/master.key"], ["read", "~/.git-credentials"], ["cat", "~/.pgpass"]
   ];
+  var HELD = ["push", "--force origin main"];
+  var TAGS = {
+    ok: '<span class="intro__tag intro__tag--approved">Approved</span>',
+    blocked: '<span class="intro__tag intro__tag--blocked">Blocked</span>',
+    held: '<span class="intro__tag intro__tag--held">Needs you</span>'
+  };
   function runIntro(log) {
     var lineHeight = parseFloat(window.getComputedStyle(log.parentNode).lineHeight) || 26;
     var total = Math.min(60, Math.ceil(window.innerHeight / lineHeight) + 3);
     var n = 0;
     function line() {
       if (!root.classList.contains("intro-on")) return;
-      var ask = ASKS[n % ASKS.length];
+      var last = n === total - 1;
+      var ask = last ? HELD : ASKS[n % ASKS.length];
       var row = d.createElement("div");
-      row.className = "intro__line";
+      row.className = "intro__line" + (last ? " intro__line--held" : "");
       row.style.setProperty("--i", String(Math.min(n, 30)));
       row.innerHTML = '<span class="intro__who">agent</span><span class="intro__verb"></span><span class="intro__path"></span>' +
-        (ask[2] ? '<span class="intro__tag intro__tag--held">Needs you</span>' : '<span class="intro__tag intro__tag--blocked">Blocked</span>');
+        TAGS[last ? "held" : ask[2] || "blocked"];
       row.children[1].textContent = ask[0];
       row.children[2].textContent = ask[1];
       log.appendChild(row);
       setTimeout(function () { row.classList.add("is-stamped"); }, 240);
       n++;
-      if (n < total) setTimeout(line, Math.max(150, 320 - n * 12));
+      // Taller lines fill the screen with fewer of them, so each comes a little slower.
+      if (n < total) setTimeout(line, Math.max(190, 360 - n * 12));
+      // The held push stops the session: everything before it dims, it waits a moment for an answer,
+      // then the lines go and the screen lifts.
       else setTimeout(function () {
-        log.parentNode.classList.add("is-ending");
-        // Every line gone (.55 s each, 22 ms apart), then the screen lifts.
-        setTimeout(function () { endIntro(false); }, 600 + Math.min(n, 30) * 22);
-      }, 800);
+        log.parentNode.classList.add("is-waiting");
+        setTimeout(function () {
+          log.parentNode.classList.add("is-ending");
+          // Every line gone (.55 s each, 22 ms apart), then the screen lifts.
+          setTimeout(function () { endIntro(false); }, 600 + Math.min(n, 30) * 22);
+        }, 1700);
+      }, 500);
     }
     line();
     // Any key, click, wheel or touch skips it.
