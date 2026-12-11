@@ -27,13 +27,12 @@ const LINES = [
         html, body { width: 1200px; height: 630px; overflow: hidden; background: #000; margin: 0; }
         body { display: grid; grid-template-columns: 470px 1fr; align-items: center; column-gap: 64px; padding: 0 72px; box-sizing: border-box; }
         .og-name .wordmark { margin: 0; }
-        .og-name .wordmark svg { display: block; width: 430px; height: auto; margin-left: -18px; }
+        .og-name .wordmark svg { display: block; width: 430px; height: auto; margin-left: -28px; }
         .og-line { margin: 30px 0 0; font: 500 46px/1.08 var(--sans); letter-spacing: -.025em; color: var(--ink); }
-        .og-foot { margin: 22px 0 0; font: 400 18px/1.4 var(--mono); color: var(--ink-3); }
         .og-log { font: 400 19px/1 var(--mono); border-top: 1px solid #2a2a2a; }
         .og-log .intro__line { grid-template-columns: 4ch minmax(0, 1fr) 9.5ch; column-gap: 1.6ch; padding: 17px 0; border-bottom: 1px solid #2a2a2a; }
         .og-log .intro__tag { visibility: visible; padding: .3em .6em; font-size: 16px; text-align: center; }
-        .og-log .og-allowed { justify-self: end; padding: .3em .6em; font-size: 16px; color: var(--ink-3); }
+        .og-log .og-allowed { justify-self: end; padding: .3em 0; font-size: 16px; color: var(--ink-3); }
       `;
       const name = document.createElement('div');
       name.className = 'og-name';
@@ -42,10 +41,7 @@ const LINES = [
       const line = document.createElement('p');
       line.className = 'og-line';
       line.textContent = 'Auto mode, made safe.';
-      const foot = document.createElement('p');
-      foot.className = 'og-foot';
-      foot.textContent = 'YOLO for Mac · millenniumresearch.ai/yolo';
-      name.append(mark, line, foot);
+      name.append(mark, line);
       const log = document.createElement('div');
       log.className = 'og-log';
       for (const [verb, path, outcome] of lines) {
