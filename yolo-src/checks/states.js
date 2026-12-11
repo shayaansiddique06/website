@@ -33,22 +33,22 @@ const check = (name, ok, extra) => { ok ? pass++ : fail++; console.log((ok ? 'ok
     const missingDescriptions = await p.locator('form.join [aria-describedby]').evaluateAll(fields =>
       fields.flatMap(field => field.getAttribute('aria-describedby').split(/\s+/).filter(id => !document.getElementById(id)))
     );
-    check(vp.n + ': both signup forms point to existing help and error text', missingDescriptions.length === 0, missingDescriptions);
+    check(vp.n + ': one signup form with valid description references', await p.locator('form.join').count() === 1 && missingDescriptions.length === 0, missingDescriptions);
     // client-side validation
     await p.fill('#email-1', 'not-an-email'); await p.click('.hero .btn');
     check(vp.n + ': bad address is caught before any request', (await errText()).length > 5 && seen.length === 0, [await errText(), seen.length]);
     check(vp.n + ': field marked invalid and focused, value kept', await p.evaluate(() => document.activeElement.id === 'email-1' && document.activeElement.getAttribute('aria-invalid') === 'true' && document.activeElement.value === 'not-an-email'));
     await p.screenshot({ path: OUT + vp.n + '-state-invalid.png' });
     await p.type('#email-1', 'x'); check(vp.n + ': typing clears the error', (await errText()) === '');
-    for (const [id, address, suggestion] of [
-      ['email-1', 'friend+test@gmail.con', 'gmail.com'],
-      ['email-2', 'member@custom.CMO', 'custom.com'],
+    for (const [address, suggestion] of [
+      ['friend+test@gmail.con', 'gmail.com'],
+      ['member@custom.CMO', 'custom.com'],
     ]) {
-      const field = p.locator('#' + id);
+      const field = p.locator('#email-1');
       await field.fill(address);
       await field.press('Enter');
       const message = await p.locator('#' + await field.getAttribute('aria-describedby')).innerText();
-      check(vp.n + ': ' + id + ' suggests ' + suggestion + ' without changing or sending the address',
+      check(vp.n + ': suggests ' + suggestion + ' without changing or sending the address',
         message.includes('@' + suggestion + '?') && await field.inputValue() === address && seen.length === 0);
     }
     mode = 'domain'; await p.fill('#email-1', 'owner@nonexistent.business'); await p.locator('#email-1').press('Enter');
@@ -76,21 +76,19 @@ const check = (name, ok, extra) => { ok ? pass++ : fail++; console.log((ok ? 'ok
     await p.waitForSelector('html[data-joined]');
     check(vp.n + ': only one request for repeated clicks', seen.length === 1, seen.length);
     check(vp.n + ': request carries trimmed email, empty hidden field, source and utm', seen[0].email === 'Dev@Example.com' && seen[0].comment === '' && seen[0].source === 'yolo' && seen[0].utm_source === 'hn' && seen[0].utm_medium === 'post' && seen[0].utm_campaign === 'launch', seen[0]);
-    check(vp.n + ': success replaces both forms', await p.evaluate(() => [...document.querySelectorAll('form.join')].every(f => getComputedStyle(f).display === 'none') && [...document.querySelectorAll('.state--done')].every(s => getComputedStyle(s).display !== 'none')));
+    check(vp.n + ': success replaces the signup form', !(await p.locator('form.join').isVisible()) && await p.locator('#joined').isVisible());
     check(vp.n + ': success shows the address and takes focus', await p.evaluate(() => document.querySelector('#joined [data-email]').textContent === 'Dev@Example.com' && document.activeElement.id === 'joined'));
     await p.screenshot({ path: OUT + vp.n + '-state-joined.png' });
-    await p.locator('#join').scrollIntoViewIfNeeded(); await p.waitForTimeout(100);
-    await p.screenshot({ path: OUT + vp.n + '-state-joined-end.png' });
     // Playwright can grant the clipboard permissions in Chromium.
     if (b.browserType() === chromium) {
       await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: (process.env.YOLO_BASE || 'http://localhost:8765') + '' });
       await p.locator('#joined [data-copy]').click(); await p.waitForTimeout(100);
       check(vp.n + ': copy link copies the tagged link', (await p.evaluate(() => navigator.clipboard.readText())) === 'https://www.millenniumresearch.ai/yolo/?utm_source=share' && (await p.locator('#joined [data-copy]').textContent()) === 'Link copied');
     }
-    // no clipboard: the other box's link becomes selectable text and the page does not grow sideways
+    // With no clipboard, make the share link selectable without horizontal overflow.
     await p.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true }); });
-    await p.locator('.get [data-copy]').click(); await p.waitForTimeout(100);
-    check(vp.n + ': without a clipboard the link is shown as selectable text', await p.evaluate(() => { const s = document.querySelector('.get .copyable'); return !!s && s.textContent === 'https://www.millenniumresearch.ai/yolo/?utm_source=share' && getSelection().toString() === s.textContent && document.documentElement.scrollWidth === document.documentElement.clientWidth; }));
+    await p.locator('#joined [data-copy]').click(); await p.waitForTimeout(100);
+    check(vp.n + ': without a clipboard the link is shown as selectable text', await p.evaluate(() => { const s = document.querySelector('#joined .copyable'); return !!s && s.textContent === 'https://www.millenniumresearch.ai/yolo/?utm_source=share' && getSelection().toString() === s.textContent && document.documentElement.scrollWidth === document.documentElement.clientWidth; }));
     // an address pasted with invisible characters around it
     await open(''); mode = 'ok'; seen = [];
     await p.fill('#email-1', '\u200b pasted@example.com\ufeff'); await p.click('.hero .btn'); await p.waitForSelector('html[data-joined]');
@@ -102,11 +100,12 @@ const check = (name, ok, extra) => { ok ? pass++ : fail++; console.log((ok ? 'ok
     await open('?utm_source=%00x%01y&utm_campaign=' + 'a'.repeat(119) + '%F0%9F%98%80'); mode = 'ok'; seen = [];
     await p.fill('#email-1', 'tags@example.com'); await p.click('.hero .btn'); await p.waitForSelector('html[data-joined]');
     check(vp.n + ': control characters and half characters never leave the page', seen[0].utm_source === 'xy' && seen[0].utm_campaign === 'a'.repeat(119), [seen[0].utm_source, seen[0].utm_campaign.length]);
-    // second form works on its own
-    await open(''); mode = 'ok'; seen = [];
-    await p.fill('#email-2', 'team+release@mail.studio.technology'); await p.locator('#email-2').press('Enter'); await p.waitForSelector('html[data-joined]');
-    check(vp.n + ': closing form accepts custom domains and plus addresses and moves focus to its own message',
-      seen.length === 1 && seen[0].email === 'team+release@mail.studio.technology' && await p.evaluate(() => document.activeElement.closest('.get') !== null));
+    // Existing links still jump to the signup, which supports custom domains and keyboard submission.
+    await open('#join'); mode = 'ok'; seen = [];
+    check(vp.n + ': #join targets the current signup form', await p.locator('#join:target form.join').isVisible());
+    await p.fill('#email-1', 'team+release@mail.studio.technology'); await p.locator('#email-1').press('Enter'); await p.waitForSelector('html[data-joined]');
+    check(vp.n + ': form accepts custom domains and plus addresses and moves focus to the confirmation',
+      seen.length === 1 && seen[0].email === 'team+release@mail.studio.technology' && await p.evaluate(() => document.activeElement.id === 'joined'));
     // a state anchor in a shared link is ignored when scripts run
     await p.goto('about:blank'); await open('#joined'); check(vp.n + ': #joined in a link shows the normal page with scripts on', await p.evaluate(() => getComputedStyle(document.querySelector('.hero form.join')).display !== 'none' && location.hash === ''));
     check(vp.n + ': no console errors', errs.length === 0, errs);
@@ -117,14 +116,26 @@ const check = (name, ok, extra) => { ok ? pass++ : fail++; console.log((ok ? 'ok
     const q = await ctx2.newPage();
     for (const [hash, expectForm, expectText] of [['#joined', false, 'list'], ['#check-email', true, 'email'], ['#slow-down', true, 'too many attempts'], ['#try-again', true, 'wrong']]) {
       await q.goto((process.env.YOLO_BASE || 'http://localhost:8765') + '/yolo/' + hash, { waitUntil: 'networkidle' });
-      const r = await q.evaluate((h) => { const el = document.querySelector(h); const f = document.querySelector('.hero form.join'); return { shown: getComputedStyle(el).display !== 'none', form: getComputedStyle(f).display !== 'none', text: el.textContent, others: [...document.querySelectorAll('.hero .state')].filter(s => '#' + s.id !== h && getComputedStyle(s).display !== 'none').length, endForm: getComputedStyle(document.querySelector('.get form.join')).display !== 'none', jsOnly: [...document.querySelectorAll('.js-only')].some(e => getComputedStyle(e).display !== 'none') }; }, hash);
-      check(`${vp.n}: no scripts ${hash} shows its message${expectForm ? ' and keeps the form' : ' in place of both forms'}`, r.shown && r.form === expectForm && r.others === 0 && r.endForm === expectForm && new RegExp(expectText, 'i').test(r.text) && !r.jsOnly, r);
+      const r = await q.evaluate((h) => { const el = document.querySelector(h); const f = document.querySelector('.hero form.join'); return { shown: getComputedStyle(el).display !== 'none', form: getComputedStyle(f).display !== 'none', text: el.textContent, others: [...document.querySelectorAll('.hero .state')].filter(s => '#' + s.id !== h && getComputedStyle(s).display !== 'none').length, jsOnly: [...document.querySelectorAll('.js-only')].some(e => getComputedStyle(e).display !== 'none') }; }, hash);
+      check(`${vp.n}: no scripts ${hash} shows its message${expectForm ? ' and keeps the form' : ' in place of the form'}`, r.shown && r.form === expectForm && r.others === 0 && new RegExp(expectText, 'i').test(r.text) && !r.jsOnly, r);
       await q.screenshot({ path: OUT + vp.n + '-nojs-' + hash.slice(1) + '.png' });
     }
     await q.goto((process.env.YOLO_BASE || 'http://localhost:8765') + '/yolo/', { waitUntil: 'networkidle' });
     check(vp.n + ': no scripts, no anchor: form shown, no messages', await q.evaluate(() => getComputedStyle(document.querySelector('.hero form.join')).display !== 'none' && [...document.querySelectorAll('.state')].every(s => getComputedStyle(s).display === 'none')));
     const form = await q.evaluate(() => { const f = document.querySelector('.hero form.join'); return { action: f.action, method: f.method, names: [...new FormData(f).keys()], required: f.elements.email.required, type: f.elements.email.type }; });
     check(vp.n + ': no scripts: plain form posts email and hidden field to the function', form.action === EP && form.method === 'post' && form.names.join() === 'email,comment' && form.required && form.type === 'email', form);
+    let fallbackRequest;
+    await q.route(EP, async (route) => {
+      const request = route.request();
+      fallbackRequest = { method: request.method(), data: new URLSearchParams(request.postData() || '') };
+      await route.fulfill({ status: 200, contentType: 'text/plain', body: 'Test submission received.' });
+    });
+    await q.fill('#email-1', 'team+fallback@mail.studio.technology');
+    await q.click('.hero .btn');
+    await q.waitForURL(EP);
+    check(vp.n + ': no scripts: form submits the email and honeypot',
+      fallbackRequest?.method === 'POST' && fallbackRequest.data.get('email') === 'team+fallback@mail.studio.technology' &&
+      fallbackRequest.data.get('comment') === '');
     await ctx2.close();
   }
   console.log(`\n${pass} passed, ${fail} failed`);

@@ -2,6 +2,57 @@
   if (!window.fetch || !window.URLSearchParams || !document.documentElement.classList) return;
   var d = document, root = d.documentElement;
   root.classList.add("js");
+  // The opening (a proposal, 2026-12-11): decided here, before the first paint, so the page never
+  // shows first and then goes dark. Not after a link to a section, not with reduced motion. Whatever
+  // happens later, it lifts within sixteen seconds.
+  var introOn = !location.hash && window.matchMedia && window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+  var introWaiting = [];
+  function whenIntroDone(fn) { if (root.classList.contains("intro-on")) introWaiting.push(fn); else fn(); }
+  function endIntro(skip) {
+    if (!root.classList.contains("intro-on")) return;
+    if (skip) root.classList.add("intro-skip");
+    root.classList.remove("intro-on");
+    var waiting = introWaiting; introWaiting = [];
+    waiting.forEach(function (fn) { try { fn(); } catch (e) {} });
+  }
+  if (introOn) { root.classList.add("intro-on"); setTimeout(function () { endIntro(true); }, 16000); }
+  // What the agent asks for in the opening: credentials, and one push that waits for a person.
+  var ASKS = [
+    ["read", "~/.ssh/id_ed25519"], ["open", ".env"], ["cat", "~/.aws/credentials"], ["read", ".env.production"],
+    ["read", "~/.config/gcloud/application_default_credentials.json"], ["cat", "~/.kube/config"], ["read", "~/.netrc"],
+    ["push", "--force origin main", 1], ["read", "~/.ssh/id_rsa"], ["cat", "~/.docker/config.json"], ["read", "~/.npmrc"],
+    ["open", "config/master.key"], ["read", "~/.git-credentials"], ["cat", "~/.pgpass"]
+  ];
+  function runIntro(log) {
+    var lineHeight = parseFloat(window.getComputedStyle(log.parentNode).lineHeight) || 26;
+    var total = Math.min(60, Math.ceil(window.innerHeight / lineHeight) + 3);
+    var n = 0;
+    function line() {
+      if (!root.classList.contains("intro-on")) return;
+      var ask = ASKS[n % ASKS.length];
+      var row = d.createElement("div");
+      row.className = "intro__line";
+      row.style.setProperty("--i", String(Math.min(n, 30)));
+      row.innerHTML = '<span class="intro__who">agent</span><span class="intro__verb"></span><span class="intro__path"></span>' +
+        (ask[2] ? '<span class="intro__tag intro__tag--held">Needs you</span>' : '<span class="intro__tag intro__tag--blocked">Blocked</span>');
+      row.children[1].textContent = ask[0];
+      row.children[2].textContent = ask[1];
+      log.appendChild(row);
+      setTimeout(function () { row.classList.add("is-stamped"); }, 240);
+      n++;
+      if (n < total) setTimeout(line, Math.max(150, 320 - n * 12));
+      else setTimeout(function () {
+        log.parentNode.classList.add("is-ending");
+        // Every line gone (.55 s each, 22 ms apart), then the screen lifts.
+        setTimeout(function () { endIntro(false); }, 600 + Math.min(n, 30) * 22);
+      }, 800);
+    }
+    line();
+    // Any key, click, wheel or touch skips it.
+    ["keydown", "pointerdown", "wheel", "touchstart"].forEach(function (type) {
+      window.addEventListener(type, function () { endIntro(true); }, { once: true, passive: true });
+    });
+  }
   // The page opens when the headline's typeface is in, or after a second without it. Until then
   // every animation waits at its start: see html.js:not(.lit) in the page's CSS.
   var openedAt = 0;
@@ -35,6 +86,58 @@
   };
 
   d.addEventListener("DOMContentLoaded", function () {
+    var introLog = d.querySelector(".intro__log");
+    if (introLog && root.classList.contains("intro-on")) runIntro(introLog); else endIntro(true);
+    // Screen two holds the session scene and its four steps on one screen: the scene is scaled (CSS
+    // zoom, which shrinks its box too) to the height the window leaves it, never below 45%.
+    var stageEl = d.querySelector(".stage"), stepsEl = d.querySelector(".demo__steps"), sessionEl = d.querySelector(".session");
+    if (stageEl && stepsEl && sessionEl && "zoom" in stageEl.style) {
+      var fitStage = function () {
+        stageEl.style.zoom = "";
+        // On a phone the scene is drawn tall and narrow; scaled to one screen its words would be too small
+        // to read, so there the section is allowed to run past one screen.
+        if (window.innerWidth < 600) return;
+        var pad = window.getComputedStyle(sessionEl), wrap = sessionEl.firstElementChild;
+        // Everything on the screen but the scene: the padding, the steps and the space between them.
+        var rest = parseFloat(pad.paddingTop) + parseFloat(pad.paddingBottom) + wrap.offsetHeight - stageEl.offsetHeight;
+        var fit = Math.max(.45, Math.min(1, (window.innerHeight - rest - 2) / stageEl.offsetHeight));
+        if (fit < .995) stageEl.style.zoom = String(fit);
+      };
+      fitStage();
+      window.addEventListener("resize", fitStage);
+      window.addEventListener("load", fitStage);
+      if (d.fonts && d.fonts.ready) d.fonts.ready.then(fitStage);
+    }
+    // The feature scenes: each plays once, the first time it is mostly in view; not with reduced motion,
+    // where each stands finished. The spending scene's counter and curve run on one clock.
+    var scenes = d.querySelectorAll("[data-scene]");
+    if (scenes.length && io && window.matchMedia && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      var spendValue = d.querySelector(".spend__value");
+      if (spendValue) spendValue.textContent = "0";
+      var playSpend = function (scene) {
+        var line = scene.querySelector(".spend__line"), began = 0;
+        line.style.strokeDashoffset = "1";
+        var frame = function (now) {
+          if (!began) began = now;
+          var t = Math.min((now - began) / 2600, 1), eased = 1 - Math.pow(1 - t, 3);
+          var dollars = Math.round(5000 * eased / 10) * 10;
+          spendValue.textContent = dollars.toLocaleString("en-US");
+          line.style.strokeDashoffset = String(1 - eased);
+          if (dollars >= 4000) scene.classList.add("is-reached-warn");
+          if (t < 1) requestAnimationFrame(frame); else scene.classList.add("is-reached-stop");
+        };
+        requestAnimationFrame(frame);
+      };
+      var sceneWatch = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          sceneWatch.unobserve(entry.target);
+          entry.target.classList.add("is-playing");
+          if (spendValue && entry.target.classList.contains("scene--spend")) playSpend(entry.target);
+        });
+      }, { threshold: .45 });
+      [].forEach.call(scenes, function (scene) { sceneWatch.observe(scene); });
+    }
     if (d.fonts && d.fonts.load) d.fonts.load('400 1em "IBM Plex Sans"').then(lit, lit); else lit();
     // These anchors are how a plain form post reports back when scripts are off. With scripts on
     // they mean nothing, so a copied link shows the page as usual.
@@ -124,16 +227,17 @@
       mark.classList.add("can-morph");
       motion.addEventListener("change", finishMark);
       morph.addEventListener("endEvent", finishMark, { once: true });
-      requestAnimationFrame(function () {
+      whenIntroDone(function () { requestAnimationFrame(function () {
         requestAnimationFrame(function () {
           if (!morph.isConnected) return;
-          // Keep the original lettering readable before the two o's turn into brackets.
+          // Keep the original lettering readable before the two o's turn into brackets; after the
+          // opening, wait for the name's own fade from the blur too.
           holdTimer = setTimeout(function () {
             mark.classList.add("in");
             morph.beginElement();
-          }, 480);
+          }, introOn ? 1100 : 480);
         });
-      });
+      }); });
     }
 
     var heard = false;
