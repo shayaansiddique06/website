@@ -2,7 +2,7 @@
    that stays in view, the text across the right, in the same black-and-white layout as the
    other pages. Only the layout lives here; the words are in each page. */
 
-.legal-page .updated { margin-top: 18px; color: var(--muted); font-size: 1.15rem; }
+.legal-page .updated { margin-top: 18px; color: var(--muted); font-size: 1.05rem; }
 
 .legal {
   display: grid;
@@ -18,19 +18,19 @@
 .legal__toc a {
   display: block;
   padding-block: 13px;
-  font: 400 clamp(1.15rem, 1rem + .4vw, 1.4rem)/1.25 var(--serif);
+  font: 400 clamp(1.06rem, .98rem + .25vw, 1.22rem)/1.25 var(--serif);
   text-decoration: none;
 }
 .legal__toc a:hover { text-decoration: underline; }
 
 .legal__body {
   max-width: 76ch;
-  font-size: clamp(1.18rem, 1rem + .45vw, 1.42rem);
+  font-size: clamp(1.08rem, .98rem + .3vw, 1.24rem);
   line-height: 1.6;
 }
 .legal__body h2 {
   margin: 2.1em 0 .55em;
-  font-size: clamp(1.7rem, 1.3rem + 1vw, 2.35rem);
+  font-size: clamp(1.5rem, 1.2rem + .8vw, 2rem);
   letter-spacing: -.02em;
 }
 .legal__body h2:first-child { margin-top: 0; }

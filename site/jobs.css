@@ -24,22 +24,22 @@
 .career-role-row:is(:hover, :focus-visible) { background: var(--doors-tint); }
 .career-role-row:focus-visible { outline-offset: -2px; }
 .career-role-row h3 {
-  font: 400 clamp(26px, 2.5vw, 38px)/1.12 var(--serif);
+  font: 400 clamp(24px, 2vw, 31px)/1.14 var(--serif);
   letter-spacing: -.015em;
   color: var(--ink);
 }
 .career-role-summary {
   grid-column: 2 / 3;
   margin: 8px 0 0;
-  font-size: clamp(1.12rem, 1rem + .3vw, 1.3rem);
+  font-size: clamp(1.04rem, .96rem + .2vw, 1.16rem);
   color: var(--muted);
 }
 .career-role-mark, .career-role-status {
-  font: 400 1.02rem/1.4 var(--serif);
+  font: 400 .96rem/1.4 var(--serif);
   letter-spacing: .03em;
   color: var(--blue);
 }
-.career-role-mark { font-size: 1.2rem; }
+.career-role-mark { font-size: 1.1rem; }
 .career-role-detail:not(:target) { display: none; }
 .career-role-detail:target {
   animation: career-fade-up .45s cubic-bezier(.16, 1, .3, 1) both;

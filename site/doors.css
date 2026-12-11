@@ -8,7 +8,7 @@
 /* The heading over the boxes, centred. */
 .mr-doors-label {
   margin-bottom: clamp(30px, 3.4vw, 48px);
-  font: 400 clamp(2rem, 3vw, 2.75rem)/1.1 var(--serif);
+  font: 400 clamp(1.7rem, 2.3vw, 2.2rem)/1.1 var(--serif);
   letter-spacing: -.02em;
   text-align: center;
   color: var(--ink);
@@ -41,7 +41,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font: 400 1rem/1.4 var(--serif);
+  font: 400 .95rem/1.4 var(--serif);
   letter-spacing: .04em;
   color: var(--muted);
 }
@@ -54,13 +54,13 @@
   transform: translateX(2px);
 }
 .mr-door-title {
-  font: 400 clamp(26px, 2.2vw, 32px)/1.12 var(--serif);
+  font: 400 clamp(23px, 1.85vw, 28px)/1.14 var(--serif);
   letter-spacing: -.018em;
   color: var(--ink);
   align-self: start;
 }
 .mr-door-body {
-  font-size: 1.12rem;
+  font-size: 1.04rem;
   line-height: 1.5;
   color: #3d3d3d;
 }

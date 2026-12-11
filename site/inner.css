@@ -9,7 +9,7 @@
 }
 
 .interior__intro h1 {
-  font-size: clamp(3.6rem, 9.5vw, 8rem);
+  font-size: clamp(3rem, 7vw, 6rem);
   line-height: .92;
   letter-spacing: -.047em;
 }
@@ -17,7 +17,7 @@
 .interior__intro > p {
   margin-top: clamp(22px, 2.4vw, 32px);
   max-width: 54ch;
-  font-size: clamp(1.35rem, 2.3vw, 1.85rem);
+  font-size: clamp(1.15rem, 1.6vw, 1.42rem);
   color: var(--muted);
 }
 
@@ -27,7 +27,7 @@
   gap: .6em 1.8em;
   margin-top: 2rem;
   color: var(--blue);
-  font-size: 1.12rem;
+  font-size: 1.04rem;
 }
 
 .interior__section {
@@ -39,7 +39,7 @@
 }
 
 .interior__section h2 {
-  font-size: clamp(2.25rem, 5vw, 4.15rem);
+  font-size: clamp(2rem, 3.8vw, 3.3rem);
   letter-spacing: -.037em;
 }
 
@@ -48,7 +48,7 @@
 
 /* The text column fills the right side of each section; the type grows with the screen so a
    wide window reads as a page, not a strip down the left. */
-.interior__prose { max-width: 72ch; font-size: clamp(1.2rem, 1rem + .45vw, 1.5rem); line-height: 1.55; }
+.interior__prose { max-width: 72ch; font-size: clamp(1.1rem, .98rem + .3vw, 1.3rem); line-height: 1.55; }
 .interior__prose > p + p { margin-top: 1em; }
 .interior__prose a { color: var(--blue); }
 .interior__prose code { font-size: .86em; }
@@ -69,8 +69,8 @@
   list-style: none;
 }
 .feature-list li { padding-top: 18px; border-top: 1px solid var(--ink); }
-.feature-list h3 { font: 600 clamp(1.2rem, 1.05rem + .35vw, 1.45rem)/1.25 var(--serif); }
-.feature-list p { margin-top: 8px; color: var(--muted); font-size: clamp(1.12rem, 1rem + .3vw, 1.3rem); line-height: 1.5; }
+.feature-list h3 { font: 600 clamp(1.12rem, 1rem + .25vw, 1.3rem)/1.25 var(--serif); }
+.feature-list p { margin-top: 8px; color: var(--muted); font-size: clamp(1.04rem, .96rem + .2vw, 1.16rem); line-height: 1.5; }
 .feature-list code { font-size: .88em; }
 
 /* The research archive: heading on the left, the lists across the right, like the other pages. */
@@ -82,30 +82,44 @@
 }
 .research-page .record > * { grid-column: 2; }
 .research-page .record > .section-heading { grid-column: 1; grid-row: 1 / span 4; align-self: start; }
-.research-page .index a { font-size: clamp(1.17rem, 1rem + .45vw, 1.45rem); padding-block: 17px; }
+.research-page .index a { font-size: clamp(1.1rem, .98rem + .3vw, 1.3rem); padding-block: 15px; }
 .research-page .feature__heading, .research-page .feature__body { max-width: 34rem; }
 .research-page .feature__body > p { max-width: 52ch; }
 
-/* Fellowship: what would have been sections, set as two large statements, and a button. */
-.statements {
+/* Fellowship: three facts set large, then one invitation with its button. */
+.facts {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 36px clamp(32px, 5vw, 100px);
-  padding-block: clamp(40px, 5vw, 72px) clamp(56px, 7vw, 100px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px clamp(28px, 4vw, 72px);
+  margin: 0;
+  padding: clamp(36px, 4.5vw, 64px) 0 clamp(44px, 5.5vw, 80px);
+  list-style: none;
   border-top: 1px solid var(--rule);
 }
-.statement, .statement > p { font: 400 clamp(1.6rem, 2.5vw, 2.45rem)/1.25 var(--serif); letter-spacing: -.012em; }
-.statement .button { margin-top: clamp(24px, 2.6vw, 34px); }
+.facts li { display: grid; gap: 12px; align-content: start; }
+.facts strong { font: 400 clamp(1.6rem, 2.4vw, 2.3rem)/1.1 var(--serif); letter-spacing: -.015em; }
+.facts span { color: var(--muted); font-size: clamp(1.04rem, .96rem + .2vw, 1.16rem); }
+.invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px 40px;
+  padding-block: clamp(32px, 4vw, 56px) clamp(56px, 7vw, 100px);
+  border-top: 1px solid var(--rule);
+}
+.invite p { font: 400 clamp(1.4rem, 2vw, 1.9rem)/1.2 var(--serif); }
+.button { margin-top: clamp(24px, 2.6vw, 34px); }
 .button {
   display: inline-flex;
   align-items: center;
-  min-height: 52px;
-  padding-inline: 26px;
+  min-height: 50px;
+  padding-inline: 24px;
   border: 1px solid var(--ink);
   border-radius: 2px;
   background: var(--ink);
   color: var(--paper);
-  font: 600 1.15rem/1 var(--serif);
+  font: 600 1.06rem/1 var(--serif);
   letter-spacing: 0;
   text-decoration: none;
 }
@@ -113,7 +127,7 @@
 
 @media (max-width: 660px) {
   .interior__section { grid-template-columns: minmax(0, 1fr); }
-  .statements { grid-template-columns: minmax(0, 1fr); }
+  .facts { grid-template-columns: minmax(0, 1fr); }
   .research-page .record { grid-template-columns: minmax(0, 1fr); }
   .research-page .record > *, .research-page .record > .section-heading { grid-column: 1; grid-row: auto; }
 }
