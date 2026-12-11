@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- The policy below names the one script on this page by its hash. If you edit that script, put its new
        sha256 here, or the browser will skip it; the form still works without it, as a plain form post. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oJPn+5aoP95t7kA21+7nPJFcfnHxZYZWdgsdIHsiEyU='; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-M5MwlrNs05BGM0ZWl9Wu+xq6aRlBzT4QeD/QT+82IPM='; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#000000">
   <title>YOLO</title>
@@ -57,6 +57,7 @@
       var ask = ASKS[n % ASKS.length];
       var row = d.createElement("div");
       row.className = "intro__line";
+      row.style.setProperty("--i", String(Math.min(n, 30)));
       row.innerHTML = '<span class="intro__who">agent</span><span class="intro__verb"></span><span class="intro__path"></span>' +
         (ask[2] ? '<span class="intro__tag intro__tag--held">Needs you</span>' : '<span class="intro__tag intro__tag--blocked">Blocked</span>');
       row.children[1].textContent = ask[0];
@@ -67,8 +68,9 @@
       if (n < total) setTimeout(line, Math.max(150, 320 - n * 12));
       else setTimeout(function () {
         log.parentNode.classList.add("is-ending");
-        setTimeout(function () { endIntro(false); }, 800);
-      }, 900);
+        // Every line gone (.55 s each, 22 ms apart), then the screen lifts.
+        setTimeout(function () { endIntro(false); }, 600 + Math.min(n, 30) * 22);
+      }, 800);
     }
     line();
     // Any key, click, wheel or touch skips it.
@@ -111,34 +113,6 @@
   d.addEventListener("DOMContentLoaded", function () {
     var introLog = d.querySelector(".intro__log");
     if (introLog && root.classList.contains("intro-on")) runIntro(introLog); else endIntro(true);
-    // The session window: its four steps one after another (each request, then YOLO's answer), a rest
-    // with all four shown, then again; only while it is in view, and not with reduced motion.
-    var flow = d.querySelector("[data-flow]");
-    if (flow && window.matchMedia && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
-      var flowRows = flow.querySelectorAll(".flow__row"), flowPos = 0, flowTimer = 0, flowSeen = !io;
-      flow.setAttribute("data-playing", "");
-      var flowPaint = function () {
-        var last = flowPos < flowRows.length ? flowPos : flowPos === flowRows.length ? flowRows.length - 1 : -1;
-        [].forEach.call(flowRows, function (row, i) {
-          row.classList.toggle("is-shown", i <= last);
-          row.classList.toggle("is-current", i === flowPos);
-        });
-      };
-      var flowRun = function () {
-        flowTimer = 0;
-        if (!flowSeen) return;
-        flowPaint();
-        var wait = flowPos < flowRows.length ? 2600 : flowPos === flowRows.length ? 4200 : 900;
-        flowPos = (flowPos + 1) % (flowRows.length + 2);
-        flowTimer = setTimeout(flowRun, wait);
-      };
-      if (io) {
-        new IntersectionObserver(function (entries) {
-          flowSeen = entries[entries.length - 1].isIntersecting;
-          if (flowSeen && !flowTimer) flowRun();
-        }, { threshold: .3 }).observe(flow);
-      } else flowRun();
-    }
     if (d.fonts && d.fonts.load) d.fonts.load('400 1em "IBM Plex Sans"').then(lit, lit); else lit();
     // These anchors are how a plain form post reports back when scripts are off. With scripts on
     // they mean nothing, so a copied link shows the page as usual.
@@ -231,11 +205,12 @@
       whenIntroDone(function () { requestAnimationFrame(function () {
         requestAnimationFrame(function () {
           if (!morph.isConnected) return;
-          // Keep the original lettering readable before the two o's turn into brackets.
+          // Keep the original lettering readable before the two o's turn into brackets; after the
+          // opening, wait for the name's own fade from the blur too.
           holdTimer = setTimeout(function () {
             mark.classList.add("in");
             morph.beginElement();
-          }, 480);
+          }, introOn ? 1100 : 480);
         });
       }); });
     }
@@ -568,7 +543,7 @@ button, input, textarea { font: inherit; color: inherit; }
    the name comes out. Its type is sized by the window's height, so every screen fills in about the
    same time. The hero's entrance waits for it. Without scripts it never shows. */
 .intro { display: none; }
-html.js .intro { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(18px, 3vw, 40px) clamp(18px, 4vw, 64px); overflow: hidden; background: #000; font: 400 clamp(.82rem, 1.9vh, 1.08rem)/2.05 var(--mono); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 1.1s var(--ease), visibility 0s linear 1.1s; }
+html.js .intro { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(18px, 3vw, 40px) clamp(18px, 4vw, 64px); overflow: hidden; background: #000; font: 400 clamp(.82rem, 1.9vh, 1.08rem)/2.05 var(--mono); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .35s ease, visibility 0s linear .35s; }
 html.intro-on .intro { opacity: 1; visibility: visible; pointer-events: auto; transition: none; }
 html.intro-skip .intro { transition: none; }
 html.intro-on body { overflow: hidden; }
@@ -580,63 +555,30 @@ html.intro-on .hero, html.intro-on .hero *, html.intro-on .nav * { animation-pla
 .intro__line.is-stamped .intro__tag { visibility: visible; }
 .intro__tag--blocked { background: var(--ink); color: #000; }
 .intro__tag--held { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-.intro.is-ending .intro__line { opacity: .25; }
+/* The handoff: the lines go one after another, top to bottom, on a black that stays; only then is the
+   screen lifted (black on black, so quickly) and the name comes in. */
+.intro.is-ending .intro__line { opacity: 0; transition: opacity .55s ease calc(var(--i, 0) * 22ms); }
 @media (max-width: 560px) { .intro__line { grid-template-columns: 4ch minmax(0, 1fr) 9ch; } .intro__who { display: none; } }
 
 /* What a protected session is: the lead, then the three answers YOLO gives, each with an example. */
 .session__lead { max-width: 62ch; margin-top: var(--s5); font-size: clamp(1.05rem, 1.4vw, 1.25rem); line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
-.outcomes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); margin: clamp(32px, 4vw, 48px) 0 clamp(40px, 5vw, 64px); padding: 0; list-style: none; }
-.outcomes li { display: grid; align-content: start; justify-items: start; gap: var(--s3); padding: var(--s5); border: 1px solid var(--line-2); border-radius: var(--r-l); background: var(--bg-2); }
+/* The three answers as rows of one list, a hairline between, no boxes: answer, title, sentence,
+   example, as the features below are. */
+.outcomes { margin: clamp(36px, 4.5vw, 56px) 0 clamp(48px, 6vw, 80px); padding: 0; list-style: none; border-bottom: 1px solid var(--line-2); }
+.outcomes li { display: grid; grid-template-columns: 7.5rem minmax(0, 14rem) minmax(0, 1fr) minmax(0, 13rem); align-items: baseline; gap: var(--s2) clamp(20px, 3vw, 40px); padding-block: clamp(18px, 2.2vw, 26px); border-top: 1px solid var(--line-2); }
+.outcomes li > .outcome { justify-self: start; }
 .outcomes h3 { font-size: 1.125rem; font-weight: 500; letter-spacing: -.01em; }
 .outcomes p { color: var(--ink-2); font-size: .9375rem; line-height: 1.5; }
 .outcomes p code { font: 400 .875em var(--mono); color: var(--ink); }
-.outcomes li > code { margin-top: var(--s2); padding: 4px 8px; border-radius: var(--r-s); background: var(--bg-5); font: 400 .8125rem/1.4 var(--mono); color: var(--ink); }
+.outcomes li > code { justify-self: start; color: var(--ink-3); font: 400 .8125rem/1.5 var(--mono); }
 .outcome { padding: 3px 10px; border-radius: 999px; font: 500 .75rem/1.4 var(--mono); letter-spacing: .02em; }
 .outcome--allowed { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink-3); }
 .outcome--blocked { background: var(--ink); color: #000; }
 .outcome--needs { color: var(--ink); outline: 1px dashed var(--ink); outline-offset: -1px; }
 .section-title--more { margin-top: clamp(80px, 10vw, 140px); margin-bottom: clamp(8px, 1.5vw, 16px); font-size: clamp(1.75rem, 3.6vw, 3rem); }
-@media (max-width: 760px) { .outcomes { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 980px) { .outcomes li { grid-template-columns: 7.5rem minmax(0, 1fr); } .outcomes li > :not(.outcome) { grid-column: 2; } }
+@media (max-width: 600px) { .outcomes li { grid-template-columns: minmax(0, 1fr); } .outcomes li > :not(.outcome) { grid-column: 1; } }
 
-/* The session window (a proposal, 2026-12-11): one session's four steps, each a request and YOLO's
-   answer with its reason, the last the review of what changed. With motion, the script shows them
-   one after another while the window is in view (data-playing); without, all four stand. */
-.flow { margin: 0; }
-.flow__window { overflow: hidden; border: 1px solid var(--line-2); border-radius: var(--r-l); background: var(--bg-2); }
-.flow__bar { display: flex; align-items: center; gap: var(--s4); padding: 12px var(--s5); border-bottom: 1px solid var(--line-2); background: var(--bg-3); color: var(--ink-3); font: 400 .8125rem/1.4 var(--mono); }
-.flow__dots { display: inline-flex; gap: 6px; }
-.flow__dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line-3); }
-.flow__title { flex: 1; min-width: 0; overflow: hidden; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
-.flow__on { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); white-space: nowrap; }
-.flow__led { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
-.flow__rows { margin: 0; padding: var(--s2) 0; list-style: none; }
-.flow__row { display: grid; grid-template-columns: 6ch minmax(0, 14rem) 7.5rem minmax(0, 1fr); align-items: center; gap: var(--s3) var(--s5); padding: var(--s5); border-top: 1px solid var(--line); }
-.flow__row:first-child { border-top: 0; }
-.flow__who { color: var(--ink-3); font: 400 .8125rem/1.4 var(--mono); }
-.flow__ask { justify-self: start; max-width: 100%; overflow: hidden; padding: 5px 10px; border-radius: var(--r-s); background: var(--bg-5); color: var(--ink); font: 400 .875rem/1.4 var(--mono); text-overflow: ellipsis; white-space: nowrap; }
-.flow__ask--plain { padding-inline: 0; background: none; font: 500 .9375rem/1.4 var(--sans); }
-.flow__answer { display: flex; }
-.flow__why { color: var(--ink-2); font-size: .9375rem; line-height: 1.5; }
-.flow__buttons { display: inline-flex; gap: 6px; margin-left: var(--s2); vertical-align: 1px; }
-.flow__btn { padding: 1px 10px; border: 1px solid var(--line-3); border-radius: 6px; color: var(--ink); font-size: .8125rem; }
-.flow__btn--yes { border-color: var(--ink); background: var(--ink); color: #000; }
-.flow__count { color: var(--ink); font: 500 .8125rem/1.4 var(--mono); }
-.flow__row--report .flow__why { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); }
-.flow__file { display: inline-flex; align-items: center; gap: var(--s2); }
-.flow__file code { color: var(--ink); font: 400 .8125rem/1.4 var(--mono); }
-.flow__undo { padding: 1px 8px; border: 1px solid var(--line-3); border-radius: 6px; color: var(--ink); font-size: .75rem; }
-.flow__caption { max-width: 72ch; margin-top: var(--s3); color: var(--ink-3); font-size: .875rem; line-height: 1.5; }
-@media (max-width: 860px) {
-  .flow__row { grid-template-columns: auto minmax(0, 1fr); }
-  .flow__answer, .flow__why { grid-column: 1 / -1; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  html.js .flow[data-playing] .flow__row { opacity: 0; transition: opacity .6s var(--ease), background-color .6s ease; }
-  html.js .flow[data-playing] .flow__answer, html.js .flow[data-playing] .flow__why { opacity: 0; transform: translateY(4px); transition: opacity .5s var(--ease), transform .5s var(--ease); }
-  html.js .flow[data-playing] .flow__row.is-shown { opacity: 1; }
-  html.js .flow[data-playing] .flow__row.is-shown .flow__answer, html.js .flow[data-playing] .flow__row.is-shown .flow__why { opacity: 1; transform: none; transition-delay: .7s; }
-  html.js .flow[data-playing] .flow__row.is-current { background: var(--bg-3); }
-}
 .join__input {
   flex: 1 1 auto; min-width: 0; width: 100%; height: 52px; padding: 0 var(--s4);
   border: 1px solid var(--field); border-radius: var(--r-s);
@@ -913,24 +855,22 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole session"; position: fixed; left: var(--s4); top: var(--s4); z-index: 10; padding: var(--s3) var(--s4); border-radius: var(--r-s); background: var(--ink); color: var(--bg); }
 
 /* Product features and their examples. */
-.features {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--gap); margin-top: clamp(24px, 3vw, 40px);
-}
+/* The features as rows of one list, as the answers are: label and title on the left, the sentence and
+   its example on the right, a hairline between rows, no boxes. */
+.features { margin-top: clamp(24px, 3vw, 40px); border-bottom: 1px solid var(--line-2); }
 .feature {
-  display: flex; flex-direction: column; align-items: flex-start;
-  padding: clamp(20px, 3vw, 36px); border: 1px solid var(--line-2);
-  border-radius: var(--r-l); background: var(--bg-2);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: auto auto 1fr;
+  column-gap: clamp(24px, 5vw, 80px); padding-block: clamp(28px, 3.6vw, 48px); border-top: 1px solid var(--line-2);
 }
-.feature__label { color: var(--peach); font: 400 .8125rem/1.4 var(--mono); }
+.feature__label { grid-column: 1; grid-row: 1; color: var(--ink-3); font: 400 .8125rem/1.4 var(--mono); }
 .feature h2 {
-  margin-block: var(--s3) var(--s3); max-width: 17em;
-  font-size: clamp(1.4rem, 2.4vw, 2rem); line-height: 1.1; letter-spacing: -.03em;
+  grid-column: 1; grid-row: 2 / 4; align-self: start; margin: var(--s3) 0 0; max-width: 14em;
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem); line-height: 1.1; letter-spacing: -.03em;
 }
-.feature__text { max-width: 46ch; margin-bottom: var(--s5); color: var(--ink-2); font-size: .9375rem; line-height: 1.5; }
+.feature__text { grid-column: 2; grid-row: 1 / 3; max-width: 52ch; margin: 0; color: var(--ink-2); font-size: 1rem; line-height: 1.55; }
 .budget-example, .scan-example, .undo-example, .phone-example {
-  margin-top: auto; width: 100%; border-top: 1px solid var(--line-2);
-  padding-top: var(--s4); font-size: .9375rem;
+  grid-column: 2; grid-row: 3; align-self: start; width: 100%; max-width: 30rem;
+  margin-top: var(--s5); font-size: .9375rem;
 }
 .budget-example div, .undo-example div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s3); }
 .budget-example div + div, .undo-example div + div { margin-top: var(--s2); }
@@ -940,12 +880,14 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 .scan-example h3 span { display: inline-grid; place-items: center; width: 1.15em; height: 1.15em; border: 1px solid; border-radius: 50%; font-size: .84em; line-height: 1; }
 .scan-example p { margin-block: var(--s2); color: var(--ink-2); }
 .scan-example a { font-size: .875rem; }
-.phone-example { margin: auto 0 0; color: var(--ink-2); }
+.phone-example { margin-inline: 0; color: var(--ink-2); } /* a figure: no default side margins */
 .phone-example figcaption { font: 400 .8125rem/1.4 var(--mono); }
 .phone-example p { margin-top: var(--s2); }
 .phone-example p:first-of-type { color: var(--ink); }
 @media (max-width: 720px) {
-  .features { grid-template-columns: minmax(0, 1fr); gap: var(--s4); margin-top: var(--s5); }
+  .feature { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .feature__label, .feature h2, .feature__text, .budget-example, .scan-example, .undo-example, .phone-example { grid-column: 1; grid-row: auto; }
+  .feature h2 { margin-bottom: var(--s3); }
 }
 
 /* ---------- the closing card ---------- */
@@ -1058,6 +1000,10 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   html.js .value { animation: rise .8s var(--ease) .45s backwards; }
   html.js .hero .signup { animation: rise .8s var(--ease) .52s backwards; }
   html.js .hero .facts { animation: rise .8s var(--ease) .59s backwards; }
+  /* The name comes in from a soft blur; its brackets move once it is in (the script waits). */
+  html.js .wordmark { animation: mark-in 1.2s var(--ease) backwards; }
+  html.js .hero .signup { animation-delay: .75s; }
+  html.js .hero .facts { animation-delay: .85s; }
   html.js .stage { animation: rise-far .9s var(--ease) .5s backwards; }
 
   /* -- further down, each part arrives once, as it comes into view (the script marks it with .in) -- */
@@ -1082,6 +1028,10 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   .wordmark.can-morph.in .wordmark__word { transition: transform var(--morph-duration) cubic-bezier(.42, 0, .32, 1); }
   .wordmark.can-morph.in .wordmark__os { transition: stroke var(--morph-duration) ease-in-out; }
   .wordmark.can-morph.in .wordmark__prefix { transform: translateX(16px) scale(.82); transition: transform .72s ease-in-out, opacity .62s ease-in-out; }
+  /* The opening pose (the mark, then the word shifted right) is centred too; the frame glides to the
+     finished word's centre while the brackets move. */
+  .wordmark.can-morph:not(.in) svg { transform: translate(1.3%, -2.7%); }
+  .wordmark.can-morph.in svg { transition: transform var(--morph-duration) cubic-bezier(.42, 0, .32, 1); }
 
   /* -- joining: the mark is there at once, shut, and springs open -- */
   .state--done .mk__l { animation: shut-l .7s var(--spring) .08s backwards; }
@@ -1149,10 +1099,31 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 @keyframes shut-r { from { transform: translateX(-2.5px); } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes mark-in { from { opacity: 0; filter: blur(12px); transform: scale(.985); } }
 @keyframes rise-far { from { opacity: 0; transform: translateY(28px); } }
 
 /* each event: hidden until its moment, then held until the loop resets */
-
+@keyframes at-04 { 0%, 4% { opacity: 0; transform: translateY(5px); animation-timing-function: cubic-bezier(.2, .7, .2, 1); } 5.75%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes ty-04 { 0%, 3.99% { opacity: 0; clip-path: inset(-2px 100% -2px 0); } 4% { opacity: 1; clip-path: inset(-2px 100% -2px 0); animation-timing-function: steps(18, end); } 5.6%, 95% { opacity: 1; clip-path: inset(-2px -12px -2px 0); } 98%, 100% { opacity: 0; clip-path: inset(-2px -12px -2px 0); } }
+@keyframes at-10 { 0%, 10% { opacity: 0; transform: translateY(5px); animation-timing-function: cubic-bezier(.2, .7, .2, 1); } 11.75%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes on-10 { 0%, 9.99% { opacity: 0; } 10%, 100% { opacity: 1; } }
+@keyframes ty-20 { 0%, 19.99% { opacity: 0; clip-path: inset(-2px 100% -2px 0); } 20% { opacity: 1; clip-path: inset(-2px 100% -2px 0); animation-timing-function: steps(18, end); } 21.6%, 95% { opacity: 1; clip-path: inset(-2px -12px -2px 0); } 98%, 100% { opacity: 0; clip-path: inset(-2px -12px -2px 0); } }
+@keyframes at-26 { 0%, 26% { opacity: 0; transform: translateY(5px); animation-timing-function: cubic-bezier(.2, .7, .2, 1); } 27.75%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes sl-26 { 0%, 26% { opacity: 0; transform: translateX(12px); animation-timing-function: cubic-bezier(.3, 1, .3, 1); } 27.1%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes ty-36 { 0%, 35.99% { opacity: 0; clip-path: inset(-2px 100% -2px 0); } 36% { opacity: 1; clip-path: inset(-2px 100% -2px 0); animation-timing-function: steps(18, end); } 37.6%, 95% { opacity: 1; clip-path: inset(-2px -12px -2px 0); } 98%, 100% { opacity: 0; clip-path: inset(-2px -12px -2px 0); } }
+@keyframes at-41 { 0%, 41% { opacity: 0; transform: translateY(5px); animation-timing-function: cubic-bezier(.2, .7, .2, 1); } 42.75%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes bb-46 { 0%, 46% { opacity: 0; transform: translateY(6px) scale(.96); animation-timing-function: cubic-bezier(.2, .7, .2, 1); } 47.75%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes ty-51 { 0%, 50.99% { opacity: 0; clip-path: inset(-2px 100% -2px 0); } 51% { opacity: 1; clip-path: inset(-2px 100% -2px 0); animation-timing-function: steps(18, end); } 52.6%, 95% { opacity: 1; clip-path: inset(-2px -12px -2px 0); } 98%, 100% { opacity: 0; clip-path: inset(-2px -12px -2px 0); } }
+@keyframes at-55 { 0%, 55% { opacity: 0; transform: translateY(5px); animation-timing-function: cubic-bezier(.2, .7, .2, 1); } 56.75%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes bb-60 { 0%, 60% { opacity: 0; transform: translateY(6px) scale(.96); animation-timing-function: cubic-bezier(.2, .7, .2, 1); } 61.75%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes ty-66 { 0%, 65.99% { opacity: 0; clip-path: inset(-2px 100% -2px 0); } 66% { opacity: 1; clip-path: inset(-2px 100% -2px 0); animation-timing-function: steps(18, end); } 67.6%, 95% { opacity: 1; clip-path: inset(-2px -12px -2px 0); } 98%, 100% { opacity: 0; clip-path: inset(-2px -12px -2px 0); } }
+@keyframes ty-69 { 0%, 68.99% { opacity: 0; clip-path: inset(-2px 100% -2px 0); } 69% { opacity: 1; clip-path: inset(-2px 100% -2px 0); animation-timing-function: steps(18, end); } 70.6%, 95% { opacity: 1; clip-path: inset(-2px -12px -2px 0); } 98%, 100% { opacity: 0; clip-path: inset(-2px -12px -2px 0); } }
+@keyframes at-72 { 0%, 72% { opacity: 0; transform: translateY(5px); animation-timing-function: cubic-bezier(.2, .7, .2, 1); } 73.75%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes at-76 { 0%, 76% { opacity: 0; transform: translateY(5px); animation-timing-function: cubic-bezier(.2, .7, .2, 1); } 77.75%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes at-78 { 0%, 78% { opacity: 0; transform: translateY(5px); animation-timing-function: cubic-bezier(.2, .7, .2, 1); } 79.75%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes at-81 { 0%, 81% { opacity: 0; transform: translateY(5px); animation-timing-function: cubic-bezier(.2, .7, .2, 1); } 82.75%, 95% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: none; } }
+@keyframes clamp-26 { 0%, 22.6% { opacity: 0; transform: translateX(calc(var(--d) * 6px)); animation-timing-function: cubic-bezier(.2, .7, .2, 1); } 24.2%, 25.4% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.6, 0, .9, .4); } 26% { opacity: 1; transform: translateX(calc(var(--d) * -4px)); } 27.8%, 100% { opacity: 0; transform: translateX(calc(var(--d) * -4px)); } }
+@keyframes free-72 { 0%, 69.4% { opacity: 0; transform: translateX(calc(var(--d) * 6px)); animation-timing-function: cubic-bezier(.2, .7, .2, 1); } 71%, 72% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.2, .7, .2, 1); } 74.2%, 100% { opacity: 0; transform: translateX(calc(var(--d) * 9px)); } }
 /* the light: on YOLO's own words while their caption is the current one, then it moves on */
 @keyframes heat-1 { 0%, 20% { color: var(--peach); } 23%, 100% { color: var(--peach-2); } }
 @keyframes heat-2 { 0%, 36% { color: var(--peach); } 39%, 100% { color: var(--peach-2); } }
@@ -1328,6 +1299,10 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
       <symbol id="i-out" viewBox="0 0 10 10"><path d="M2 8 8 2M3.5 2H8v4.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-check" viewBox="0 0 10 10"><path d="M2 5.3 4.2 7.5 8.2 2.8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 10 10"><path d="M3 1.5v7M7 1.5v7" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></symbol>
+      <symbol id="i-next" viewBox="0 0 14 14"><path d="M2.5 7h8.5M7.5 3.5 11 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-block" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3.2 10.8 10.8 3.2" stroke="currentColor" stroke-width="1.3"/></symbol>
     </defs>
   </svg>
 
@@ -1410,42 +1385,118 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
           <li class="rv" style="--i:1"><span class="outcome outcome--blocked">Blocked</span><h3>Keep credentials out of reach</h3><p>In supported sessions, reads of <code>.env</code>, SSH keys and cloud credentials are refused and recorded.</p><code>cat ~/.ssh/id_ed25519</code></li>
           <li class="rv" style="--i:2"><span class="outcome outcome--needs">Needs you</span><h3>Hold risky moves for you</h3><p>A force push can overwrite shared history, so it waits until you decide.</p><code>git push --force</code></li>
         </ul>
-        <figure class="flow" data-flow>
-          <div class="flow__window">
-            <div class="flow__bar" aria-hidden="true">
-              <span class="flow__dots"><i></i><i></i><i></i></span>
-              <span class="flow__title">payments-api · protected session</span>
-              <span class="flow__on"><span class="flow__led"></span>YOLO on</span>
+        <div class="demo" role="group" aria-label="What YOLO does, as an illustration">
+
+          <div class="stage" role="img" aria-label="An illustration of one session while the developer is away. A coding agent asks to run npm test and YOLO approves it. The agent asks to read .env and YOLO blocks it. The turn finishes, YOLO sends the result to a planning chat and brings the next prompt back to the same Claude chat. The agent then asks to force-push, and YOLO leaves that for the developer. Two hours later the developer is back: YOLO lists the two files the agent edited, each with an Undo button.">
+            <div class="menubar" aria-hidden="true">
+              <div class="mb-left"><b>Claude</b><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span></div>
+              <div class="mb-right">
+                <span class="mb-yolo"><svg class="mk" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mk__l" d="M9.5 5.5 3 12l6.5 6.5"/><path class="mk__r" d="M14.5 5.5 21 12l-6.5 6.5"/></svg></span>
+                <svg class="mb-wifi" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.5 5.2a9.3 9.3 0 0 1 13 0M3.9 7.8a5.9 5.9 0 0 1 8.2 0M6.2 10.3a2.6 2.6 0 0 1 3.6 0"/></svg>
+                <svg class="mb-batt" viewBox="0 0 26 14" fill="none"><rect x=".750" y="2.25" width="21.5" height="9.5" rx="2.75" stroke="currentColor" stroke-width="1.1" opacity=".55"/><rect x="2.5" y="4" width="14" height="6" rx="1.3" fill="currentColor"/><path d="M24 5.3v3.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".55"/></svg>
+                <svg class="mb-cc" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.15" y="1.65" width="13.7" height="4.2" rx="2.1"/><rect x="1.15" y="8.15" width="13.7" height="4.2" rx="2.1"/><circle cx="11.8" cy="3.75" r=".900" fill="currentColor"/><circle cx="4.2" cy="10.25" r=".900" fill="currentColor"/></svg>
+                <span class="mb-clock"><i class="ck ck-1">Tue 2:07 PM</i><i class="ck ck-2">Tue 2:19 PM</i><i class="ck ck-3">Tue 2:48 PM</i><i class="ck ck-4">Tue 4:31 PM</i></span>
+              </div>
             </div>
-            <ol class="flow__rows">
-              <li class="flow__row">
-                <span class="flow__who">Agent</span>
-                <code class="flow__ask">npm test</code>
-                <span class="flow__answer"><span class="outcome outcome--allowed">Allowed</span></span>
-                <span class="flow__why">Routine approvals are on for this project, so the tests run.</span>
-              </li>
-              <li class="flow__row">
-                <span class="flow__who">Agent</span>
-                <code class="flow__ask">cat .env</code>
-                <span class="flow__answer"><span class="outcome outcome--blocked">Blocked</span></span>
-                <span class="flow__why">A credential file: the read is refused and recorded.</span>
-              </li>
-              <li class="flow__row">
-                <span class="flow__who">Agent</span>
-                <code class="flow__ask">git push --force</code>
-                <span class="flow__answer"><span class="outcome outcome--needs">Needs you</span></span>
-                <span class="flow__why">It can overwrite shared history, so it waits for your decision. <span class="flow__buttons" aria-hidden="true"><span class="flow__btn">Deny</span><span class="flow__btn flow__btn--yes">Allow</span></span></span>
-              </li>
-              <li class="flow__row flow__row--report">
-                <span class="flow__who">You</span>
-                <span class="flow__ask flow__ask--plain">Review the session</span>
-                <span class="flow__answer"><span class="flow__count">2 files edited</span></span>
-                <span class="flow__why"><span class="flow__file"><code>src/webhook.ts</code><span class="flow__undo">Undo</span></span><span class="flow__file"><code>test/webhook.ts</code><span class="flow__undo">Undo</span></span></span>
-              </li>
-            </ol>
+
+            <div class="desk" aria-hidden="true">
+              <div class="win">
+                <div class="win__bar"><span class="win__dots"><i></i><i></i><i></i></span><span class="win__title">Claude</span><span class="win__role"><i class="busy"></i>Worker</span></div>
+                <div class="win__body">
+                  <div class="win__side">
+                    <p class="side__label">Code</p>
+                    <p class="side__item is-active">payments-api</p>
+                    <p class="side__item">docs-site</p>
+                    <p class="side__item">mobile-app</p>
+                  </div>
+                  <div class="win__main">
+                    <div class="chat">
+                      <p class="msg">Add retries to the payment webhook</p>
+                      <p class="tool tool--first"><b>Read</b><span>src/webhook.ts</span></p>
+                      <p class="tool ev s1" style="--at:ty-04"><b>Run</b><span>npm test</span></p>
+                      <p class="ask ev s1" style="--at:at-04">
+                        <span>Allow this command?</span>
+                        <span class="ask__btns"><i>Deny</i><i>Allow</i></span>
+                        <span class="ask__done ev s1 y1" style="--at:on-10"><span class="okd"><svg class="mk" viewBox="1.5 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__l" d="M9.5 5.5 3 12l6.5 6.5"/></svg><span class="okd__t"><span class="okd__x">Allowed by YOLO</span><span class="okd__s"><svg class="mk" viewBox="13 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__r" d="M14.5 5.5 21 12l-6.5 6.5"/></svg></span></span></span></span>
+                      </p>
+                      <p class="tool ev s2" style="--at:ty-20"><b>Read</b><span class="env">.env<i class="y2"></i><span class="cl cl--l" style="--cl:clamp-26"><svg class="mk" viewBox="1.5 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__l" d="M9.5 5.5 3 12l6.5 6.5"/></svg></span><span class="cl cl--r" style="--cl:clamp-26"><svg class="mk" viewBox="13 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__r" d="M14.5 5.5 21 12l-6.5 6.5"/></svg></span></span><span class="hit ev s2 y2" style="--at:sl-26"><b>Blocked by YOLO</b></span></p>
+                      <p class="tool ev s3" style="--at:ty-36"><b>Edit</b><span>src/webhook.ts</span><span class="note">+18 −4</span></p>
+                      <p class="turn ev s3" style="--at:at-41">Turn finished</p>
+                      <p class="msg ev s3" style="--at:bb-60">Add tests for the retry path<small class="y3">ChatGPT → this Claude chat</small></p>
+                      <p class="tool ev s3" style="--at:ty-66"><b>Edit</b><span>test/webhook.ts</span><span class="note">+42</span></p>
+                      <p class="tool ev s4" style="--at:ty-69"><b>Run</b><span class="held"><span class="held__t">git push --force</span><span class="cl cl--l" style="--cl:free-72"><svg class="mk" viewBox="1.5 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__l" d="M9.5 5.5 3 12l6.5 6.5"/></svg></span><span class="cl cl--r" style="--cl:free-72"><svg class="mk" viewBox="13 4 9.5 16" aria-hidden="true" focusable="false"><path class="mk__r" d="M14.5 5.5 21 12l-6.5 6.5"/></svg></span></span><span class="wait ev s4" style="--at:at-72">Needs you</span></p>
+                    </div>
+                    <div class="composer"><span>Reply to Claude</span><em>This computer</em><i><svg><use href="#i-next"/></svg></i></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="desk__side">
+                <div class="pop">
+                  <div class="pop__head">
+                    <svg class="mk" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mk__l" d="M9.5 5.5 3 12l6.5 6.5"/><path class="mk__r" d="M14.5 5.5 21 12l-6.5 6.5"/></svg>
+                    <span class="pop__name">yolo</span>
+                    <span class="pop__mode">On</span>
+                    <span class="sw"></span>
+                  </div>
+                  <div class="pop__body">
+                    <p class="pop__title">Session permissions</p>
+                    <p class="pop__sub">payments-api</p>
+                    <ul class="pop__rows">
+                      <li class="pop__idle">Watching this session</li>
+                      <li class="ev s1 y1 p1" style="--at:at-10"><svg><use href="#i-check"/></svg><code>Run npm test</code><span class="st">Approved</span></li>
+                      <li class="is-blocked ev s2 y2 p2" style="--at:at-26"><svg><use href="#i-block"/></svg><code>Read .env</code><span class="tag"><b>Blocked</b></span></li>
+                      <li class="ev s3 y3 p3" style="--at:at-55"><svg><use href="#i-next"/></svg><code>Next prompt</code><span class="st">From ChatGPT</span></li>
+                      <li class="ev s4 p4" style="--at:at-72"><svg><use href="#i-pause"/></svg><code>Run git push --force</code><span class="st is-wait">Needs you</span></li>
+                    </ul>
+                    <ul class="pop__files">
+                      <li class="pop__label ev s4" style="--at:at-76">Files touched</li>
+                      <li class="ev s4 p5" style="--at:at-78"><code>src/webhook.ts</code><span class="delta">+18 −4</span><span class="undo u1">Undo</span></li>
+                      <li class="ev s4 p6" style="--at:at-81"><code>test/webhook.ts</code><span class="delta">+42</span><span class="undo u2">Undo</span></li>
+                    </ul>
+                  </div>
+                  <div class="pop__foot">
+                    <span>Planner</span>
+                    <b>ChatGPT</b>
+                  </div>
+                </div>
+
+                <div class="plan">
+                  <div class="win__bar"><span class="win__dots"><i></i><i></i><i></i></span><span class="win__title">ChatGPT in Chrome</span><span class="win__role"><i class="busy"></i>Planner</span></div>
+                  <div class="plan__body">
+                    <p class="plan__in ev s3" style="--at:bb-46"><small class="y3">From Claude · payments-api</small>Retries added to the payment webhook.</p>
+                    <p class="plan__out ev s3" style="--at:ty-51">Next: add tests for the retry path.</p>
+                  </div>
+                  <p class="plan__box"><span>Ask anything</span><i><svg><use href="#i-next"/></svg></i></p>
+                </div>
+              </div>
+            </div>
           </div>
-          <figcaption class="flow__caption">An illustration of one session. Each request your agent makes is answered before it runs; at the end you see every file it changed and can undo an edit.</figcaption>
-        </figure>
+
+          <div class="demo__steps" data-rv>
+            <input class="demo__auto" type="radio" name="demo" id="demo-auto" checked aria-label="Whole session">
+            <div class="dstep dstep--1" style="--i:0">
+              <input class="demo__r" type="radio" name="demo" id="demo-1" aria-label="Approvals: show a routine command being approved">
+              <label class="dstep__body" for="demo-1"><i>Approvals</i><b>Run the project tests.</b><span>With routine approvals on, YOLO lets Claude run npm test in this project.</span></label>
+              <label class="dstep__off" for="demo-auto"></label>
+            </div>
+            <div class="dstep dstep--2" style="--i:1">
+              <input class="demo__r" type="radio" name="demo" id="demo-2" aria-label="Key protection: show a blocked credential read">
+              <label class="dstep__body" for="demo-2"><i>Key protection</i><b>Block the credential read.</b><span>Claude asks to open .env. YOLO blocks it and records the request. In supported sessions it also protects SSH keys and cloud credentials.</span></label>
+              <label class="dstep__off" for="demo-auto"></label>
+            </div>
+            <div class="dstep dstep--3" style="--i:2">
+              <input class="demo__r" type="radio" name="demo" id="demo-3" aria-label="Chat handoff: follow a result out and the next prompt back">
+              <label class="dstep__body" for="demo-3"><i>Chat handoff</i><b>Keep the work in one chat.</b><span>The planner suggests a retry test. YOLO returns that prompt to the Claude chat you paired. You choose which chats can exchange replies.</span></label>
+              <label class="dstep__off" for="demo-auto"></label>
+            </div>
+            <div class="dstep dstep--4" style="--i:3">
+              <input class="demo__r" type="radio" name="demo" id="demo-4" aria-label="Review and Undo: show the two edited files">
+              <label class="dstep__body" for="demo-4"><i>Review and Undo</i><b>Review what changed.</b><span>Inspect the two files Claude edited. Undo an edit if the file still matches the version YOLO recorded.</span></label>
+              <label class="dstep__off" for="demo-auto"></label>
+            </div>
+          </div>
+        </div>
 
         <h2 class="section-title section-title--more" id="more-heading">More ways to stay in control</h2>
         <div class="features" data-rv>

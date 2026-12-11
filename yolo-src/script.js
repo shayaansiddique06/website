@@ -32,6 +32,7 @@
       var ask = ASKS[n % ASKS.length];
       var row = d.createElement("div");
       row.className = "intro__line";
+      row.style.setProperty("--i", String(Math.min(n, 30)));
       row.innerHTML = '<span class="intro__who">agent</span><span class="intro__verb"></span><span class="intro__path"></span>' +
         (ask[2] ? '<span class="intro__tag intro__tag--held">Needs you</span>' : '<span class="intro__tag intro__tag--blocked">Blocked</span>');
       row.children[1].textContent = ask[0];
@@ -42,8 +43,9 @@
       if (n < total) setTimeout(line, Math.max(150, 320 - n * 12));
       else setTimeout(function () {
         log.parentNode.classList.add("is-ending");
-        setTimeout(function () { endIntro(false); }, 800);
-      }, 900);
+        // Every line gone (.55 s each, 22 ms apart), then the screen lifts.
+        setTimeout(function () { endIntro(false); }, 600 + Math.min(n, 30) * 22);
+      }, 800);
     }
     line();
     // Any key, click, wheel or touch skips it.
@@ -86,34 +88,6 @@
   d.addEventListener("DOMContentLoaded", function () {
     var introLog = d.querySelector(".intro__log");
     if (introLog && root.classList.contains("intro-on")) runIntro(introLog); else endIntro(true);
-    // The session window: its four steps one after another (each request, then YOLO's answer), a rest
-    // with all four shown, then again; only while it is in view, and not with reduced motion.
-    var flow = d.querySelector("[data-flow]");
-    if (flow && window.matchMedia && window.matchMedia("(prefers-reduced-motion: no-preference)").matches) {
-      var flowRows = flow.querySelectorAll(".flow__row"), flowPos = 0, flowTimer = 0, flowSeen = !io;
-      flow.setAttribute("data-playing", "");
-      var flowPaint = function () {
-        var last = flowPos < flowRows.length ? flowPos : flowPos === flowRows.length ? flowRows.length - 1 : -1;
-        [].forEach.call(flowRows, function (row, i) {
-          row.classList.toggle("is-shown", i <= last);
-          row.classList.toggle("is-current", i === flowPos);
-        });
-      };
-      var flowRun = function () {
-        flowTimer = 0;
-        if (!flowSeen) return;
-        flowPaint();
-        var wait = flowPos < flowRows.length ? 2600 : flowPos === flowRows.length ? 4200 : 900;
-        flowPos = (flowPos + 1) % (flowRows.length + 2);
-        flowTimer = setTimeout(flowRun, wait);
-      };
-      if (io) {
-        new IntersectionObserver(function (entries) {
-          flowSeen = entries[entries.length - 1].isIntersecting;
-          if (flowSeen && !flowTimer) flowRun();
-        }, { threshold: .3 }).observe(flow);
-      } else flowRun();
-    }
     if (d.fonts && d.fonts.load) d.fonts.load('400 1em "IBM Plex Sans"').then(lit, lit); else lit();
     // These anchors are how a plain form post reports back when scripts are off. With scripts on
     // they mean nothing, so a copied link shows the page as usual.
@@ -206,11 +180,12 @@
       whenIntroDone(function () { requestAnimationFrame(function () {
         requestAnimationFrame(function () {
           if (!morph.isConnected) return;
-          // Keep the original lettering readable before the two o's turn into brackets.
+          // Keep the original lettering readable before the two o's turn into brackets; after the
+          // opening, wait for the name's own fade from the blur too.
           holdTimer = setTimeout(function () {
             mark.classList.add("in");
             morph.beginElement();
-          }, 480);
+          }, introOn ? 1100 : 480);
         });
       }); });
     }

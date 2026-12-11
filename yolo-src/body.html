@@ -76,42 +76,96 @@
           <li class="rv" style="--i:1"><span class="outcome outcome--blocked">Blocked</span><h3>Keep credentials out of reach</h3><p>In supported sessions, reads of <code>.env</code>, SSH keys and cloud credentials are refused and recorded.</p><code>cat ~/.ssh/id_ed25519</code></li>
           <li class="rv" style="--i:2"><span class="outcome outcome--needs">Needs you</span><h3>Hold risky moves for you</h3><p>A force push can overwrite shared history, so it waits until you decide.</p><code>git push --force</code></li>
         </ul>
-        <figure class="flow" data-flow>
-          <div class="flow__window">
-            <div class="flow__bar" aria-hidden="true">
-              <span class="flow__dots"><i></i><i></i><i></i></span>
-              <span class="flow__title">payments-api · protected session</span>
-              <span class="flow__on"><span class="flow__led"></span>YOLO on</span>
+        <div class="demo" role="group" aria-label="What YOLO does, as an illustration">
+
+          <div class="stage" role="img" aria-label="{{STAGE_LABEL}}">
+            <div class="menubar" aria-hidden="true">
+              <div class="mb-left"><b>Claude</b><span>File</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span></div>
+              <div class="mb-right">
+                <span class="mb-yolo">{{MARK}}</span>
+{{MB}}                <span class="mb-clock"><i class="ck ck-1">Tue 2:07 PM</i><i class="ck ck-2">Tue 2:19 PM</i><i class="ck ck-3">Tue 2:48 PM</i><i class="ck ck-4">Tue 4:31 PM</i></span>
+              </div>
             </div>
-            <ol class="flow__rows">
-              <li class="flow__row">
-                <span class="flow__who">Agent</span>
-                <code class="flow__ask">npm test</code>
-                <span class="flow__answer"><span class="outcome outcome--allowed">Allowed</span></span>
-                <span class="flow__why">Routine approvals are on for this project, so the tests run.</span>
-              </li>
-              <li class="flow__row">
-                <span class="flow__who">Agent</span>
-                <code class="flow__ask">cat .env</code>
-                <span class="flow__answer"><span class="outcome outcome--blocked">Blocked</span></span>
-                <span class="flow__why">A credential file: the read is refused and recorded.</span>
-              </li>
-              <li class="flow__row">
-                <span class="flow__who">Agent</span>
-                <code class="flow__ask">git push --force</code>
-                <span class="flow__answer"><span class="outcome outcome--needs">Needs you</span></span>
-                <span class="flow__why">It can overwrite shared history, so it waits for your decision. <span class="flow__buttons" aria-hidden="true"><span class="flow__btn">Deny</span><span class="flow__btn flow__btn--yes">Allow</span></span></span>
-              </li>
-              <li class="flow__row flow__row--report">
-                <span class="flow__who">You</span>
-                <span class="flow__ask flow__ask--plain">Review the session</span>
-                <span class="flow__answer"><span class="flow__count">2 files edited</span></span>
-                <span class="flow__why"><span class="flow__file"><code>src/webhook.ts</code><span class="flow__undo">Undo</span></span><span class="flow__file"><code>test/webhook.ts</code><span class="flow__undo">Undo</span></span></span>
-              </li>
-            </ol>
+
+            <div class="desk" aria-hidden="true">
+              <div class="win">
+                <div class="win__bar"><span class="win__dots"><i></i><i></i><i></i></span><span class="win__title">Claude</span><span class="win__role"><i class="busy"></i>Worker</span></div>
+                <div class="win__body">
+                  <div class="win__side">
+                    <p class="side__label">Code</p>
+                    <p class="side__item is-active">payments-api</p>
+                    <p class="side__item">docs-site</p>
+                    <p class="side__item">mobile-app</p>
+                  </div>
+                  <div class="win__main">
+                    <div class="chat">
+                      <p class="msg">Add retries to the payment webhook</p>
+                      <p class="tool tool--first"><b>Read</b><span>src/webhook.ts</span></p>
+                      <p class="tool ev s1" style="--at:ty-04"><b>Run</b><span>npm test</span></p>
+                      <p class="ask ev s1" style="--at:at-04">
+                        <span>Allow this command?</span>
+                        <span class="ask__btns"><i>Deny</i><i>Allow</i></span>
+                        <span class="ask__done ev s1 y1" style="--at:on-10"><span class="okd">{{MARK_L}}<span class="okd__t"><span class="okd__x">Allowed by YOLO</span><span class="okd__s">{{MARK_R}}</span></span></span></span>
+                      </p>
+                      <p class="tool ev s2" style="--at:ty-20"><b>Read</b><span class="env">.env<i class="y2"></i><span class="cl cl--l" style="--cl:clamp-26">{{MARK_L}}</span><span class="cl cl--r" style="--cl:clamp-26">{{MARK_R}}</span></span><span class="hit ev s2 y2" style="--at:sl-26"><b>Blocked by YOLO</b></span></p>
+                      <p class="tool ev s3" style="--at:ty-36"><b>Edit</b><span>src/webhook.ts</span><span class="note">+18 −4</span></p>
+                      <p class="turn ev s3" style="--at:at-41">Turn finished</p>
+                      <p class="msg ev s3" style="--at:bb-60">Add tests for the retry path<small class="y3">ChatGPT → this Claude chat</small></p>
+                      <p class="tool ev s3" style="--at:ty-66"><b>Edit</b><span>test/webhook.ts</span><span class="note">+42</span></p>
+                      <p class="tool ev s4" style="--at:ty-69"><b>Run</b><span class="held"><span class="held__t">git push --force</span><span class="cl cl--l" style="--cl:free-72">{{MARK_L}}</span><span class="cl cl--r" style="--cl:free-72">{{MARK_R}}</span></span><span class="wait ev s4" style="--at:at-72">Needs you</span></p>
+                    </div>
+                    <div class="composer"><span>Reply to Claude</span><em>This computer</em><i><svg><use href="#i-next"/></svg></i></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="desk__side">
+                <div class="pop">
+                  <div class="pop__head">
+                    {{MARK}}
+                    <span class="pop__name">yolo</span>
+                    <span class="pop__mode">On</span>
+                    <span class="sw"></span>
+                  </div>
+                  <div class="pop__body">
+                    <p class="pop__title">Session permissions</p>
+                    <p class="pop__sub">payments-api</p>
+                    <ul class="pop__rows">
+                      <li class="pop__idle">Watching this session</li>
+                      <li class="ev s1 y1 p1" style="--at:at-10"><svg><use href="#i-check"/></svg><code>Run npm test</code><span class="st">Approved</span></li>
+                      <li class="is-blocked ev s2 y2 p2" style="--at:at-26"><svg><use href="#i-block"/></svg><code>Read .env</code><span class="tag"><b>Blocked</b></span></li>
+                      <li class="ev s3 y3 p3" style="--at:at-55"><svg><use href="#i-next"/></svg><code>Next prompt</code><span class="st">From ChatGPT</span></li>
+                      <li class="ev s4 p4" style="--at:at-72"><svg><use href="#i-pause"/></svg><code>Run git push --force</code><span class="st is-wait">Needs you</span></li>
+                    </ul>
+                    <ul class="pop__files">
+                      <li class="pop__label ev s4" style="--at:at-76">Files touched</li>
+                      <li class="ev s4 p5" style="--at:at-78"><code>src/webhook.ts</code><span class="delta">+18 −4</span><span class="undo u1">Undo</span></li>
+                      <li class="ev s4 p6" style="--at:at-81"><code>test/webhook.ts</code><span class="delta">+42</span><span class="undo u2">Undo</span></li>
+                    </ul>
+                  </div>
+                  <div class="pop__foot">
+                    <span>Planner</span>
+                    <b>ChatGPT</b>
+                  </div>
+                </div>
+
+                <div class="plan">
+                  <div class="win__bar"><span class="win__dots"><i></i><i></i><i></i></span><span class="win__title">ChatGPT in Chrome</span><span class="win__role"><i class="busy"></i>Planner</span></div>
+                  <div class="plan__body">
+                    <p class="plan__in ev s3" style="--at:bb-46"><small class="y3">From Claude · payments-api</small>Retries added to the payment webhook.</p>
+                    <p class="plan__out ev s3" style="--at:ty-51">Next: add tests for the retry path.</p>
+                  </div>
+                  <p class="plan__box"><span>Ask anything</span><i><svg><use href="#i-next"/></svg></i></p>
+                </div>
+              </div>
+            </div>
           </div>
-          <figcaption class="flow__caption">An illustration of one session. Each request your agent makes is answered before it runs; at the end you see every file it changed and can undo an edit.</figcaption>
-        </figure>
+
+          <div class="demo__steps" data-rv>
+            <input class="demo__auto" type="radio" name="demo" id="demo-auto" checked aria-label="{{DEMO_OVERVIEW}}">
+{{STEPS}}
+          </div>
+        </div>
 
         <h2 class="section-title section-title--more" id="more-heading">More ways to stay in control</h2>
         <div class="features" data-rv>
