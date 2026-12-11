@@ -242,7 +242,7 @@ async function handle(req: Request): Promise<Response> {
   const plain = [
     ...rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`),
     "",
-    "Why this role",
+    "Why you",
     why,
     ...(extra ? ["", "Anything else", extra] : []),
     "",
@@ -250,7 +250,7 @@ async function handle(req: Request): Promise<Response> {
   ].join("\n");
   const html = `<table cellpadding="4" style="font:14px/1.5 sans-serif;border-collapse:collapse">${
     rows.filter(([, v]) => v).map(([k, v]) => `<tr><td style="color:#555;vertical-align:top">${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")
-  }</table><h3 style="font:600 15px sans-serif;margin:18px 0 6px">Why this role</h3><p style="font:14px/1.6 sans-serif;white-space:pre-wrap">${esc(why)}</p>${
+  }</table><h3 style="font:600 15px sans-serif;margin:18px 0 6px">Why you</h3><p style="font:14px/1.6 sans-serif;white-space:pre-wrap">${esc(why)}</p>${
     extra ? `<h3 style="font:600 15px sans-serif;margin:18px 0 6px">Anything else</h3><p style="font:14px/1.6 sans-serif;white-space:pre-wrap">${esc(extra)}</p>` : ""
   }<p style="font:13px sans-serif;color:#555">Resume attached: ${esc(file)}</p>`;
 

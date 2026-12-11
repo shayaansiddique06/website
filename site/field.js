@@ -1,13 +1,15 @@
 (() => {
-  // One graph across the hero: a flow of lines held between two walls. Each line is the graph of
-  //   y_k(x) = m(x) + h(x) · tanh(g_k(x)),
-  // where m and h are the middle and half-width of the safe region and g_k is any wandering
-  // function. Since |tanh u| < 1 for every u, no line can reach a wall, whatever g_k does: the
-  // bound is proved, not hoped for. Beyond each wall the side that may not be entered is marked
-  // with short hatching, as on an engineering drawing. The pointer parts the flow around itself;
-  // the lines are pushed toward the walls and crowd against them, and the wall darkens where it
-  // holds, but no line crosses. The graph is drawn from left to right, and the headline comes in
-  // once it has crossed the page.
+  // One graph across the hero: a calm flow of lines held between two walls. Every line is the
+  // graph of
+  //   y_k(x) = m(x) + h(x) · tanh(s_k · S(x) + W(x)),
+  // where m and h are the middle and half-width of the safe region, s_k spaces the lines evenly,
+  // S (always positive) lets the bundle widen and narrow, and W carries the whole bundle from one
+  // wall toward the other. Because every line uses the same S and W and tanh only increases, no
+  // two lines ever cross; because |tanh u| < 1 for every u, no line ever reaches a wall. Beyond
+  // each wall the side that may not be entered is marked with short hatching. The flow drifts
+  // slowly. The pointer opens a soft gap in it; the lines it moves crowd toward a wall, and the
+  // wall darkens where it holds them, but none crosses. The graph is drawn from left to right,
+  // and the headline comes in once it has crossed the page.
   const field = document.querySelector('.hero-field');
   const hero = field?.closest('.hero');
   const copy = hero?.querySelector('.hero__copy');
@@ -18,6 +20,7 @@
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const drawTime = 2800;
+  const drift = .00009; // radians of phase per millisecond: one slow cycle a minute or so
   const pointerDeadZone = 2.5;
   const pointer = { x: .5, y: .5, strength: 0 };
   const target = { x: .5, y: .5, strength: 0 };
@@ -26,31 +29,20 @@
   let previous = 0;
   let progress = reduced.matches ? 1 : 0;
   let start;
+  let phase = 0;
+  let inView = true;
 
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
   const TAU = Math.PI * 2;
 
-  // The safe region at t in [0, 1], as fractions of the hero's height: its middle, measured from
-  // the top, and its half-width. It fills most of the hero and sways a little.
-  const middle = t => .5 + .03 * Math.sin(TAU * .7 * t + .6);
-  const halfWidth = (t, narrow) => (narrow ? .39 : .405) + .03 * Math.cos(TAU * 1.15 * t + 2.1);
-
-  // The lines: one shared slow wave, so they flow together, and a small wave of each line's own.
-  // The numbers are fixed, so every visit draws the same graph.
-  const shared = t => .55 * Math.sin(TAU * .9 * t + .3) + .2 * Math.sin(TAU * 2.1 * t + 1.4);
-  function makeLines(count) {
-    return Array.from({ length: count }, (_, k) => {
-      const s = k * 2 / (count - 1) - 1;
-      return {
-        spread: 1.9 * s,
-        swell: .15 * Math.sin(k * .3),
-        f: 1.6 + .25 * ((k * .618) % 1),
-        p: k * 1.9,
-        dark: k % 5 === 2,
-      };
-    });
-  }
+  // The safe region at t in [0, 1], as fractions of the hero's height: its middle, from the top,
+  // and its half-width. It fills most of the hero and sways a little.
+  const middle = (t, p) => .5 + .025 * Math.sin(TAU * .6 * t + .6 + p * .5);
+  const halfWidth = (t, p, narrow) => (narrow ? .385 : .4) + .025 * Math.cos(TAU * 1.05 * t + 2.1 - p * .4);
+  // The bundle's spread and its sideways carry, shared by every line.
+  const spread = (t, p) => 1.55 + .3 * Math.sin(TAU * .75 * t + 2.2 + p * .7);
+  const carry = (t, p) => .62 * Math.sin(TAU * .52 * t + .4 + p) + .2 * Math.sin(TAU * 1.25 * t + 1.7 - p * .6);
 
   function resize() {
     const bounds = field.getBoundingClientRect();
@@ -69,11 +61,8 @@
     pen.lineJoin = 'round';
 
     const narrow = width < 600;
-    const samples = clamp(Math.ceil(width / 4), 160, 480);
-    const columns = Array.from({ length: samples + 1 }, (_, i) => {
-      const t = i / samples;
-      return { t, px: t * width, mid: middle(t) * height, half: halfWidth(t, narrow) * height, wave: shared(t) };
-    });
+    const samples = clamp(Math.ceil(width / 5), 140, 380);
+    const count = narrow ? 21 : 35;
     // Where the headline sits, so the lines can thin out behind it.
     let clear = null;
     if (headline) {
@@ -88,51 +77,58 @@
       }
     }
     layout = {
-      width, height, narrow, columns, clear,
-      lines: makeLines(narrow ? 17 : 29),
+      width, height, narrow, samples, clear,
+      lines: Array.from({ length: count }, (_, k) => ({ s: k * 2 / (count - 1) - 1, accent: k % 7 === 3 })),
       left: bounds.left + window.scrollX, top: bounds.top + window.scrollY,
     };
     draw();
   }
 
-  // A line's value before tanh at t, given the shared wave there.
-  const raw = (line, t, wave) =>
-    line.spread * (1 + line.swell * Math.sin(TAU * .5 * t)) + wave + .18 * Math.sin(TAU * line.f * t + line.p);
-
-  // Where a line is at a column, from -1 (one wall) to 1 (the other), never reaching either.
-  // The pointer parts the flow. Each line keeps to the side of the pointer it is on at the
-  // pointer's own x, and near the pointer it is moved away by sqrt(d² + gap²) − |d|, where d is
-  // its distance from the pointer: the full gap when it passes level with the pointer, almost
-  // nothing when it is far, and nothing once the gap has faded. The move is continuous, so no
-  // line jumps, and tanh maps the result back inside the walls.
-  function position(line, column, part) {
-    const g = raw(line, column.t, column.wave);
-    if (!part) return Math.tanh(g);
-    const gap = part.size * Math.exp(-(((column.t - pointer.x) / part.reach) ** 2));
-    if (gap < 1e-4) return Math.tanh(g);
-    const d = g - part.at;
-    return Math.tanh(g + line.side * (Math.sqrt(d * d + gap * gap) - Math.abs(d)));
+  function columnsAt(p) {
+    const { width, height, narrow, samples } = layout;
+    return Array.from({ length: samples + 1 }, (_, i) => {
+      const t = i / samples;
+      return {
+        t, px: t * width,
+        mid: middle(t, p) * height,
+        half: halfWidth(t, p, narrow) * height,
+        spread: spread(t, p),
+        carry: carry(t, p),
+      };
+    });
   }
 
-  function partFor() {
-    if (!pointer.strength || !layout) return null;
-    const { width, height, narrow } = layout;
-    const t = pointer.x;
-    const mid = middle(t) * height;
-    const half = halfWidth(t, narrow) * height;
-    const at = Math.atanh(clamp((pointer.y * height - mid) / half, -.96, .96));
-    const wave = shared(t);
-    for (const line of layout.lines) line.side = raw(line, t, wave) < at ? -1 : 1;
+  // The pointer's soft gap, in the tanh's own coordinate: each line is moved away from the
+  // pointer by sqrt(d² + gap²) − |d|, which is the full gap for a line level with the pointer,
+  // little for a line far from it, and never more than its distance to the line beside it, so
+  // the lines keep their order. Each line keeps to the side of the pointer it is on there.
+  function gapFor(columns) {
+    if (!pointer.strength) return null;
+    const { height } = layout;
+    const index = Math.round(pointer.x * (columns.length - 1));
+    const c = columns[index];
+    const at = Math.atanh(clamp((pointer.y * height - c.mid) / c.half, -.95, .95));
     return {
       at,
-      size: .5 * pointer.strength,
-      // About the same reach across as up and down, so the opening is round, not a slot.
-      reach: clamp(.075 * height / width * 1.6, .03, .1),
+      split: (at - c.carry) / c.spread,
+      size: .42 * pointer.strength,
+      reach: clamp(.07 * layout.height / layout.width * 1.6, .03, .09),
     };
   }
 
-  function strokeWall(sign, reach, from = 0, to = 1) {
-    const { columns } = layout;
+  function lineY(line, column, gap) {
+    let g = line.s * column.spread + column.carry;
+    if (gap) {
+      const size = gap.size * Math.exp(-(((column.t - pointer.x) / gap.reach) ** 2));
+      if (size > 1e-4) {
+        const d = g - gap.at;
+        g += (line.s < gap.split ? -1 : 1) * (Math.sqrt(d * d + size * size) - Math.abs(d));
+      }
+    }
+    return column.mid + column.half * Math.tanh(g);
+  }
+
+  function strokeWall(columns, sign, reach, from = 0, to = 1) {
     pen.beginPath();
     let first = true;
     for (const column of columns) {
@@ -146,47 +142,32 @@
 
   function draw() {
     if (!layout) return;
-    const { width, height, columns, lines, clear } = layout;
+    const { width, height, lines, clear } = layout;
+    const columns = columnsAt(phase);
+    const gap = gapFor(columns);
     pen.clearRect(0, 0, width, height);
     const reach = ease(progress) * width;
-    const part = partFor();
     pen.strokeStyle = '#000';
     pen.fillStyle = '#000';
 
-    // A faint axis through the middle, with ticks, as far as the graph has got.
-    const axis = height * .5;
-    pen.beginPath();
-    pen.moveTo(0, axis);
-    pen.lineTo(reach, axis);
-    for (let k = 1; k < 12; k++) {
-      const x = k / 12 * width;
-      if (x > reach) break;
-      const size = k % 3 === 0 ? 6 : 3.5;
-      pen.moveTo(x, axis - size);
-      pen.lineTo(x, axis + size);
-    }
-    pen.globalAlpha = .12;
-    pen.lineWidth = .8;
-    pen.stroke();
-
-    // The flow: a light pass, then every fifth line darker.
-    const heads = [];
-    for (const dark of [false, true]) {
+    // The flow: every line light, every seventh a little darker.
+    const tips = [];
+    for (const accent of [false, true]) {
       pen.beginPath();
       for (const line of lines) {
-        if (line.dark !== dark) continue;
+        if (line.accent !== accent) continue;
         let first = true;
         let last;
         for (const column of columns) {
           if (column.px > reach + .5) break;
-          const y = column.mid + column.half * position(line, column, part);
+          const y = lineY(line, column, gap);
           if (first) { pen.moveTo(column.px, y); first = false; } else pen.lineTo(column.px, y);
           last = [column.px, y];
         }
-        if (dark && last) heads.push(last);
+        if (accent && last) tips.push(last);
       }
-      pen.globalAlpha = dark ? .7 : .26;
-      pen.lineWidth = dark ? 1 : .65;
+      pen.globalAlpha = accent ? .55 : .26;
+      pen.lineWidth = accent ? .95 : .7;
       pen.stroke();
     }
 
@@ -197,8 +178,8 @@
       pen.translate(clear.x, clear.y);
       pen.scale(clear.rx, clear.ry);
       const fade = pen.createRadialGradient(0, 0, 0, 0, 0, 1);
-      fade.addColorStop(0, 'rgba(0,0,0,.8)');
-      fade.addColorStop(.55, 'rgba(0,0,0,.55)');
+      fade.addColorStop(0, 'rgba(0,0,0,.78)');
+      fade.addColorStop(.6, 'rgba(0,0,0,.45)');
       fade.addColorStop(1, 'rgba(0,0,0,0)');
       pen.fillStyle = fade;
       pen.globalAlpha = 1;
@@ -209,46 +190,46 @@
       pen.fillStyle = '#000';
     }
 
-    // The forbidden side of each wall, hatched: a short stroke every 10 pixels, outward.
+    // The side of each wall that may not be entered: a short stroke every 12 pixels, outward.
+    const step = Math.max(1, Math.round(12 / (columns[1].px - columns[0].px)));
     pen.beginPath();
-    for (let i = 0; i < columns.length; i += Math.max(1, Math.round(10 / (columns[1].px - columns[0].px)))) {
+    for (let i = 0; i < columns.length; i += step) {
       const column = columns[i];
       if (column.px > reach) break;
       const top = column.mid - column.half;
       const bottom = column.mid + column.half;
-      pen.moveTo(column.px, top - 1.5);
-      pen.lineTo(column.px + 7, top - 11.5);
-      pen.moveTo(column.px, bottom + 1.5);
-      pen.lineTo(column.px + 7, bottom + 11.5);
+      pen.moveTo(column.px, top - 2);
+      pen.lineTo(column.px + 6, top - 10);
+      pen.moveTo(column.px, bottom + 2);
+      pen.lineTo(column.px + 6, bottom + 10);
     }
-    pen.globalAlpha = .42;
-    pen.lineWidth = .75;
+    pen.globalAlpha = .3;
+    pen.lineWidth = .7;
     pen.stroke();
 
     // The walls.
-    pen.globalAlpha = .85;
-    pen.lineWidth = 1.2;
-    strokeWall(-1, reach);
-    strokeWall(1, reach);
+    pen.globalAlpha = .8;
+    pen.lineWidth = 1.15;
+    strokeWall(columns, -1, reach);
+    strokeWall(columns, 1, reach);
 
-    // Where the pointer presses the flow against a wall, that wall is drawn heavier.
-    if (part && progress === 1) {
-      // The wall on the pointer's side takes the most lines; up is negative here.
-      const side = part.at < 0 ? -1 : 1;
-      const span = part.reach * 2.2;
-      pen.globalAlpha = pointer.strength;
-      pen.lineWidth = 2.2;
-      strokeWall(side, reach, pointer.x - span, pointer.x + span);
+    // Where the pointer presses the flow toward a wall, that wall is drawn heavier.
+    if (gap && progress === 1) {
+      const side = gap.at < 0 ? -1 : 1;
+      const span = gap.reach * 2.2;
+      pen.globalAlpha = .9 * pointer.strength;
+      pen.lineWidth = 2;
+      strokeWall(columns, side, reach, pointer.x - span, pointer.x + span);
     }
 
     // The pen's tips while the graph is being drawn.
-    if (progress < 1 && heads.length) {
+    if (progress < 1 && tips.length) {
       pen.beginPath();
-      for (const [x, y] of heads) {
-        pen.moveTo(x + 2.4, y);
-        pen.arc(x, y, 2.4, 0, TAU);
+      for (const [x, y] of tips) {
+        pen.moveTo(x + 2.2, y);
+        pen.arc(x, y, 2.2, 0, TAU);
       }
-      pen.globalAlpha = 1;
+      pen.globalAlpha = .9;
       pen.fill();
     }
     pen.globalAlpha = 1;
@@ -261,25 +242,22 @@
   function animate(now) {
     frame = 0;
     start ??= now;
+    const elapsed = Math.min(now - (previous || now - 16), 50);
+    previous = now;
     if (progress < 1) {
       progress = Math.min((now - start) / drawTime, 1);
       if (progress === 1) reveal();
     }
+    if (!reduced.matches) phase += elapsed * drift;
 
-    const elapsed = Math.min(now - (previous || now - 16), 36);
-    const follow = 1 - Math.exp(-elapsed / 70);
-    previous = now;
-    let moving = false;
+    const follow = 1 - Math.exp(-elapsed / 90);
     for (const coordinate of ['x', 'y', 'strength']) {
       const distance = target[coordinate] - pointer[coordinate];
-      if (Math.abs(distance) < .001) pointer[coordinate] = target[coordinate];
-      else {
-        pointer[coordinate] += distance * follow;
-        moving = true;
-      }
+      pointer[coordinate] = Math.abs(distance) < .0005 ? target[coordinate] : pointer[coordinate] + distance * follow;
     }
     draw();
-    if (progress < 1 || moving) requestDraw();
+    // The flow keeps drifting while the hero is in view; it rests when it is not.
+    if (!reduced.matches && inView) requestDraw();
     else previous = 0;
   }
 
@@ -307,13 +285,12 @@
   }, { passive: true });
 
   hero.addEventListener('pointerleave', () => {
-    if (!target.strength) return;
     target.strength = 0;
     requestDraw();
   });
 
   reduced.addEventListener('change', () => {
-    if (!reduced.matches) return;
+    if (!reduced.matches) { requestDraw(); return; }
     cancelAnimationFrame(frame);
     frame = 0;
     previous = 0;
@@ -323,6 +300,13 @@
     reveal();
     draw();
   });
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(entries => {
+      inView = entries[entries.length - 1].isIntersecting;
+      if (inView) requestDraw();
+    }).observe(hero);
+  }
 
   if (!reduced.matches) {
     hero.classList.add('is-drawing');

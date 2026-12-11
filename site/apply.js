@@ -9,7 +9,7 @@
   const MAX = 5 * 1024 * 1024;
   const KINDS = ['pdf', 'doc', 'docx'];
   const MESSAGES = {
-    missing: 'Please fill in your name, email and why this role, and attach your resume.',
+    missing: 'Please fill in your name, email and why you, and attach your resume.',
     resume: 'Please attach your resume as a PDF or Word file of up to 5 MB.',
     'too-large': 'The application is too large. Please attach a resume of up to 5 MB.',
     busy: 'Too many attempts from your network. Please try again in an hour.',
