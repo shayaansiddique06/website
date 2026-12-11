@@ -171,7 +171,7 @@ type Answer = { ok: true } | { ok: false; error: string; status: number };
 function reply(req: Request, origin: string | null, role: string, answer: Answer): Response {
   const wantsPage = !(req.headers.get("accept") ?? "").includes("application/json");
   if (wantsPage) {
-    const path = role === FELLOWSHIP.role ? FELLOWSHIP.page : `/careers/${ROLES[role] ? `${role}/` : ""}`;
+    const path = role === FELLOWSHIP.role ? FELLOWSHIP.page : `/careers/${Object.hasOwn(ROLES, role) ? `${role}/` : ""}`;
     const page = new URL(path, origin ?? SITE);
     if (answer.ok) page.searchParams.set("sent", "1");
     else page.searchParams.set("error", answer.error);
@@ -206,7 +206,7 @@ async function handle(req: Request): Promise<Response> {
   // The hidden field people never see: a filled one is a script, and gets the same answer as a person.
   if (oneLine(form.get("company_website"), 200)) return reply(req, allowed, role, { ok: true });
   const fellowship = role === FELLOWSHIP.role;
-  if (!fellowship && !ROLES[role]) return reply(req, allowed, role, { ok: false, error: "invalid", status: 400 });
+  if (!fellowship && !Object.hasOwn(ROLES, role)) return reply(req, allowed, role, { ok: false, error: "invalid", status: 400 });
 
   const name = oneLine(form.get("name"), 120);
   const email = emailOf(oneLine(form.get("email"), 254));
