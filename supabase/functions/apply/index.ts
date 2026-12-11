@@ -1,7 +1,8 @@
-// Job application endpoint.
+// Application endpoint, for the jobs and for the fellowship.
 //
 //   POST multipart/form-data from /careers/<role>/  ->  one email to careers@millenniumresearch.ai,
-//   with the applicant's answers in the body and the resume attached, sent through Resend.
+//   POST multipart/form-data from /fellowship/ (role=fellowship)  ->  one email to ibby@millenniumresearch.ai,
+//   with the applicant's answers in the body and the resume or CV attached, sent through Resend.
 //
 // The page posts here with fetch, or as a plain form when scripts are off (then the answer is a
 // redirect back to the page with ?sent=1 or ?error=...). The function is public
@@ -18,6 +19,9 @@ const ROLES: Record<string, string> = {
   "ml-engineer": "ML Engineer",
   "go-to-market": "Go-to-Market",
 };
+
+// The fellowship has its own page and its own reader: applications go to the owner, not to careers.
+const FELLOWSHIP = { role: "fellowship", title: "Fellowship", to: "ibby@millenniumresearch.ai", page: "/fellowship/" };
 
 const ALLOWED_ORIGINS = new Set([
   "https://www.millenniumresearch.ai",
@@ -167,7 +171,8 @@ type Answer = { ok: true } | { ok: false; error: string; status: number };
 function reply(req: Request, origin: string | null, role: string, answer: Answer): Response {
   const wantsPage = !(req.headers.get("accept") ?? "").includes("application/json");
   if (wantsPage) {
-    const page = new URL(`/careers/${ROLES[role] ? `${role}/` : ""}`, origin ?? SITE);
+    const path = role === FELLOWSHIP.role ? FELLOWSHIP.page : `/careers/${ROLES[role] ? `${role}/` : ""}`;
+    const page = new URL(path, origin ?? SITE);
     if (answer.ok) page.searchParams.set("sent", "1");
     else page.searchParams.set("error", answer.error);
     return new Response(null, { status: 303, headers: { ...headers(origin), location: page.toString() } });
@@ -200,7 +205,8 @@ async function handle(req: Request): Promise<Response> {
   const role = oneLine(form.get("role"), 60);
   // The hidden field people never see: a filled one is a script, and gets the same answer as a person.
   if (oneLine(form.get("company_website"), 200)) return reply(req, allowed, role, { ok: true });
-  if (!ROLES[role]) return reply(req, allowed, role, { ok: false, error: "invalid", status: 400 });
+  const fellowship = role === FELLOWSHIP.role;
+  if (!fellowship && !ROLES[role]) return reply(req, allowed, role, { ok: false, error: "invalid", status: 400 });
 
   const name = oneLine(form.get("name"), 120);
   const email = emailOf(oneLine(form.get("email"), 254));
@@ -211,9 +217,14 @@ async function handle(req: Request): Promise<Response> {
   const website = link(text(form.get("website"), 300));
   const why = text(form.get("why"), 4000);
   const extra = text(form.get("extra"), 4000);
+  // The fellowship's own questions: the field, where the applicant is now, and the research itself.
+  const field = oneLine(form.get("field"), 120);
+  const affiliation = oneLine(form.get("affiliation"), 160);
+  const research = text(form.get("research"), 6000);
   const resume = form.get("resume");
 
-  if (!name || !email || !why || !(resume instanceof File)) {
+  const answered = fellowship ? name && email && field && research : name && email && why;
+  if (!answered || !(resume instanceof File)) {
     return reply(req, allowed, role, { ok: false, error: "missing", status: 400 });
   }
   const ext = (resume.name.split(".").pop() ?? "").toLowerCase();
@@ -226,42 +237,45 @@ async function handle(req: Request): Promise<Response> {
   const key = await resendKey();
   if (!key) return reply(req, allowed, role, { ok: false, error: "unavailable", status: 503 });
 
-  const title = ROLES[role];
+  const title = fellowship ? FELLOWSHIP.title : ROLES[role];
   const rows: [string, string][] = [
-    ["Role", title],
+    [fellowship ? "Applying for" : "Role", title],
     ["Name", name],
     ["Email", email],
     ["Phone", phone],
     ["Location", location],
+    ...(fellowship ? [["Field", field], ["Now", affiliation]] as [string, string][] : []),
     ["LinkedIn", linkedin],
     ["GitHub", github],
     ["Website", website],
   ];
+  // The written answers, in the order the page asks them.
+  const sections: [string, string][] = (fellowship
+    ? [["The research", research], ["Why it matters", why], ["Anything else", extra]]
+    : [["Why you", why], ["Anything else", extra]]
+  ).filter(([, v]) => v) as [string, string][];
   const safeName = name.replace(/[^\p{L}\p{N} .'-]+/gu, "").trim().replace(/\s+/g, "-") || "applicant";
-  const file = `${safeName}-resume.${ext}`;
+  const file = `${safeName}-${fellowship ? "cv" : "resume"}.${ext}`;
   const plain = [
     ...rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`),
+    ...sections.flatMap(([k, v]) => ["", k, v]),
     "",
-    "Why you",
-    why,
-    ...(extra ? ["", "Anything else", extra] : []),
-    "",
-    `Resume attached: ${file}`,
+    `${fellowship ? "CV" : "Resume"} attached: ${file}`,
   ].join("\n");
   const html = `<table cellpadding="4" style="font:14px/1.5 sans-serif;border-collapse:collapse">${
     rows.filter(([, v]) => v).map(([k, v]) => `<tr><td style="color:#555;vertical-align:top">${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")
-  }</table><h3 style="font:600 15px sans-serif;margin:18px 0 6px">Why you</h3><p style="font:14px/1.6 sans-serif;white-space:pre-wrap">${esc(why)}</p>${
-    extra ? `<h3 style="font:600 15px sans-serif;margin:18px 0 6px">Anything else</h3><p style="font:14px/1.6 sans-serif;white-space:pre-wrap">${esc(extra)}</p>` : ""
-  }<p style="font:13px sans-serif;color:#555">Resume attached: ${esc(file)}</p>`;
+  }</table>${
+    sections.map(([k, v]) => `<h3 style="font:600 15px sans-serif;margin:18px 0 6px">${esc(k)}</h3><p style="font:14px/1.6 sans-serif;white-space:pre-wrap">${esc(v)}</p>`).join("")
+  }<p style="font:13px sans-serif;color:#555">${fellowship ? "CV" : "Resume"} attached: ${esc(file)}</p>`;
 
   const res = await fetch(Deno.env.get("RESEND_API_URL") || "https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
     body: JSON.stringify({
-      from: FROM,
-      to: [TO],
+      from: fellowship ? "Millennium Research Fellowship <careers@millenniumresearch.ai>" : FROM,
+      to: [fellowship ? FELLOWSHIP.to : TO],
       reply_to: email,
-      subject: `Application: ${title} · ${name}`,
+      subject: fellowship ? `Fellowship application · ${name}` : `Application: ${title} · ${name}`,
       text: plain,
       html,
       attachments: [{ filename: file, content: base64(bytes) }],

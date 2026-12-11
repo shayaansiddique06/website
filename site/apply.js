@@ -16,7 +16,13 @@
     invalid: 'Something in the form could not be read. Please reload the page and try again.',
     unavailable: 'We could not send your application just now.',
   };
-  const fallback = ' You can also email your resume to careers@millenniumresearch.ai.';
+  // A page may word the two messages about its own fields (the fellowship asks for a CV, not a resume).
+  if (form.dataset.missing) MESSAGES.missing = form.dataset.missing;
+  if (form.dataset.file) MESSAGES.resume = form.dataset.file;
+  const fellowship = form.elements.role && form.elements.role.value === 'fellowship';
+  const fallback = fellowship
+    ? ' You can also email your application to ibby@millenniumresearch.ai.'
+    : ' You can also email your resume to careers@millenniumresearch.ai.';
 
   function say(text, kind) {
     status.textContent = text;

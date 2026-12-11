@@ -6,9 +6,11 @@
   <meta name="description" content="$100,000 for the research you would do if nothing stood in the way. Any field, anyone curious.">
   <title>Fellowship · Millennium Research</title>
   <link rel="canonical" href="https://www.millenniumresearch.ai/fellowship/">
-  <link rel="icon" href="/site/icon.png?v=20261211c" type="image/png">
-  <link rel="stylesheet" href="/site/home.css?v=20261211c">
-  <link rel="stylesheet" href="/site/inner.css?v=20261211c">
+  <link rel="icon" href="/site/icon.png?v=20261211e" type="image/png">
+  <link rel="stylesheet" href="/site/home.css?v=20261211e">
+  <link rel="stylesheet" href="/site/inner.css?v=20261211e">
+  <link rel="stylesheet" href="/site/apply.css?v=20261211e">
+  <script src="/site/apply.js?v=20261211e" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -34,9 +36,48 @@
 
     <div class="lede"><p>Some of the best questions never get asked because nobody would fund them. Bring us yours, in whatever field it lives, and we will back the work.</p></div>
 
-    <section class="invite" aria-label="Apply">
-      <p>Tell us what you want to research and why it matters to you.</p>
-      <a class="button" href="/careers/fellowship/">Apply</a>
+    <section class="apply" id="apply" aria-labelledby="apply-title">
+      <div class="apply-side">
+        <h2 id="apply-title">Apply</h2>
+        <div class="apply-reqs">
+          <h3>What we ask</h3>
+          <ul>
+            <li>Who you are, and where you are now.</li>
+            <li>Your field, whatever it is.</li>
+            <li>The research you want to do, in your own words.</li>
+            <li>Your CV.</li>
+          </ul>
+        </div>
+      </div>
+      <form class="apply-form" action="https://dhwpmfcxmvignksdsssk.supabase.co/functions/v1/apply" method="post" enctype="multipart/form-data" data-missing="Please fill in your name, email, field and research, and attach your CV." data-file="Please attach your CV as a PDF or Word file of up to 5 MB.">
+        <input type="hidden" name="role" value="fellowship">
+        <fieldset>
+          <legend class="apply-trap">About you</legend>
+          <div class="apply-pair">
+            <label>Full name <input type="text" name="name" autocomplete="name" maxlength="120" required></label>
+            <label>Email <input type="email" name="email" autocomplete="email" maxlength="254" required></label>
+          </div>
+          <div class="apply-pair">
+            <label>Field of research <small>Any field: physics, history, medicine, music…</small> <input type="text" name="field" maxlength="120" required></label>
+            <label>Where you are now <small>Optional · A university, a lab, a company, or independent</small> <input type="text" name="affiliation" maxlength="160"></label>
+          </div>
+          <div class="apply-pair">
+            <label>Location <small>Optional · City and country</small> <input type="text" name="location" autocomplete="address-level2" maxlength="120"></label>
+            <label>Website or profile <small>Optional</small> <input type="text" name="website" inputmode="url" maxlength="300"></label>
+          </div>
+        </fieldset>
+        <label>The research you want to do <small>What question would you pursue, and how?</small> <textarea name="research" maxlength="6000" required></textarea></label>
+        <label>Why it matters to you <small>Optional</small> <textarea name="why" maxlength="4000"></textarea></label>
+        <label>CV <small>PDF or Word, up to 5 MB</small>
+          <input type="file" name="resume" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required>
+        </label>
+        <label>Anything else we should know <small>Optional</small> <textarea name="extra" maxlength="4000"></textarea></label>
+        <div class="apply-trap" aria-hidden="true">
+          <label>Leave this empty <input type="text" name="company_website" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <button type="submit">Send application</button>
+        <p class="apply-status" role="status" aria-live="polite"></p>
+      </form>
     </section>
   </main>
   <footer class="folio footer">
