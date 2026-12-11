@@ -69,8 +69,8 @@ const engine = process.argv[2] || 'chromium';
         assert.doesNotMatch(body, /\b(?:1\s*password|one\s*password|in development)\b/i);
         assert.equal(await page.locator('.features .feature__body').count(), 0);
         for (const section of ['.hero', '.get']) {
-          const privacy = page.locator(section).getByRole('link', { name: 'Waitlist privacy', exact: true });
-          assert.equal(await privacy.getAttribute('href'), '/yolo/privacy/');
+          const privacy = page.locator(section).getByRole('link', { name: 'Privacy', exact: true });
+          assert.equal(await privacy.getAttribute('href'), '/privacy/');
           assert.ok(await privacy.isVisible());
         }
         assert.doesNotMatch(body, /\b(?:free plan|pro plan|private build today)\b/i);

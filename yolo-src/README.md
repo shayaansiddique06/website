@@ -14,7 +14,7 @@ files in `yolo/` are committed next to these sources.
 | Supported-agent logo strip | `part-agents.html`, `agents.css` |
 | What the form does | `script.js` |
 | The remove-me page | `leave.html`, `leave.js` |
-| The waitlist privacy notice | `../yolo/privacy/index.html` (served directly) |
+| The waitlist privacy notice | none of its own: the site's `/privacy/` covers the waitlist, and `/yolo/privacy/` redirects there |
 
 In `copy.py`, a hyphenated word that must stay on one line is wrapped in
 `<span class='nb'>...</span>`: the page's fonts have no non-breaking hyphen.
