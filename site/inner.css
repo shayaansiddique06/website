@@ -101,7 +101,7 @@
 .facts span { color: var(--muted); font-size: clamp(1.04rem, .96rem + .2vw, 1.16rem); }
 /* Fellowship: one paragraph set large, then the year in three numbered steps. */
 .lede { padding-block: clamp(36px, 4.5vw, 64px); border-top: 1px solid var(--rule); }
-.lede p { max-width: 46ch; font: 400 clamp(1.45rem, 2.1vw, 2rem)/1.3 var(--serif); letter-spacing: -.01em; }
+.lede p { max-width: none; font: 400 clamp(1.45rem, 2.1vw, 2rem)/1.3 var(--serif); letter-spacing: -.01em; }
 .steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

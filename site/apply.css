@@ -57,6 +57,9 @@
 .apply-mail > p:first-child { font: 400 clamp(1.3rem, 1.8vw, 1.6rem)/1.35 var(--serif); }
 .apply-mail .button { justify-self: start; }
 .apply-mail__address { color: var(--muted); font-size: 1.02rem; }
+/* The fellowship's form has the page's whole width, with no column beside it. */
+.apply--wide { grid-template-columns: minmax(0, 1fr); }
+.apply--wide form { max-width: none; }
 .apply-status { min-height: 1.4em; font-size: 1.04rem; }
 .apply-status[data-kind="error"] { color: #a1000b; }
 .apply-done { padding: 22px 20px; border: 1px solid var(--ink); }

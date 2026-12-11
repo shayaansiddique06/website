@@ -223,7 +223,9 @@ async function handle(req: Request): Promise<Response> {
   const research = text(form.get("research"), 6000);
   const resume = form.get("resume");
 
-  const answered = fellowship ? name && email && field && research : name && email && why;
+  const answered = fellowship
+    ? name && email && field && affiliation && location && research
+    : name && email && why;
   if (!answered || !(resume instanceof File)) {
     return reply(req, allowed, role, { ok: false, error: "missing", status: 400 });
   }

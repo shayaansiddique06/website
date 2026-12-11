@@ -1,10 +1,12 @@
 (() => {
-  // One line across the hero, drawn from left to right before the headline comes in. It is the
-  // graph of a sum of slow waves whose frequencies share no common period, so it never repeats
-  // and never settles into a pattern: it climbs toward the top, falls toward the bottom and turns
-  // back, at every scale at once. It is squeezed through tanh, so however far the sum runs, the
-  // line stays inside the hero. It changes slowly over time, and the pointer pulls the part of the
-  // line nearest it toward itself, like a hand on a string.
+  // One graph across the hero, drawn as a mathematician would: axes with their ticks, and the
+  // curve of a polynomial of degree seven,
+  //   f(x) = c · (x − r₁)(x − r₂) … (x − r₇),
+  // whose seven roots are spaced unevenly, so its swings differ in height and it reads as one
+  // particular function rather than a pattern. The roots are marked on the axis. The curve is
+  // drawn from left to right, and the headline comes in once it has crossed the page. Move the
+  // pointer across the graph and the tangent line follows it along the curve, with its slope,
+  // f′(x), worked out exactly from the same roots.
   const field = document.querySelector('.hero-field');
   const hero = field?.closest('.hero');
   const copy = hero?.querySelector('.hero__copy');
@@ -15,33 +17,27 @@
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const drawTime = 2800;
-  const drift = .00016; // how fast the line changes shape, per millisecond
-  const pointerDeadZone = 2.5;
-  const pointer = { x: .5, y: .5, strength: 0 };
-  const target = { x: .5, y: .5, strength: 0 };
+  const pointer = { x: .5, strength: 0 };
+  const target = { x: .5, strength: 0 };
   let layout;
   let frame = 0;
   let previous = 0;
   let progress = reduced.matches ? 1 : 0;
   let start;
-  let time = 0;
-  let inView = true;
 
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
   const TAU = Math.PI * 2;
+  const MINUS = '−';
 
-  // The waves: frequency across the page, size, starting phase and how fast each one turns. The
-  // frequencies are irrational multiples of each other, so the sum has no repeating shape.
-  const waves = [
-    [.83, 1, 5.64, .7],
-    [1.51, .7, 6.28, -.9],
-    [2.37, .45, 3.08, 1.3],
-    [3.71, .25, 5.61, -1.7],
-    [5.9, .13, 2.65, 2.3],
-    [9.3, .06, 5.43, -2.9],
-  ];
-  const wander = (t, time) => waves.reduce((sum, [f, a, p, w]) => sum + a * Math.sin(TAU * f * t + p + w * time), 0);
+  // The roots, on x from −1 to 1, and the constant that makes the tallest swing between the first
+  // and last root exactly 1 (found once, by sampling, when these roots were chosen).
+  const roots = [-.898, -.674, -.317, .031, .379, .64, .895];
+  const scale = 1 / .014650301533722064;
+  const f = x => scale * roots.reduce((product, r) => product * (x - r), 1);
+  // The derivative by the product rule: the sum over each root of the product of the others.
+  const slope = x => scale * roots.reduce((sum, _, i) =>
+    sum + roots.reduce((product, r, j) => (j === i ? product : product * (x - r)), 1), 0);
 
   function resize() {
     const bounds = field.getBoundingClientRect();
@@ -67,54 +63,133 @@
           x: r.left - bounds.left + r.width / 2,
           y: r.top - bounds.top + r.height / 2,
           rx: r.width * .58,
-          ry: r.height * 1.05,
+          ry: r.height * 1.1,
         };
       }
     }
     layout = {
       width, height, clear,
+      narrow: width < 600,
       samples: clamp(Math.ceil(width / 2), 240, 900),
       middle: height * .5,
-      // How far the line may reach from the middle: most of the way to the top and the bottom.
-      reach: height * .45,
-      left: bounds.left + window.scrollX, top: bounds.top + window.scrollY,
+      // One unit of f is this many pixels: the tallest swing reaches four tenths of the way to
+      // the top; the curve's two ends leave the frame, as a polynomial's do.
+      unit: height * .4,
+      left: bounds.left + window.scrollX,
     };
     draw();
   }
 
-  function yAt(t) {
-    const { middle, reach, height, width } = layout;
-    let y = middle + reach * Math.tanh(1.25 * wander(t, time));
-    if (pointer.strength) {
-      // The pull: strongest right under the pointer, fading over about a tenth of the page.
-      const d = (t - pointer.x) * width / Math.max(width * .09, 70);
-      y += (pointer.y * height - y) * .78 * pointer.strength * Math.exp(-d * d);
-    }
-    return y;
+  const toX = x => (x + 1) / 2 * layout.width;
+  const toY = y => layout.middle - y * layout.unit;
+
+  function label(text, x, y, align) {
+    pen.font = 'italic 400 15px "Cormorant Garamond", Georgia, serif';
+    pen.textAlign = align;
+    pen.textBaseline = 'middle';
+    pen.fillText(text, x, y);
   }
+  const number = v => (v < 0 ? MINUS : '') + Math.abs(v).toFixed(Number.isInteger(v) ? 0 : 1);
 
   function draw() {
     if (!layout) return;
-    const { width, height, samples, clear } = layout;
+    const { width, height, samples, middle, unit, clear, narrow } = layout;
     pen.clearRect(0, 0, width, height);
     const reach = ease(progress) * width;
+    pen.strokeStyle = '#000';
+    pen.fillStyle = '#000';
 
+    // The x-axis, with a tick every quarter and a label every half.
+    pen.beginPath();
+    pen.moveTo(0, middle);
+    pen.lineTo(reach, middle);
+    for (let k = -3; k <= 3; k++) {
+      const x = toX(k / 4);
+      if (x > reach) continue;
+      const size = k % 2 === 0 ? 6 : 3.5;
+      pen.moveTo(x, middle - size);
+      pen.lineTo(x, middle + size);
+    }
+    // The y-axis through the origin, with ticks at ±0.5 and ±1.
+    const ox = toX(0);
+    if (reach > ox) {
+      pen.moveTo(ox, toY(1.12));
+      pen.lineTo(ox, toY(-1.12));
+      for (const v of [-1, -.5, .5, 1]) {
+        pen.moveTo(ox - 4, toY(v));
+        pen.lineTo(ox + 4, toY(v));
+      }
+    }
+    pen.globalAlpha = .32;
+    pen.lineWidth = .85;
+    pen.stroke();
+
+    pen.globalAlpha = .5;
+    if (!narrow) {
+      for (const v of [-.5, .5]) if (toX(v) < reach) label(number(v), toX(v), middle + 18, 'center');
+    }
+    if (reach > ox) for (const v of [-1, -.5, .5, 1]) label(number(v), ox - 10, toY(v), 'right');
+
+    // The curve.
     pen.beginPath();
     let tip = null;
     for (let i = 0; i <= samples; i++) {
-      const t = i / samples;
-      const x = t * width;
-      if (x > reach + .5) break;
-      const y = yAt(t);
-      if (i === 0) pen.moveTo(x, y); else pen.lineTo(x, y);
-      tip = [x, y];
+      const x = -1 + 2 * i / samples;
+      const px = toX(x);
+      if (px > reach + .5) break;
+      const py = toY(f(x));
+      if (i === 0) pen.moveTo(px, py); else pen.lineTo(px, py);
+      tip = [px, py];
     }
-    pen.strokeStyle = '#000';
-    pen.globalAlpha = .9;
-    pen.lineWidth = 1.6;
+    pen.globalAlpha = .95;
+    pen.lineWidth = 1.8;
     pen.stroke();
 
-    // The line fades where it passes behind the headline, so the words stay clear.
+    // The roots: small open circles where the curve meets the axis.
+    for (const r of roots) {
+      const x = toX(r);
+      if (x > reach) continue;
+      pen.beginPath();
+      pen.arc(x, middle, 3.4, 0, TAU);
+      pen.globalAlpha = 1;
+      pen.fillStyle = '#fff';
+      pen.fill();
+      pen.globalAlpha = .8;
+      pen.lineWidth = 1.1;
+      pen.stroke();
+      pen.fillStyle = '#000';
+    }
+
+    // The tangent at the pointer: the point on the curve, its drop to the axis, the tangent line
+    // and its slope.
+    if (pointer.strength > .01 && progress === 1) {
+      const x = clamp(-1 + 2 * pointer.x, -.98, .98);
+      const px = toX(x);
+      const py = toY(f(x));
+      const m = -slope(x) * unit * 2 / width; // the slope in screen pixels
+      const half = 110 / Math.sqrt(1 + m * m);
+      pen.globalAlpha = .45 * pointer.strength;
+      pen.lineWidth = .8;
+      pen.setLineDash([3, 4]);
+      pen.beginPath();
+      pen.moveTo(px, middle);
+      pen.lineTo(px, py);
+      pen.stroke();
+      pen.setLineDash([]);
+      pen.globalAlpha = .9 * pointer.strength;
+      pen.lineWidth = 1.1;
+      pen.beginPath();
+      pen.moveTo(px - half, py - m * half);
+      pen.lineTo(px + half, py + m * half);
+      pen.stroke();
+      pen.beginPath();
+      pen.arc(px, py, 4, 0, TAU);
+      pen.fill();
+      pen.globalAlpha = .75 * pointer.strength;
+      label(`f′(${number(Math.round(x * 100) / 100)}) = ${number(Math.round(slope(x) * 10) / 10)}`, px + 12, py - 18, 'left');
+    }
+
+    // Everything thins out behind the headline, so the words stay clear.
     if (clear) {
       pen.save();
       pen.globalCompositeOperation = 'destination-out';
@@ -130,13 +205,13 @@
       pen.arc(0, 0, 1, 0, TAU);
       pen.fill();
       pen.restore();
+      pen.fillStyle = '#000';
     }
 
-    // The pen's tip while the line is being drawn.
+    // The pen's tip while the curve is being drawn.
     if (progress < 1 && tip) {
       pen.beginPath();
-      pen.arc(tip[0], tip[1], 3.2, 0, TAU);
-      pen.fillStyle = '#000';
+      pen.arc(tip[0], tip[1], 3.4, 0, TAU);
       pen.globalAlpha = 1;
       pen.fill();
     }
@@ -156,16 +231,16 @@
       progress = Math.min((now - start) / drawTime, 1);
       if (progress === 1) reveal();
     }
-    if (!reduced.matches) time += elapsed * drift;
-
-    const follow = 1 - Math.exp(-elapsed / 110);
-    for (const coordinate of ['x', 'y', 'strength']) {
+    const follow = 1 - Math.exp(-elapsed / 60);
+    let moving = false;
+    for (const coordinate of ['x', 'strength']) {
       const distance = target[coordinate] - pointer[coordinate];
-      pointer[coordinate] = Math.abs(distance) < .0005 ? target[coordinate] : pointer[coordinate] + distance * follow;
+      if (Math.abs(distance) < .0005) pointer[coordinate] = target[coordinate];
+      else { pointer[coordinate] += distance * follow; moving = true; }
     }
     draw();
-    // The line keeps changing while the hero is in view; it rests when it is not.
-    if (!reduced.matches && inView) requestDraw();
+    // The graph stands still once drawn; it is drawn again only while something moves.
+    if (progress < 1 || moving) requestDraw();
     else previous = 0;
   }
 
@@ -176,18 +251,8 @@
   hero.addEventListener('pointermove', event => {
     if (!layout || reduced.matches || event.pointerType === 'touch') return;
     const x = clamp((event.pageX - layout.left) / layout.width, 0, 1);
-    const y = clamp((event.pageY - layout.top) / layout.height, 0, 1);
-    if (target.strength) {
-      const dx = (x - target.x) * layout.width;
-      const dy = (y - target.y) * layout.height;
-      // Ignore slight pointer jitter while held over the graph.
-      if (dx * dx + dy * dy < pointerDeadZone ** 2) return;
-    } else if (!pointer.strength) {
-      pointer.x = x;
-      pointer.y = y;
-    }
+    if (!target.strength && !pointer.strength) pointer.x = x;
     target.x = x;
-    target.y = y;
     target.strength = 1;
     requestDraw();
   }, { passive: true });
@@ -198,7 +263,7 @@
   });
 
   reduced.addEventListener('change', () => {
-    if (!reduced.matches) { requestDraw(); return; }
+    if (!reduced.matches) return;
     cancelAnimationFrame(frame);
     frame = 0;
     previous = 0;
@@ -209,20 +274,13 @@
     draw();
   });
 
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(entries => {
-      inView = entries[entries.length - 1].isIntersecting;
-      if (inView) requestDraw();
-    }).observe(hero);
-  }
-
   if (!reduced.matches) {
     hero.classList.add('is-drawing');
     // The words never wait longer than this, even if a frame is lost.
     setTimeout(reveal, drawTime + 1500);
   }
   resize();
-  // The headline's place moves once its typeface arrives; measure again then.
+  // The headline's place and the labels' typeface arrive with the fonts; measure and draw again.
   document.fonts?.ready.then(resize);
   if (typeof ResizeObserver === 'function') new ResizeObserver(resize).observe(field);
   else window.addEventListener('resize', resize);
