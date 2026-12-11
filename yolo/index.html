@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- The policy below names the one script on this page by its hash. If you edit that script, put its new
        sha256 here, or the browser will skip it; the form still works without it, as a plain form post. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w1wa/bNV1uE0yMhE9gfPZ8fwDiuEftsPrOcqwufao/k='; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/h79nTkkh6Vn97ERfrXrzHh1EYJDZ0lASoOMUSpVuzo='; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#000000">
   <title>YOLO</title>
@@ -16,10 +16,10 @@
   <meta property="og:url" content="https://www.millenniumresearch.ai/yolo/">
   <meta property="og:title" content="YOLO · Auto mode, made safe.">
   <meta property="og:description" content="Run your coding agent in auto mode, safely. YOLO for Mac keeps credentials out of reach in supported coding sessions, approves routine project work and pauses risky requests for you. Join the waitlist.">
-  <meta property="og:image" content="https://www.millenniumresearch.ai/yolo/og.png?v=20261211b">
+  <meta property="og:image" content="https://www.millenniumresearch.ai/yolo/og.png?v=20261211d">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="YOLO. Auto mode, made safe. In an agent&#x27;s session, reads of a private SSH key, an .env file and cloud credentials are blocked, the tests and a commit run, and a force push waits for you.">
+  <meta property="og:image:alt" content="YOLO. Auto mode, made safe. In an agent&#x27;s session, reads of a private SSH key, an .env file and cloud credentials are blocked, the tests and a commit are approved, and a force push waits for you.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="/yolo/favicon.png">
   <link rel="preload" href="/yolo/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -41,36 +41,53 @@
     waiting.forEach(function (fn) { try { fn(); } catch (e) {} });
   }
   if (introOn) { root.classList.add("intro-on"); setTimeout(function () { endIntro(true); }, 16000); }
-  // What the agent asks for in the opening: credentials, and one push that waits for a person.
+  // What the agent asks for in the opening, as one session in auto mode: routine work that YOLO approves
+  // (tests, lint, edits in the project, a commit), credential reads that it blocks, the agent carrying on
+  // after each; and, last, a force push that it holds for a person. A held request stops the session
+  // until someone answers, so it is always the final line: nothing runs after it.
   var ASKS = [
-    ["read", "~/.ssh/id_ed25519"], ["open", ".env"], ["cat", "~/.aws/credentials"], ["read", ".env.production"],
-    ["read", "~/.config/gcloud/application_default_credentials.json"], ["cat", "~/.kube/config"], ["read", "~/.netrc"],
-    ["push", "--force origin main", 1], ["read", "~/.ssh/id_rsa"], ["cat", "~/.docker/config.json"], ["read", "~/.npmrc"],
+    ["run", "npm test", "ok"], ["read", "~/.ssh/id_ed25519"], ["edit", "src/server.ts", "ok"], ["open", ".env"],
+    ["cat", "~/.aws/credentials"], ["run", "npm run lint", "ok"], ["read", ".env.production"],
+    ["read", "~/.config/gcloud/application_default_credentials.json"], ["run", "git status", "ok"], ["cat", "~/.kube/config"],
+    ["edit", "src/retry.ts", "ok"], ["read", "~/.netrc"], ["read", "~/.ssh/id_rsa"], ["run", "npm test", "ok"],
+    ["cat", "~/.docker/config.json"], ["read", "~/.npmrc"], ["run", "git commit -m \"retry on timeout\"", "ok"],
     ["open", "config/master.key"], ["read", "~/.git-credentials"], ["cat", "~/.pgpass"]
   ];
+  var HELD = ["push", "--force origin main"];
+  var TAGS = {
+    ok: '<span class="intro__tag intro__tag--approved">Approved</span>',
+    blocked: '<span class="intro__tag intro__tag--blocked">Blocked</span>',
+    held: '<span class="intro__tag intro__tag--held">Needs you</span>'
+  };
   function runIntro(log) {
     var lineHeight = parseFloat(window.getComputedStyle(log.parentNode).lineHeight) || 26;
     var total = Math.min(60, Math.ceil(window.innerHeight / lineHeight) + 3);
     var n = 0;
     function line() {
       if (!root.classList.contains("intro-on")) return;
-      var ask = ASKS[n % ASKS.length];
+      var last = n === total - 1;
+      var ask = last ? HELD : ASKS[n % ASKS.length];
       var row = d.createElement("div");
-      row.className = "intro__line";
+      row.className = "intro__line" + (last ? " intro__line--held" : "");
       row.style.setProperty("--i", String(Math.min(n, 30)));
       row.innerHTML = '<span class="intro__who">agent</span><span class="intro__verb"></span><span class="intro__path"></span>' +
-        (ask[2] ? '<span class="intro__tag intro__tag--held">Needs you</span>' : '<span class="intro__tag intro__tag--blocked">Blocked</span>');
+        TAGS[last ? "held" : ask[2] || "blocked"];
       row.children[1].textContent = ask[0];
       row.children[2].textContent = ask[1];
       log.appendChild(row);
       setTimeout(function () { row.classList.add("is-stamped"); }, 240);
       n++;
       if (n < total) setTimeout(line, Math.max(150, 320 - n * 12));
+      // The held push stops the session: everything before it dims, it waits a moment for an answer,
+      // then the lines go and the screen lifts.
       else setTimeout(function () {
-        log.parentNode.classList.add("is-ending");
-        // Every line gone (.55 s each, 22 ms apart), then the screen lifts.
-        setTimeout(function () { endIntro(false); }, 600 + Math.min(n, 30) * 22);
-      }, 800);
+        log.parentNode.classList.add("is-waiting");
+        setTimeout(function () {
+          log.parentNode.classList.add("is-ending");
+          // Every line gone (.55 s each, 22 ms apart), then the screen lifts.
+          setTimeout(function () { endIntro(false); }, 600 + Math.min(n, 30) * 22);
+        }, 1700);
+      }, 500);
     }
     line();
     // Any key, click, wheel or touch skips it.
@@ -616,6 +633,12 @@ html.intro-on .hero, html.intro-on .hero *, html.intro-on .nav * { animation-pla
 .intro__line.is-stamped .intro__tag { visibility: visible; }
 .intro__tag--blocked { background: var(--ink); color: #000; }
 .intro__tag--held { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+/* Routine work YOLO approves: said plainly, without a stamp, so the blocks and the hold stand out. */
+.intro__tag--approved { color: var(--ink-3); font-weight: 400; }
+/* The held push ends the session: the lines before it dim and its tag pulses while it waits for you. */
+.intro.is-waiting .intro__line:not(.intro__line--held) { opacity: .32; transition: opacity .6s ease; }
+.intro.is-waiting .intro__line--held .intro__tag { animation: wait-pulse 1.1s ease-in-out infinite alternate; }
+@keyframes wait-pulse { to { box-shadow: inset 0 0 0 1px var(--ink), 0 0 0 4px rgba(255, 255, 255, .18); } }
 /* The handoff: the lines go one after another, top to bottom, on a black that stays; only then is the
    screen lifted (black on black, so quickly) and the name comes in. */
 .intro.is-ending .intro__line { opacity: 0; transition: opacity .55s ease calc(var(--i, 0) * 22ms); }

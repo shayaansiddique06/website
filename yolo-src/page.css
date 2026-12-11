@@ -230,6 +230,12 @@ html.intro-on .hero, html.intro-on .hero *, html.intro-on .nav * { animation-pla
 .intro__line.is-stamped .intro__tag { visibility: visible; }
 .intro__tag--blocked { background: var(--ink); color: #000; }
 .intro__tag--held { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+/* Routine work YOLO approves: said plainly, without a stamp, so the blocks and the hold stand out. */
+.intro__tag--approved { color: var(--ink-3); font-weight: 400; }
+/* The held push ends the session: the lines before it dim and its tag pulses while it waits for you. */
+.intro.is-waiting .intro__line:not(.intro__line--held) { opacity: .32; transition: opacity .6s ease; }
+.intro.is-waiting .intro__line--held .intro__tag { animation: wait-pulse 1.1s ease-in-out infinite alternate; }
+@keyframes wait-pulse { to { box-shadow: inset 0 0 0 1px var(--ink), 0 0 0 4px rgba(255, 255, 255, .18); } }
 /* The handoff: the lines go one after another, top to bottom, on a black that stays; only then is the
    screen lifted (black on black, so quickly) and the name comes in. */
 .intro.is-ending .intro__line { opacity: 0; transition: opacity .55s ease calc(var(--i, 0) * 22ms); }
