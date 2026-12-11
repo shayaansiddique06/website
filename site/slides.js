@@ -1,9 +1,8 @@
 (() => {
   // The features on /software/yolo/ as a slideshow that moves on by itself: one feature at a time,
   // each with a small drawing of what it does, and a bar for each that fills while it shows. It
-  // keeps running under the pointer; it rests only while it is out of view or the page is hidden,
-  // and its Pause button stops it for anyone who needs the page still (WCAG 2.2.2). A click on a
-  // bar shows that feature. With reduced motion it does not move on by itself, and without scripts
+  // keeps running under the pointer and rests only while it is out of view or the page is hidden
+  // (the owner chose no pause button, 2026-12-11). A click on a bar shows that feature. With reduced motion it does not move on by itself, and without scripts
   // the list stays a list.
   const list = document.querySelector('[data-slides]');
   if (!list || list.children.length < 2) return;
@@ -14,7 +13,6 @@
   let elapsed = 0;
   let last = 0;
   let frame = 0;
-  let paused = false;
   let inView = true;
 
   const wrap = document.createElement('div');
@@ -44,18 +42,6 @@
     bars.appendChild(button);
     return button;
   });
-  // Pause and play: moving content that starts by itself and runs on needs a way to stop it.
-  const toggle = document.createElement('button');
-  toggle.type = 'button';
-  toggle.className = 'slides__toggle';
-  toggle.textContent = 'Pause';
-  toggle.setAttribute('aria-pressed', 'false');
-  toggle.addEventListener('click', () => {
-    pause(!paused);
-    toggle.textContent = paused ? 'Play' : 'Pause';
-    toggle.setAttribute('aria-pressed', String(paused));
-  });
-  if (!reduced.matches) bars.appendChild(toggle);
   wrap.appendChild(bars);
   wrap.classList.add('is-on');
 
@@ -75,7 +61,7 @@
   }
 
   function running() {
-    return !reduced.matches && !paused && inView && !document.hidden;
+    return !reduced.matches && inView && !document.hidden;
   }
 
   function tick(now) {
@@ -90,11 +76,6 @@
 
   function wake() {
     if (!frame && running()) frame = requestAnimationFrame(tick);
-  }
-
-  function pause(on) {
-    paused = on;
-    if (on) { cancelAnimationFrame(frame); frame = 0; last = 0; } else wake();
   }
 
   document.addEventListener('visibilitychange', wake);

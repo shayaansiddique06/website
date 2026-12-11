@@ -70,7 +70,8 @@ a:hover { color: var(--blue); text-decoration-thickness: .09em; }
   display: flex;
   justify-content: center;
   align-items: center;
-  min-height: min(900px, max(645px, calc(100svh - 72px)));
+  /* The opening screen: the animation fills the window below the top bar. */
+  min-height: max(560px, calc(100svh - 76px));
   padding-block: clamp(104px, 16vh, 166px) clamp(125px, 22vh, 230px);
 }
 .hero__copy {
@@ -172,6 +173,17 @@ summary:hover { color: var(--blue); }
 .footer__legal a { font-size: .98rem; color: var(--muted); text-decoration: none; padding-block: 12px; }
 .footer__legal a:hover { color: var(--ink); text-decoration: underline; }
 
+/* The headline, just below the opening screen. */
+.statement { padding-block: clamp(72px, 10vw, 150px) clamp(8px, 2vw, 24px); text-align: center; }
+.statement h1 {
+  max-width: 18ch;
+  margin-inline: auto;
+  font-size: clamp(2.7rem, 5.6vw, 5.8rem);
+  line-height: .95;
+  letter-spacing: -.058em;
+  text-wrap: balance;
+}
+
 /* The graph is drawn first; the words and the top bar come in when it has crossed the page
    (site/field.js). */
 .hero.is-drawing .hero__copy,
@@ -196,7 +208,7 @@ html.is-drawing .masthead { opacity: 0; }
   .footer__legal { justify-content: flex-start; }
   .masthead { flex-direction: column; justify-content: center; padding-block: 20px 14px; }
   .masthead nav a { padding-block: 6px; }
-  .hero { min-height: min(685px, max(580px, calc(100svh - 115px))); padding-block: 106px 134px; }
+  .hero { min-height: max(520px, calc(100svh - 114px)); padding-block: 106px 134px; }
   .hero__down { bottom: 1px; background: transparent; }
   .hero h1 { font-size: clamp(2.6rem, 10.6vw, 3.6rem); line-height: .96; letter-spacing: -.05em; }
   .feature { padding-block: 25px 26px; }

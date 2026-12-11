@@ -21,7 +21,7 @@
   const headline = copy?.querySelector('h1');
   const canvas = field?.querySelector('canvas');
   const pen = canvas?.getContext('2d');
-  if (!pen || !copy) return;
+  if (!pen) return;
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const drawTime = 2800;

@@ -16,13 +16,13 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Millennium Research. Safety Proven Through Mathematics.">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="/site/icon.png?v=20261211l" type="image/png">
+  <link rel="icon" href="/site/icon.png?v=20261211m" type="image/png">
   <link rel="preload" href="/site/fonts/cormorant-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/site/home.css?v=20261211l">
-  <link rel="stylesheet" href="/site/field.css?v=20261211l">
-  <link rel="stylesheet" href="/site/doors.css?v=20261211l">
-  <script src="/site/field.js?v=20261211l" defer></script>
-  <script src="/site/doors.js?v=20261211l" defer></script>
+  <link rel="stylesheet" href="/site/home.css?v=20261211m">
+  <link rel="stylesheet" href="/site/field.css?v=20261211m">
+  <link rel="stylesheet" href="/site/doors.css?v=20261211m">
+  <script src="/site/field.js?v=20261211m" defer></script>
+  <script src="/site/doors.js?v=20261211m" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -36,12 +36,14 @@
   </header>
 
   <main id="main">
-    <section class="hero" aria-labelledby="mission-title">
+    <!-- The opening screen is the animation alone (site/field-key.js); the headline follows it. -->
+    <section class="hero" role="img" aria-label="A key slides into a lock. The lock's pins rest on the key's cut edge, rising and falling as it moves, and line up when the key is all the way in.">
       <div class="hero-field" aria-hidden="true"><canvas></canvas></div>
-      <div class="hero__copy folio">
-        <h1 id="mission-title">Safety Proven Through Mathematics</h1>
-      </div>
-      <a class="hero__down" href="#research" aria-label="Scroll to our research">↓</a>
+      <a class="hero__down" href="#statement" aria-label="Scroll down">↓</a>
+    </section>
+
+    <section class="statement folio" id="statement" aria-labelledby="mission-title">
+      <h1 id="mission-title">Safety Proven Through Mathematics</h1>
     </section>
 
     <section class="mr-doors folio" id="research" aria-labelledby="research-label">

@@ -102,9 +102,7 @@
 .slides.is-on .slides__slide.is-current { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
 .slides.is-on .slides__slide h3 { font: 400 clamp(2.2rem, 4.4vw, 3.8rem)/1.05 var(--serif); letter-spacing: -.03em; }
 .slides.is-on .slides__slide p { margin-top: 16px; color: var(--muted); font-size: clamp(1.15rem, 1.6vw, 1.45rem); }
-.slides__bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)) auto; align-items: center; gap: 10px; margin-top: clamp(30px, 3.6vw, 48px); }
-.slides__toggle { margin-left: 8px; padding: 4px 2px; border: 0; background: none; color: var(--muted); font: 400 1rem var(--serif); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
-.slides__toggle:hover { color: var(--ink); }
+.slides__bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: center; gap: 10px; margin-top: clamp(30px, 3.6vw, 48px); }
 
 /* Each feature's drawing sits to the right of its words, and plays while its slide shows. */
 .art { display: none; }
@@ -213,8 +211,7 @@
   .slides.is-on .slides__slide { grid-template-columns: minmax(0, 1fr); row-gap: 22px; }
   .slides.is-on .art { grid-column: 1; grid-row: auto; justify-self: stretch; max-width: none; }
   .slides__bars { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-  .slides__toggle { grid-column: 1 / -1; justify-self: start; margin-left: 0; }
-}
+  }
 @media (max-width: 1100px) {
   .feature-list--short { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
