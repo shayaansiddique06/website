@@ -679,7 +679,7 @@ html { scroll-snap-type: y mandatory; scroll-padding-top: 0; } /* the 24px kept 
   .scene__grid { grid-template-columns: minmax(0, 1fr); row-gap: clamp(24px, 4vh, 40px); }
   .scene__stage { min-height: 0; }
 }
-.scene__say h3 { max-width: 15em; font-size: clamp(1.75rem, 3.4vw, 2.75rem); font-weight: 400; line-height: 1.06; letter-spacing: -.035em; text-wrap: balance; }
+.scene__say h2 { max-width: 15em; font-size: clamp(1.75rem, 3.4vw, 2.75rem); font-weight: 400; line-height: 1.06; letter-spacing: -.035em; text-wrap: balance; }
 .scene__say p { max-width: 40ch; margin-top: var(--s4); color: var(--ink-2); font-size: 1rem; line-height: 1.55; text-wrap: pretty; }
 
 /* The skill: the file as its author wrote it. One line is a comment, invisible where the skill is
@@ -1408,7 +1408,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   /* A feature's words and its scene on one phone screen: smaller code, a smaller title, less padding. */
   .scene { padding-block: 20px; }
   .scene__grid { row-gap: 20px; }
-  .scene__say h3 { font-size: 1.45rem; }
+  .scene__say h2 { font-size: 1.45rem; }
   .scene__say p { margin-top: var(--s2); font-size: .875rem; line-height: 1.5; }
   .scenes__title { margin-bottom: var(--s3); font-size: .95rem; }
   .skill__file { margin-bottom: var(--s2); font-size: .75rem; }
@@ -1439,7 +1439,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 @media (max-width: 560px) and (max-height: 600px) {
   .skill-result p span { display: none; }
   .skill-result__act { font-size: .75rem; padding: 4px 10px; }
-  .scene__say h3 { font-size: 1.3rem; }
+  .scene__say h2 { font-size: 1.3rem; }
   .scene__say p { font-size: .8125rem; }
   .scenes__title { margin-bottom: var(--s2); font-size: .875rem; }
   .purchase .phone { height: min(28svh, 170px); }
@@ -1452,6 +1452,34 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   .purchase .phone { justify-self: stretch; width: auto; height: auto; aspect-ratio: auto; padding: 0; border: 0; border-radius: 0; background: none; }
   .purchase .phone__time { display: none; }
   .purchase .phone__note { margin-top: 0; }
+}
+
+/* The money slide's second half: a purchase the agent asks for, sent to your phone to approve or deny.
+   It comes in once the spending has reached the limit, and Approve lights a moment later. */
+.spend__ask { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 20px; margin-top: var(--s5); padding: 14px 16px; border-radius: 16px; background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px var(--line-3); transition: opacity .6s ease, transform .7s cubic-bezier(.2, .8, .2, 1); }
+.spend__ask-from { grid-column: 1 / -1; color: var(--ink-3); font-size: .75rem; font-weight: 500; }
+.spend__ask-from span { font-weight: 400; }
+.spend__ask-text { color: var(--ink); font-size: .9375rem; line-height: 1.4; }
+.spend__ask-acts { display: flex; gap: 6px; font-size: .8125rem; }
+.spend__ask-acts span { padding: 7px 14px; border-radius: 10px; background: rgba(255, 255, 255, .1); color: var(--ink); }
+.spend__ask-acts .spend__yes { background: var(--ink); color: #000; font-weight: 500; transition: background-color .4s ease, color .4s ease; }
+@media (prefers-reduced-motion: no-preference) {
+  html.js .scene--spend:not(.is-reached-stop) .spend__ask { opacity: 0; transform: translateY(16px); }
+  html.js .scene--spend.is-reached-stop .spend__ask { transition-delay: .3s; }
+  html.js .scene--spend:not(.is-reached-stop) .spend__yes { background: rgba(255, 255, 255, .1); color: var(--ink); }
+  html.js .scene--spend.is-reached-stop .spend__yes { transition-delay: 1.6s; }
+}
+@media (max-width: 560px) {
+  .spend__ask { grid-template-columns: minmax(0, 1fr); margin-top: var(--s3); }
+  .spend__ask-acts span { flex: 1; text-align: center; }
+}
+/* Short phones (an iPhone SE): a flatter chart and a smaller figure, so the money slide is still one screen. */
+@media (max-width: 560px) and (max-height: 640px) {
+  .scene--spend .spend__amount { font-size: 2.6rem; }
+  .scene--spend .spend__chart { margin-top: var(--s3); }
+  .scene--spend .spend__axis { margin-top: 4px; font-size: .75rem; }
+  .scene--spend .spend__ask { margin-top: var(--s2); padding: 9px 12px; gap: 4px 16px; }
+  .scene--spend .spend__ask-text { font-size: .875rem; }
 }
 /* The compatible agent list is also the static reduced-motion and print layout. */
 .agents {
@@ -1739,8 +1767,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
     <section class="snap scene scene--skill" data-scene aria-labelledby="scanner-title">
       <div class="wrap scene__grid">
           <div class="scene__say">
-            <h2 class="scenes__title" id="more-heading">More ways to stay in control</h2>
-            <h3 id="scanner-title">Spot hidden instructions in a skill</h3>
+            <h2 id="scanner-title">Spot hidden instructions in a skill</h2>
             <p>Before your agent uses a skill from GitHub, YOLO checks it for instructions hidden from you, like the ones <a class="ulink" href="https://arxiv.org/html/2601.10338v1#S4.SS5.SSS2">researchers found in a code review skill</a>.</p>
           </div>
           <div class="scene__stage">
@@ -1771,8 +1798,8 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
     <section class="snap scene scene--spend" data-scene aria-labelledby="spending-title">
       <div class="wrap scene__grid">
           <div class="scene__say">
-            <h3 id="spending-title">Set a spending limit</h3>
-            <p>Choose a monthly limit and an amount to be warned at. When spending reaches the limit, YOLO pauses your coding agent, and it can&rsquo;t start anything new until you raise the limit.</p>
+            <h2 id="spending-title">Stop your agent from overspending</h2>
+            <p>Set a monthly limit. YOLO warns you as spending gets close, and pauses your coding agent once it hits the limit. Anything your agent wants to buy comes to your phone first: nothing is bought until you approve.</p>
           </div>
           <div class="scene__stage">
             <div class="spend" aria-hidden="true">
@@ -1791,6 +1818,11 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
                 <span class="spend__label spend__label--warn">Warning at $4,000</span>
               </div>
               <p class="spend__axis"><span>This month</span><span>Day 22: limit reached</span></p>
+              <div class="spend__ask">
+                <p class="spend__ask-from">YOLO <span>on your phone</span></p>
+                <p class="spend__ask-text">Codex wants to buy $1,200 in compute credits from Acme Compute.</p>
+                <p class="spend__ask-acts"><span>Deny</span><span class="spend__yes">Approve</span></p>
+              </div>
             </div>
           </div>
       </div>
@@ -1799,7 +1831,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
     <section class="snap scene scene--undo" data-scene aria-labelledby="undo-title">
       <div class="wrap scene__grid">
           <div class="scene__say">
-            <h3 id="undo-title">Take back a file edit</h3>
+            <h2 id="undo-title">Reverse file edits</h2>
             <p>Undo an edit when the file still matches the version YOLO recorded. The rest of the session&rsquo;s work stays.</p>
           </div>
           <div class="scene__stage">
@@ -1825,31 +1857,6 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
       </div>
     </section>
 
-    <section class="snap scene scene--phone" data-scene aria-labelledby="phone-title">
-      <div class="wrap scene__grid">
-          <div class="scene__say">
-            <h3 id="phone-title">Approve purchases from your phone</h3>
-            <p>A purchase your agent wants to make comes to your phone, to approve or deny.</p>
-          </div>
-          <div class="scene__stage">
-            <div class="purchase" aria-hidden="true">
-              <div class="phone">
-                <p class="phone__time">2:14</p>
-                <div class="phone__note">
-                  <p class="phone__app">YOLO</p>
-                  <p class="phone__ask">Let Codex buy $1,200 USD in compute credits from Acme Compute for the Storefront project?</p>
-                  <p class="phone__acts"><span>Deny</span><span class="phone__yes">Approve</span></p>
-                </div>
-              </div>
-              <ol class="purchase__steps">
-                <li><time>2:14 PM</time><span>Your agent asks to buy $1,200 USD in compute credits from Acme Compute.</span></li>
-                <li><time>2:14 PM</time><span>The request comes to your phone. The agent waits.</span></li>
-                <li><time>2:15 PM</time><span>You approve. Nothing is bought without it.</span></li>
-              </ol>
-            </div>
-          </div>
-      </div>
-    </section>
   </main>
 
   <footer class="footer">

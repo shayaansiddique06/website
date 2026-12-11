@@ -95,7 +95,7 @@ def page(*, preview=False):
       '{{MB}}':mb,'{{STEPS}}':steps(),'{{AGENTS}}':R('part-agents.html').strip(),
       '{{SPENDING_TITLE}}':c.SPENDING_TITLE,
       '{{SCANNER_TITLE}}':c.SCANNER_TITLE,
-      '{{UNDO_TITLE}}':c.UNDO_TITLE,'{{PHONE_TITLE}}':c.PHONE_TITLE,
+      '{{UNDO_TITLE}}':c.UNDO_TITLE,
       '{{CLOSING_HEADING}}':words(c.CLOSING_HEADING),'{{CLOSING_PLAIN}}':html.escape(c.CLOSING_HEADING,quote=True),
       '{{CLOSING_LINE}}':closing_line,
       '{{FORM_NOTE}}':'<p class="facts">Preview only · Test signups stay on this Mac.</p>' if preview else '',
