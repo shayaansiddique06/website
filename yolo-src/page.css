@@ -230,14 +230,32 @@ html.intro-on .hero, html.intro-on .hero *, html.intro-on .nav * { animation-pla
    list). Each scene shows the thing the feature acts on, each in a composition of its own, and the
    feature does its one job once as the scene comes into view (.is-playing, from the script). The
    finished state is the default: without scripts or with reduced motion, each scene stands done. */
-.scenes { display: grid; gap: clamp(112px, 14vw, 200px); margin-top: clamp(48px, 7vw, 96px); }
-.scene { display: grid; column-gap: clamp(32px, 6vw, 96px); row-gap: var(--s6); align-items: end; }
+/* Snap scrolling (a proposal, 2026-12-11): the page moves a screen at a time, the top bar and the hero,
+   the session scene with its steps, then each feature; the footer is the last stop. */
+html { scroll-snap-type: y mandatory; scroll-padding-top: 0; } /* the 24px kept for link jumps would offset every stop */
+.nav { scroll-snap-align: start; }
+.snap { display: grid; align-content: center; min-height: 100vh; min-height: 100svh; scroll-snap-align: start; }
+.footer { scroll-snap-align: end; }
+.session.snap { padding-block: clamp(20px, 4vh, 48px); }
+
+/* The four features share one grid: the words in the left column, the thing the feature acts on in a
+   stage of one size on the right, both centred on the screen. */
+.scene { padding-block: clamp(32px, 7vh, 80px); --stage-h: min(62vh, 560px); }
+.scene__grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(40px, 7vw, 112px); align-items: center; }
+.scene__stage { display: grid; align-content: center; min-height: var(--stage-h); }
+.scenes__title { margin-bottom: clamp(20px, 4vh, 40px); color: var(--ink-3); font-size: clamp(1.05rem, 1.5vw, 1.3rem); font-weight: 400; letter-spacing: -.01em; }
+.diff { min-width: 0; }
+.diff__lines li { text-overflow: ellipsis; }
+@media (max-width: 820px) {
+  .scene { --stage-h: min(46svh, 420px); }
+  .scene__grid { grid-template-columns: minmax(0, 1fr); row-gap: clamp(24px, 4vh, 40px); }
+  .scene__stage { min-height: 0; }
+}
 .scene__say h3 { max-width: 15em; font-size: clamp(1.75rem, 3.4vw, 2.75rem); font-weight: 400; line-height: 1.06; letter-spacing: -.035em; text-wrap: balance; }
 .scene__say p { max-width: 40ch; margin-top: var(--s4); color: var(--ink-2); font-size: 1rem; line-height: 1.55; text-wrap: pretty; }
 
 /* The skill: the file as its author wrote it. One line is a comment, invisible where the skill is
    shown; the scan finds it. */
-.scene--skill { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); }
 .skill { position: relative; overflow: hidden; padding-block: var(--s2); }
 .skill__file { margin-bottom: var(--s4); color: var(--ink-3); font: 400 .875rem/1.4 var(--mono); }
 .skill__lines { margin: 0; padding: 0; list-style: none; counter-reset: line; font: 300 clamp(.8125rem, 1.2vw, 1rem)/1.95 var(--mono); color: var(--ink-2); }
@@ -248,12 +266,9 @@ html.intro-on .hero, html.intro-on .hero *, html.intro-on .nav * { animation-pla
 .skill__scan { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--ink); box-shadow: 0 0 18px 3px rgba(255, 255, 255, .35); opacity: 0; pointer-events: none; }
 
 /* The spending cap: the month's spend climbing along the track to the limit. */
-.scene--spend { grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); grid-template-areas: "amount say" "track track"; align-items: end; }
-.spend { display: contents; }
-.spend__amount { grid-area: amount; font-size: clamp(4.5rem, 14vw, 12rem); font-weight: 400; line-height: .85; letter-spacing: -.065em; font-variant-numeric: tabular-nums; }
+.spend__amount { font-size: clamp(4rem, 9.5vw, 9rem); font-weight: 400; line-height: .85; letter-spacing: -.065em; font-variant-numeric: tabular-nums; }
 .spend__sign { margin-right: .04em; color: var(--ink-3); font-size: .5em; vertical-align: .62em; letter-spacing: 0; }
-.scene--spend .scene__say { grid-area: say; }
-.spend__track { grid-area: track; position: relative; height: 2px; margin-block: 3.4rem 3.2rem; background: var(--line-2); }
+.spend__track { position: relative; height: 2px; margin-block: 3.4rem 2.4rem; background: var(--line-2); }
 .spend__fill { position: absolute; inset: 0 auto 0 0; width: 100%; background: var(--ink); }
 .spend__mark { position: absolute; top: -9px; width: 2px; height: 20px; background: var(--ink); }
 .spend__mark span { position: absolute; top: 30px; white-space: nowrap; color: var(--ink); font-size: .9375rem; transition: color .4s ease; }
@@ -264,7 +279,6 @@ html.intro-on .hero, html.intro-on .hero *, html.intro-on .nav * { animation-pla
 .spend__mark--stop span { top: auto; bottom: 30px; right: 0; }
 
 /* The undo: the session's edit to one file taken back; the other file's edit kept. */
-.scene--undo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; }
 .diff { font: 300 clamp(.8125rem, 1.15vw, .96rem)/1.95 var(--mono); }
 .diff__file { display: flex; justify-content: space-between; gap: var(--s4); padding-block: var(--s3); color: var(--ink); font-weight: 400; }
 .diff__file--kept { margin-top: var(--s5); color: var(--ink-2); }
@@ -272,13 +286,12 @@ html.intro-on .hero, html.intro-on .hero *, html.intro-on .nav * { animation-pla
 .diff__file:not(.diff__file--kept) .diff__state { color: var(--ink); }
 .diff__lines { margin: 0; padding: 0; list-style: none; color: var(--ink-3); }
 .diff__lines li { padding-left: 2em; white-space: pre; overflow: hidden; }
-.diff__add { position: relative; max-height: 0; opacity: 0; color: var(--ink); transition: max-height .6s ease, opacity .4s ease; }
+/* Finished: the taken-back lines stay, struck through and dimmed, so the scene shows what was undone. */
+.diff__add { position: relative; color: var(--ink); opacity: .35; text-decoration: line-through; text-decoration-color: currentColor; transition: opacity .6s ease, text-decoration-color .4s ease; }
 .diff__add::before { content: "+"; position: absolute; left: .5em; color: var(--ink); }
 
 /* The phone: the request on the lock screen. */
-.scene--phone { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
-.scene--phone .phone { justify-self: center; }
-.phone { position: relative; width: clamp(240px, 24vw, 300px); aspect-ratio: 9 / 18.5; padding: 22% 14px 0; border: 1.5px solid var(--line-3); border-radius: 44px; background: radial-gradient(120% 70% at 50% 0%, #1b1b1b, #000 70%); }
+.phone { position: relative; justify-self: start; height: var(--stage-h); aspect-ratio: 9 / 18.5; padding: 22% 14px 0; border: 1.5px solid var(--line-3); border-radius: 44px; background: radial-gradient(120% 70% at 50% 0%, #1b1b1b, #000 70%); }
 .phone__time { color: var(--ink); font-size: clamp(2.75rem, 4.6vw, 3.75rem); font-weight: 400; line-height: 1; letter-spacing: -.04em; text-align: center; }
 .phone__note { margin-top: 26%; padding: 12px 14px; border-radius: 18px; background: rgba(255, 255, 255, .1); backdrop-filter: blur(12px); transition: opacity .6s ease, transform .7s cubic-bezier(.2, .8, .2, 1); }
 .phone__app { color: var(--ink-3); font-size: .75rem; font-weight: 500; }
@@ -287,11 +300,6 @@ html.intro-on .hero, html.intro-on .hero *, html.intro-on .nav * { animation-pla
 .phone__acts span { padding: 6px 0; border-radius: 10px; background: rgba(255, 255, 255, .1); color: var(--ink); }
 .phone__acts .phone__yes { background: var(--ink); color: #000; font-weight: 500; }
 
-@media (max-width: 820px) {
-  .scene--skill, .scene--undo, .scene--phone { grid-template-columns: minmax(0, 1fr); }
-  .scene--spend { grid-template-columns: minmax(0, 1fr); grid-template-areas: "say" "amount" "track"; }
-  .scene--phone .phone { justify-self: center; }
-}
 
 /* The scenes playing: the starting state, held until the scene is in view. */
 @media (prefers-reduced-motion: no-preference) {
@@ -302,8 +310,8 @@ html.intro-on .hero, html.intro-on .hero *, html.intro-on .nav * { animation-pla
   html.js .scene.is-playing .skill__note { transition-delay: 1.5s; }
   html.js .scene:not(.is-playing) .spend__fill { width: 0; }
   html.js .scene:not(.is-reached-warn) .spend__mark--warn span, html.js .scene:not(.is-reached-stop) .spend__mark--stop span { color: var(--line-3); }
-  html.js .scene:not(.is-playing) .diff__add { max-height: 2em; opacity: 1; }
-  html.js .scene.is-playing .diff__add { transition-delay: .9s; text-decoration: line-through; }
+  html.js .scene:not(.is-playing) .diff__add { opacity: 1; text-decoration-color: transparent; }
+  html.js .scene.is-playing .diff__add { transition-delay: .9s; }
   html.js .scene:not(.is-playing) .diff__file:not(.diff__file--kept) .diff__state { opacity: 0; }
   html.js .scene .diff__file .diff__state { transition: opacity .5s ease 1.4s; }
   html.js .scene:not(.is-playing) .phone__note { opacity: 0; transform: translateY(-24px) scale(.96); }
@@ -889,4 +897,18 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   .dstep i::before { forced-color-adjust: none; background-image: linear-gradient(90deg, Highlight 0 2px, transparent 2px 5px, Highlight 5px 7px); }
   /* each line gets a backplate here, and at the usual tight leading the second line's would cover the y of "only" */
   .get h2 { line-height: 1.12; }
+}
+
+/* Last, so it wins over the base rules above it. */
+@media (max-width: 560px) {
+  /* A feature's words and its scene on one phone screen: smaller code, a smaller title, less padding. */
+  .scene { padding-block: 20px; }
+  .scene__grid { row-gap: 20px; }
+  .scene__say h3 { font-size: 1.45rem; }
+  .scene__say p { margin-top: var(--s2); font-size: .875rem; line-height: 1.5; }
+  .scenes__title { margin-bottom: var(--s3); font-size: .95rem; }
+  .skill__file { margin-bottom: var(--s2); font-size: .75rem; }
+  .skill__lines, .diff { font-size: .68rem; line-height: 1.6; }
+  .skill__lines li { padding-left: 2.6em; }
+  .skill__note { margin-top: var(--s2); padding-left: 2.6em; font-size: .75rem; }
 }

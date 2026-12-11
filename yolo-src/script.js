@@ -88,6 +88,26 @@
   d.addEventListener("DOMContentLoaded", function () {
     var introLog = d.querySelector(".intro__log");
     if (introLog && root.classList.contains("intro-on")) runIntro(introLog); else endIntro(true);
+    // Screen two holds the session scene and its four steps on one screen: the scene is scaled (CSS
+    // zoom, which shrinks its box too) to the height the window leaves it, never below 45%.
+    var stageEl = d.querySelector(".stage"), stepsEl = d.querySelector(".demo__steps"), sessionEl = d.querySelector(".session");
+    if (stageEl && stepsEl && sessionEl && "zoom" in stageEl.style) {
+      var fitStage = function () {
+        stageEl.style.zoom = "";
+        // On a phone the scene is drawn tall and narrow; scaled to one screen its words would be too small
+        // to read, so there the section is allowed to run past one screen.
+        if (window.innerWidth < 600) return;
+        var pad = window.getComputedStyle(sessionEl), wrap = sessionEl.firstElementChild;
+        // Everything on the screen but the scene: the padding, the steps and the space between them.
+        var rest = parseFloat(pad.paddingTop) + parseFloat(pad.paddingBottom) + wrap.offsetHeight - stageEl.offsetHeight;
+        var fit = Math.max(.45, Math.min(1, (window.innerHeight - rest - 2) / stageEl.offsetHeight));
+        if (fit < .995) stageEl.style.zoom = String(fit);
+      };
+      fitStage();
+      window.addEventListener("resize", fitStage);
+      window.addEventListener("load", fitStage);
+      if (d.fonts && d.fonts.ready) d.fonts.ready.then(fitStage);
+    }
     // The feature scenes: each plays once, the first time it is mostly in view; not with reduced motion,
     // where each stands finished. The spending scene's counter and bar run on one clock.
     var scenes = d.querySelectorAll("[data-scene]");
