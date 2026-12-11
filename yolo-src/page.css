@@ -1063,12 +1063,13 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 
 /* Phones, final word (the owner, 2026-12-11: too condensed on an iPhone). A phone no longer squeezes each
    feature into one screen: every section is as tall as its content needs, with room around and inside it;
-   the page still settles on a section's top when a scroll ends near one (proximity, not mandatory, so a
-   long section is never jumped over). The type is the size it is everywhere else, nothing is folded away,
+   the page scrolls freely. The type is the size it is everywhere else, nothing is folded away,
    and the hidden instruction reads as one sentence. These rules come last so they win over the squeeze
    rules above, which still serve nothing wider than a phone. */
 @media (max-width: 560px) {
-  html { scroll-snap-type: y proximity; }
+  /* No snapping at all on a phone: a thumb scrolls the page freely and it stays where the thumb leaves it
+     (even proximity snapping pulled the page when a scroll ended near a section's top). */
+  html { scroll-snap-type: none; }
   .snap { min-height: 0; }
   .hero.snap, .hero { min-height: calc(100svh - var(--nav)); }
   .session.snap { padding-block: 56px 72px; }

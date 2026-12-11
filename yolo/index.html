@@ -14,9 +14,9 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="YOLO">
   <meta property="og:url" content="https://www.millenniumresearch.ai/yolo/">
-  <meta property="og:title" content="YOLO · Auto mode, made safe.">
+  <meta property="og:title" content="YOLO · Auto mode, made safe">
   <meta property="og:description" content="Run your coding agent in auto mode, safely. YOLO for Mac keeps credentials out of reach in supported coding sessions, approves routine project work and pauses risky requests for you. Join the waitlist.">
-  <meta property="og:image" content="https://www.millenniumresearch.ai/yolo/og.png?v=20261211d">
+  <meta property="og:image" content="https://www.millenniumresearch.ai/yolo/og.png?v=20261211e">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="YOLO. Auto mode, made safe. In an agent&#x27;s session, reads of a private SSH key, an .env file and cloud credentials are blocked, the tests and a commit are approved, and a force push waits for you.">
@@ -1488,12 +1488,13 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 
 /* Phones, final word (the owner, 2026-12-11: too condensed on an iPhone). A phone no longer squeezes each
    feature into one screen: every section is as tall as its content needs, with room around and inside it;
-   the page still settles on a section's top when a scroll ends near one (proximity, not mandatory, so a
-   long section is never jumped over). The type is the size it is everywhere else, nothing is folded away,
+   the page scrolls freely. The type is the size it is everywhere else, nothing is folded away,
    and the hidden instruction reads as one sentence. These rules come last so they win over the squeeze
    rules above, which still serve nothing wider than a phone. */
 @media (max-width: 560px) {
-  html { scroll-snap-type: y proximity; }
+  /* No snapping at all on a phone: a thumb scrolls the page freely and it stays where the thumb leaves it
+     (even proximity snapping pulled the page when a scroll ended near a section's top). */
+  html { scroll-snap-type: none; }
   .snap { min-height: 0; }
   .hero.snap, .hero { min-height: calc(100svh - var(--nav)); }
   .session.snap { padding-block: 56px 72px; }
@@ -1651,7 +1652,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
               </g>
             </svg>
           </h1>
-          <p class="hero__line">Auto mode, made safe.</p>
+          <p class="hero__line">Auto mode, made safe</p>
 
           <div class="hero__cta">
             <div class="signup" id="join" data-signup>
