@@ -11,7 +11,8 @@
   // /?graph=polynomial, to compare.
   if (new URLSearchParams(location.search).get('graph') !== 'polynomial') {
     const script = document.createElement('script');
-    script.src = '/site/field-key.js';
+    // The same version tag as this file's, so a new key is never served from an old cache.
+    script.src = '/site/field-key.js' + (document.currentScript ? new URL(document.currentScript.src).search : '');
     document.head.appendChild(script);
     return;
   }

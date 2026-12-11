@@ -1,17 +1,18 @@
 (() => {
-  // The opening screen's graph: a key built from sine and cosine.
+  // The opening screen's graph: one function, drawn from left to right, whose graph is a key.
   //
-  // Its bow is the circle a point traces as it turns, x = cx + R·cos t, y = R·sin t. As the point
-  // goes round, its height is carried along the blade as a sine wave. Then harmonics are added,
-  //   s_N(x) = (2/π) · Σ_{n=1..N} (−1)^(n+1) · sin(n·k·x + n·φ) / n,
-  // the Fourier series of a sawtooth, and the smooth wave sharpens into the key's teeth. The blade's
-  // top is the line y = −w, and its tip closes the two. The graph is drawn from left to right, and
-  // the headline comes in when it is done.
+  // In the manner of the well-known heart curve, y = x^(2/3) + 0.9·√(5 − x²)·sin(aπx), it is
+  //   y(x) = c(x) + e(x) · sin(ω·x),
+  // a fast sine wave between two bounds: c is the middle of the key at x and e is half its height
+  // there, so the wave fills the key exactly and the key is what the eye sees. The bounds are the
+  // key's outline taken slice by slice: the bow, the circle x² + y² = R², whose half-height is
+  // √(R² − x²); a collar; the blade, between y = ±w; the cuts along its lower edge, V-shaped and as
+  // deep as the first six digits of π, 3 1 4 1 5 9; and the tip, closing to a point. Since it is one
+  // function of x, it cannot leave a hole in the bow, so the bow is drawn whole.
   //
-  // Then it answers the pointer: left and right turn the point on the circle, and with it the
-  // phase φ, so the teeth shift along the blade; up and down set how many harmonics are summed,
-  // from one smooth sine near the top of the screen to sharp teeth near the bottom. On a touch
-  // screen, drag across it.
+  // It is drawn from left to right on graph paper, and the headline comes in when it is done. Then
+  // the pointer is its frequency, as the heart's slider a is: move left for a slower wave, right
+  // for a faster one; the key stays filled either way. On a touch screen, drag across it.
   const field = document.querySelector('.hero-field');
   const hero = field?.closest('.hero');
   const copy = hero?.querySelector('.hero__copy');
@@ -22,20 +23,20 @@
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const TAU = Math.PI * 2;
-  const introTime = 4200;
-  const MAX_TERMS = 9;
+  const DIGITS = [3, 1, 4, 1, 5, 9];
+  const drawTime = 3400;
   let layout;
   let frame = 0;
   let previous = 0;
   let start;
-  let intro = reduced.matches ? 1 : 0;
-  const state = { phase: 0, terms: 7 }; // what is drawn
-  const aim = { phase: 0, terms: 7 }; // where the pointer wants it
+  let progress = reduced.matches ? 1 : 0;
+  let period = 0; // the wave's period in pixels, set with the layout
+  let aimPeriod = 0;
   let pointerOn = false;
 
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
-  const span = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+  const smooth = (a, b, t) => a + (b - a) * (t * t * (3 - 2 * t));
 
   function resize() {
     const bounds = field.getBoundingClientRect();
@@ -51,188 +52,152 @@
     pen.lineJoin = 'round';
 
     const narrow = width < 600;
-    // The key sits below the headline, so the words read on clear ground.
-    const mid = height * (narrow ? .73 : .66);
-    const R = Math.min(height * (narrow ? .11 : .14), width * (narrow ? .14 : .095));
-    const w = R * .3;
-    const teeth = R * .7;
-    const cx = width * (narrow ? .2 : .17);
-    const bladeStart = cx + Math.sqrt(R * R - w * w);
-    const tip = width * (narrow ? .93 : .87);
-    const cutsFrom = bladeStart + (tip - bladeStart) * (narrow ? .25 : .3);
-    const cutsTo = tip - w * 1.7;
-    const cycles = narrow ? 4 : 6;
     let clear = null;
+    let below = 0; // the headline's foot, in the field's coordinates
     if (headline) {
       const r = headline.getBoundingClientRect();
-      if (r.width) clear = { x: r.left - bounds.left + r.width / 2, y: r.top - bounds.top + r.height / 2, rx: r.width * .58, ry: r.height * 1.15 };
+      if (r.width) {
+        clear = { x: r.left - bounds.left + r.width / 2, y: r.top - bounds.top + r.height / 2, rx: r.width * .58, ry: r.height * 1.15 };
+        below = r.bottom - bounds.top;
+      }
     }
+    // The key sits below the headline, so the words read on clear ground.
+    let mid = height * (narrow ? .73 : .69);
+    // On a phone the width sets the key's size, so it runs nearly edge to edge.
+    let R = Math.min(height * (narrow ? .12 : .15), width * (narrow ? .15 : .1));
+    const teethShare = narrow ? .85 : .75;
+    // On a short screen (a phone held sideways) the key moves down, and only if it still does not
+    // fit, shrinks, so that the bow never reaches into the headline or the key past the frame.
+    const ceiling = below + 16;
+    const floor = height - 16;
+    const reach = .3 + teethShare; // how far below the middle the teeth go, in units of R
+    R = Math.max(0, Math.min(R, (floor - ceiling) / (1 + reach)));
+    mid = clamp(mid, ceiling + R, floor - reach * R);
+    const w = R * .3;
+    const key = {
+      cx: narrow ? width * .03 + R : width * .17,
+      R,
+      w,
+      collarH: w * 1.5,
+      teeth: R * teethShare,
+      tip: width * (narrow ? .97 : .88),
+    };
+    key.from = key.cx - R;
+    key.join = key.cx + Math.sqrt(R * R - key.collarH ** 2);
+    key.collarTo = key.join + R * .22;
+    // The cuts get more of a short blade, so each V spans several waves.
+    key.cutsFrom = key.collarTo + (key.tip - key.collarTo) * (narrow ? .2 : .32);
+    key.cutsTo = key.tip - w * 2.2;
+    key.bevel = key.tip - w * 1.4;
+    const base = narrow ? 4.4 : 8; // pixels per wave at rest
+    if (!period) period = base;
+    aimPeriod = aimPeriod || base;
     layout = {
-      width, height, narrow, mid, R, w, teeth, cx, bladeStart, tip, cutsFrom, cutsTo, clear,
-      k: TAU * cycles / (cutsTo - cutsFrom),
-      left: bounds.left + window.scrollX, top: bounds.top + window.scrollY,
+      width, height, narrow, mid, key, clear, base,
+      grid: narrow ? 44 : 64,
+      left: bounds.left + window.scrollX,
     };
     draw();
   }
 
-  // The Fourier sum, with a fractional number of terms: the last term fades in as N grows. Each
-  // term is damped by Lanczos's σ-factor, sinc(n / (N + 1)), which removes the ringing (the Gibbs
-  // overshoot) a cut-off Fourier series shows at the jumps, so the teeth come out clean.
-  function saw(x, terms, phase) {
-    const { k, cutsFrom } = layout;
-    let s = 0;
-    const whole = Math.floor(terms);
-    for (let n = 1; n <= Math.min(MAX_TERMS, whole + 1); n++) {
-      const weight = n <= whole ? 1 : terms - whole;
-      if (weight <= 0) break;
-      const z = Math.PI * n / (terms + 1);
-      const sigma = Math.sin(z) / z;
-      s += weight * sigma * (n % 2 ? 1 : -1) * Math.sin(n * (k * (x - cutsFrom) + phase)) / n;
-    }
-    return s * 2 / Math.PI;
-  }
-  // The blade's lower edge: the straight blade, then the teeth, which grow in over half a cycle.
-  function edge(x, terms, phase) {
-    const { mid, w, teeth, cutsFrom, cutsTo, k } = layout;
-    if (x <= cutsFrom) return mid + w;
-    const grow = clamp((x - cutsFrom) / (Math.PI / k), 0, 1);
-    const end = clamp((cutsTo - x) / (Math.PI / k), 0, 1);
-    return mid + w + teeth * Math.min(grow, end) * (.5 + .5 * saw(x, terms, phase));
+  // How far the key's lower edge sits below the blade's lower line along the cuts: a V for each
+  // digit, between peaks at the teeth's full depth.
+  function cut(x) {
+    const { cutsFrom, cutsTo, teeth } = layout.key;
+    if (x <= cutsFrom || x >= cutsTo) return teeth;
+    const span = (cutsTo - cutsFrom) / DIGITS.length;
+    const i = Math.min(DIGITS.length - 1, Math.floor((x - cutsFrom) / span));
+    const v = 1 - Math.abs((x - cutsFrom - i * span) / span - .5) / .5;
+    return teeth * (1 - (.12 + .8 * DIGITS[i] / 9) * v);
   }
 
-  const label = (text, x, y, align = 'left') => {
-    pen.font = `italic 400 ${layout.narrow ? 14 : 17}px "Cormorant Garamond", Georgia, serif`;
-    pen.textAlign = align;
-    pen.textBaseline = 'middle';
-    pen.fillText(text, x, y);
-  };
+  // The key's top and bottom at x (screen y grows downward), or null outside it.
+  function bounds(x) {
+    const { mid, key } = layout;
+    const { cx, R, w, collarH, join, collarTo, cutsFrom, teeth, bevel, tip } = key;
+    if (x < key.from || x > tip) return null;
+    if (x <= join) {
+      const half = Math.sqrt(Math.max(0, R * R - (x - cx) ** 2));
+      return [mid - half, mid + half];
+    }
+    if (x <= collarTo) return [mid - collarH, mid + collarH];
+    // The blade: straight above; below, the straight edge, a ramp down to the teeth, then the cuts.
+    const ramp = teeth * .6;
+    let low;
+    if (x < cutsFrom - ramp) low = mid + w;
+    else if (x < cutsFrom) low = mid + w + teeth * (x - (cutsFrom - ramp)) / ramp;
+    else low = mid + w + cut(x);
+    if (x <= bevel) return [mid - w, low];
+    // The tip: the top bevels down and the bottom rises, to meet at a point.
+    const t = (x - bevel) / (tip - bevel);
+    return [smooth(mid - w, mid, t), smooth(low, mid, t)];
+  }
 
   function draw() {
     if (!layout) return;
-    const { width, height, mid, R, w, cx, bladeStart, tip, cutsFrom, cutsTo, clear, narrow, k } = layout;
+    const { width, height, mid, key, clear, grid } = layout;
     pen.clearRect(0, 0, width, height);
     pen.strokeStyle = '#000';
     pen.fillStyle = '#000';
+    const reach = key.from + (key.tip - key.from) * ease(progress);
 
-    // The opening, in stages: the axes; the circle, traced by the turning point; the sine wave
-    // carried along the blade; the harmonics added; and the rest of the key.
-    const axes = span(intro, 0, .12);
-    const circle = ease(span(intro, .05, .34));
-    const wave = ease(span(intro, .32, .68));
-    const harmonics = span(intro, .66, .9);
-    const body = span(intro, .8, .98);
-    const terms = intro < 1 ? 1 + (state.terms - 1) * ease(harmonics) : state.terms;
-    const phase = state.phase;
+    // Graph paper: a square grid, the x-axis through the key's middle and the y-axis through the
+    // bow's centre, as in a plotted graph.
+    const paper = Math.min(1, progress * 4 + (progress === 1 ? 1 : 0));
+    pen.globalAlpha = .09 * paper;
+    pen.lineWidth = 1;
+    pen.beginPath();
+    const ox = key.cx % grid;
+    const oy = mid % grid;
+    for (let x = ox; x < width; x += grid) { pen.moveTo(x, 0); pen.lineTo(x, height); }
+    for (let y = oy; y < height; y += grid) { pen.moveTo(0, y); pen.lineTo(width, y); }
+    pen.stroke();
+    pen.globalAlpha = .3 * paper;
+    pen.lineWidth = 1.1;
+    pen.beginPath();
+    pen.moveTo(0, mid);
+    pen.lineTo(width, mid);
+    pen.moveTo(key.cx, 0);
+    pen.lineTo(key.cx, height);
+    for (let x = ox; x < width; x += grid) { pen.moveTo(x, mid - 5); pen.lineTo(x, mid + 5); }
+    for (let y = oy; y < height; y += grid) { pen.moveTo(key.cx - 5, y); pen.lineTo(key.cx + 5, y); }
+    pen.stroke();
 
-    // Faint axes: x along the key, y through the circle's centre.
-    if (axes) {
-      pen.globalAlpha = .16 * axes;
-      pen.lineWidth = .8;
-      pen.beginPath();
-      pen.moveTo(0, mid);
-      pen.lineTo(width * axes, mid);
-      pen.moveTo(cx, mid - R * 1.35);
-      pen.lineTo(cx, mid - R * 1.35 + R * 2.7 * axes);
-      for (let i = 1; i < 12; i++) {
-        const x = i / 12 * width;
-        if (x > width * axes) break;
-        pen.moveTo(x, mid - (i % 3 ? 3 : 5));
-        pen.lineTo(x, mid + (i % 3 ? 3 : 5));
-      }
-      pen.stroke();
+    // The function: y = c(x) + e(x)·sin(ωx), sampled every half pixel.
+    const omega = TAU / period;
+    pen.beginPath();
+    let first = true;
+    let tip = null;
+    for (let x = key.from; x <= reach; x += .5) {
+      const b = bounds(x);
+      if (!b) continue;
+      const c = (b[0] + b[1]) / 2;
+      const e = (b[1] - b[0]) / 2;
+      const y = c + e * Math.sin(omega * (x - key.from) - Math.PI / 2);
+      if (first) { pen.moveTo(x, y); first = false; } else pen.lineTo(x, y);
+      tip = [x, y];
     }
+    pen.globalAlpha = .92;
+    pen.lineWidth = layout.narrow ? .9 : 1.5;
+    pen.stroke();
 
-    // The bow: the circle (cos t, sin t), traced from t = 0.
-    const angleNow = intro < 1 ? (circle < 1 ? circle * TAU : TAU + wave * k * (tip - bladeStart)) : phase;
-    if (circle) {
-      pen.globalAlpha = .95;
-      pen.lineWidth = 1.8;
+    // The pen's tip while the graph is being drawn.
+    if (progress < 1 && tip) {
       pen.beginPath();
-      pen.arc(cx, mid, R, 0, -circle * TAU, true);
-      pen.stroke();
-    }
-
-    // The blade's lower edge: first the sine wave carried from the circle, then the harmonics.
-    const reach = intro < 1 ? bladeStart + (tip - bladeStart) * wave : tip;
-    if (wave) {
-      pen.beginPath();
-      pen.moveTo(bladeStart, mid + w);
-      let x = bladeStart;
-      for (; x <= Math.min(reach, cutsTo); x += 1) pen.lineTo(x, edge(x, terms, phase));
-      pen.globalAlpha = .95;
-      pen.lineWidth = 1.8;
-      pen.stroke();
-    }
-
-    // The rest of the key: the blade's top line, the tip, the collar where it meets the bow, and
-    // the hole in the bow.
-    if (body) {
-      pen.globalAlpha = .95 * body;
-      pen.lineWidth = 1.8;
-      pen.beginPath();
-      pen.moveTo(bladeStart, mid - w);
-      pen.lineTo(tip - w * 1.15, mid - w);
-      pen.lineTo(tip, mid);
-      pen.lineTo(cutsTo, edge(cutsTo, terms, phase));
-      pen.stroke();
-      pen.beginPath();
-      pen.arc(cx - R * .48, mid, R * .17, 0, TAU);
-      pen.lineWidth = 1.3;
-      pen.stroke();
-      // A light fill makes the key read as one object.
-      const shape = new Path2D();
-      const a = Math.asin(w / R);
-      shape.arc(cx, mid, R, -a, a, true);
-      for (let x = bladeStart; x <= cutsTo; x += 1.5) shape.lineTo(x, edge(x, terms, phase));
-      shape.lineTo(tip, mid);
-      shape.lineTo(tip - w * 1.15, mid - w);
-      shape.closePath();
-      pen.globalAlpha = .045 * body;
-      pen.fill(shape);
-    }
-
-    // The turning point and what it carries: its radius, and a dashed line to where its height
-    // lands on the blade. Shown while the wave is drawn, and while the pointer moves the key.
-    const showPoint = intro < .7 ? span(intro, .05, .12) : pointerOn ? 1 : 0;
-    if (showPoint) {
-      const px = cx + R * Math.cos(-angleNow);
-      const py = mid + R * Math.sin(-angleNow);
-      pen.globalAlpha = .5 * showPoint;
-      pen.lineWidth = .9;
-      pen.setLineDash([3, 4]);
-      pen.beginPath();
-      pen.moveTo(cx, mid);
-      pen.lineTo(px, py);
-      const headX = intro < 1 ? Math.min(reach, cutsTo) : cutsFrom + ((phase / k) % ((cutsTo - cutsFrom) / 1) + (cutsTo - cutsFrom)) % (cutsTo - cutsFrom);
-      if (intro >= .32) {
-        pen.moveTo(px, py);
-        pen.lineTo(headX, edge(headX, terms, phase));
-      }
-      pen.stroke();
-      pen.setLineDash([]);
-      pen.globalAlpha = showPoint;
-      pen.beginPath();
-      pen.arc(px, py, 3.8, 0, TAU);
+      pen.arc(tip[0], tip[1], 3, 0, TAU);
+      pen.globalAlpha = 1;
       pen.fill();
     }
 
-    // The two formulas, small: the circle's, and the sum that cuts the teeth.
-    const words = span(intro, .9, 1);
-    if (words) {
-      pen.globalAlpha = .55 * words;
-      label('(cos t, sin t)', cx, mid + R + 24, 'center');
-      if (!narrow) label('Σ sin nx ⁄ n', (cutsFrom + cutsTo) / 2, mid + w + layout.teeth + 26, 'center');
-    }
-
-    // Everything thins out behind the headline, so the words stay clear.
+    // The graph thins out behind the headline, so the words stay clear.
     if (clear) {
       pen.save();
       pen.globalCompositeOperation = 'destination-out';
       pen.translate(clear.x, clear.y);
       pen.scale(clear.rx, clear.ry);
       const fade = pen.createRadialGradient(0, 0, 0, 0, 0, 1);
-      fade.addColorStop(0, 'rgba(0,0,0,.75)');
-      fade.addColorStop(.6, 'rgba(0,0,0,.45)');
+      fade.addColorStop(0, 'rgba(0,0,0,.8)');
+      fade.addColorStop(.6, 'rgba(0,0,0,.5)');
       fade.addColorStop(1, 'rgba(0,0,0,0)');
       pen.fillStyle = fade;
       pen.globalAlpha = 1;
@@ -255,18 +220,15 @@
     const elapsed = Math.min(now - (previous || now - 16), 50);
     previous = now;
     let moving = false;
-    if (intro < 1) {
-      intro = Math.min((now - start) / introTime, 1);
-      if (intro === 1) reveal();
+    if (progress < 1) {
+      progress = Math.min((now - start) / drawTime, 1);
+      if (progress === 1) reveal();
       moving = true;
     }
-    const follow = 1 - Math.exp(-elapsed / 120);
-    for (const key of ['phase', 'terms']) {
-      const target = pointerOn ? aim[key] : key === 'terms' ? 7 : state.phase;
-      const d = target - state[key];
-      if (Math.abs(d) > .001) { state[key] += d * follow; moving = true; }
-      else state[key] = target;
-    }
+    const target = pointerOn ? aimPeriod : layout?.base ?? period;
+    const d = target - period;
+    if (Math.abs(d) > .002) { period += d * (1 - Math.exp(-elapsed / 140)); moving = true; }
+    else period = target;
     draw();
     if (moving) requestDraw();
     else previous = 0;
@@ -276,12 +238,13 @@
     if (!frame) frame = requestAnimationFrame(animate);
   }
 
+  // The pointer sets the frequency: far left, a slow wave (a long period); far right, a fast one.
   function follow(point) {
-    if (!layout || reduced.matches || intro < 1) return;
+    if (!layout || reduced.matches || progress < 1) return;
     const x = clamp((point.pageX - layout.left) / layout.width, 0, 1);
-    const y = clamp((point.pageY - layout.top) / layout.height, 0, 1);
-    aim.phase = x * TAU * 1.5;
-    aim.terms = 1 + (MAX_TERMS - 1) * y;
+    const slow = layout.base * 3.2;
+    const fast = layout.base * .55;
+    aimPeriod = slow * Math.pow(fast / slow, x);
     pointerOn = true;
     requestDraw();
   }
@@ -294,7 +257,7 @@
     if (!reduced.matches) return;
     cancelAnimationFrame(frame);
     frame = 0;
-    intro = 1;
+    progress = 1;
     pointerOn = false;
     reveal();
     draw();
@@ -304,7 +267,7 @@
     hero.classList.add('is-drawing');
     document.documentElement.classList.add('is-drawing');
     // The words never wait longer than this, even if a frame is lost.
-    setTimeout(reveal, introTime + 1500);
+    setTimeout(reveal, drawTime + 1500);
   }
   resize();
   document.fonts?.ready.then(resize);
