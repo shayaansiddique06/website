@@ -173,17 +173,6 @@ summary:hover { color: var(--blue); }
 .footer__legal a { font-size: .98rem; color: var(--muted); text-decoration: none; padding-block: 12px; }
 .footer__legal a:hover { color: var(--ink); text-decoration: underline; }
 
-/* The headline, just below the opening screen. */
-.statement { padding-block: clamp(72px, 10vw, 150px) clamp(8px, 2vw, 24px); text-align: center; }
-.statement h1 {
-  max-width: 18ch;
-  margin-inline: auto;
-  font-size: clamp(2.7rem, 5.6vw, 5.8rem);
-  line-height: .95;
-  letter-spacing: -.058em;
-  text-wrap: balance;
-}
-
 /* The graph is drawn first; the words and the top bar come in when it has crossed the page
    (site/field.js). */
 .hero.is-drawing .hero__copy,
