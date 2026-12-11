@@ -52,6 +52,11 @@
 }
 .apply button:hover { background: #333; }
 .apply button[disabled] { opacity: .55; cursor: progress; }
+/* The fellowship's page: no form, a letter to a founder. */
+.apply-mail { display: grid; gap: 22px; align-content: start; max-width: 36rem; }
+.apply-mail > p:first-child { font: 400 clamp(1.3rem, 1.8vw, 1.6rem)/1.35 var(--serif); }
+.apply-mail .button { justify-self: start; }
+.apply-mail__address { color: var(--muted); font-size: 1.02rem; }
 .apply-status { min-height: 1.4em; font-size: 1.04rem; }
 .apply-status[data-kind="error"] { color: #a1000b; }
 .apply-done { padding: 22px 20px; border: 1px solid var(--ink); }
