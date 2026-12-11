@@ -235,3 +235,6 @@ html.is-drawing .masthead { opacity: 0; visibility: hidden; }
   .index a { grid-template-columns: minmax(0, 1fr) 1em; }
   .entry-id { grid-column: 1 / -1; }
 }
+
+/* The up-right arrow, drawn: the text arrow U+2197 is in none of the page's fonts, and an iPhone draws it from its emoji font. */
+.ne { display: inline-block; width: .82em; height: .82em; vertical-align: -.04em; fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: butt; overflow: visible; }

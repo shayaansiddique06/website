@@ -521,7 +521,7 @@ function verify(){
   (function next(){
     if(i>0){var p=rows[i-1];p.className='chk done';p.children[0].textContent='✓';p.children[2].textContent=RES[i-1]}
     if(i>=rows.length){$('verifyNote').textContent='The record checks out. 260 of 260 lines sealed.';$('verify').textContent='Check it again';return}
-    rows[i].className='chk busy';rows[i].children[0].textContent='▪';rows[i].children[2].textContent='checking';i++;
+    rows[i].className='chk busy';rows[i].children[0].textContent='•';rows[i].children[2].textContent='checking';i++;
     vt=setTimeout(next,calm?0:750);
   })();
 }
