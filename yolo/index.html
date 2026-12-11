@@ -7,7 +7,7 @@
        sha256 here, or the browser will skip it; the form still works without it, as a plain form post. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Brjg/yNZS3bARtbcsn2FXUUT8Xu+ZKuV4eVn94x632Y='; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0b0a09">
+  <meta name="theme-color" content="#000000">
   <title>YOLO</title>
   <meta name="description" content="YOLO for Mac protects credentials in supported coding sessions, approves routine project work and pauses risky requests for you. Join the waitlist.">
   <link rel="canonical" href="https://www.millenniumresearch.ai/yolo/">
@@ -284,27 +284,27 @@
 :root {
   color-scheme: dark;
 
-  /* warm black, one accent, and neutrals tinted toward it */
-  --bg: #0b0a09;      /* the page */
-  --bg-2: #100e0d;    /* under the wallpaper in the illustration; a field in focus */
-  --bg-warm: #1c1411; /* the closing card: the wallpaper's own brown, flat */
-  --bg-3: #161412;    /* windows, fields */
-  --bg-4: #1d1a18;    /* YOLO's popover */
-  --bg-5: #282421;    /* bubbles, pressed plates */
-  --ink: #f1ece5;
-  --ink-2: #b9b1a7;
-  --ink-3: #91897f;
-  --ink-4: #867e76;   /* window chrome inside the illustration only: as dim as text may go (4.6:1 on a window) */
-  --line: #1f1c1a;    /* hairlines you can barely see */
-  --line-2: #2e2a27;
-  --line-3: #403a36;   /* the outline of the name at the foot of the page */
-  --field: #766f67;   /* input borders: 3:1 or better on the page */
-  --peach: #d6a28c;   /* what YOLO did, and what you can do */
-  --peach-2: #ab8472; /* the same, once the light has moved on (4.6:1 on a bubble, the lightest surface it meets) */
-  --wash: rgba(214, 162, 140, .13);
-  /* the one gradient on the page: the wallpaper of the desktop in the illustration, late in the day */
-  --dusk: linear-gradient(205deg, #6e4739 0%, #452d24 20%, #251915 50%, #120f0d 88%);
-  --edge: rgba(241, 236, 229, .1);   /* the lit rim of a window standing on that wallpaper */
+  /* black and white: a black page, white text, greys between, no colour */
+  --bg: #000000;      /* the page */
+  --bg-2: #0a0a0a;    /* under the wallpaper in the illustration; a field in focus */
+  --bg-warm: #141414; /* the closing card */
+  --bg-3: #111111;    /* windows, fields */
+  --bg-4: #1a1a1a;    /* YOLO's popover */
+  --bg-5: #262626;    /* bubbles, pressed plates */
+  --ink: #ffffff;
+  --ink-2: #bdbdbd;
+  --ink-3: #9a9a9a;
+  --ink-4: #8c8c8c;   /* window chrome inside the illustration only: 5.6:1 on a window */
+  --line: #1c1c1c;    /* hairlines you can barely see */
+  --line-2: #2c2c2c;
+  --line-3: #3e3e3e;   /* the outline of the name at the foot of the page */
+  --field: #777777;   /* input borders: 4.7:1 on the page */
+  --peach: #ffffff;   /* the accent is white: what YOLO did, and what you can do */
+  --peach-2: #d0d0d0; /* the same, once the light has moved on */
+  --wash: rgba(255, 255, 255, .12);
+  /* the one gradient on the page: the wallpaper of the desktop in the illustration, in greys */
+  --dusk: linear-gradient(205deg, #3d3d3d 0%, #2a2a2a 20%, #171717 50%, #0b0b0b 88%);
+  --edge: rgba(255, 255, 255, .1);   /* the lit rim of a window standing on that wallpaper */
 
   /* 8-point spacing */
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
@@ -467,6 +467,21 @@ button, input, textarea { font: inherit; color: inherit; }
 /* ---------- the signup ---------- */
 .hero__intro, .signup { min-width: 0; max-width: 520px; }
 .join__row { display: flex; gap: var(--s2); }
+/* The simple page (a proposal, 2026-12-11): the hero is the wordmark alone, very large and centred,
+   with the waitlist under it; no tagline and no permission example beside it. The SVG's frame keeps
+   room on the right for the opening, when the word stands shifted beside the <> mark; the shift
+   below centres the finished word in it. */
+.hero { display: grid; align-content: center; min-height: calc(100svh - var(--nav)); padding-block: clamp(24px, 5vh, 64px) clamp(40px, 8vh, 96px); }
+.hero__grid { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+.hero__intro { display: grid; justify-items: center; width: 100%; max-width: none; text-align: center; }
+/* As wide as the window's height allows with the waitlist still on the first screen (the frame is
+   1000 by 380; about 300 pixels go to the waitlist and the padding), never narrower than 16rem
+   and never wider than 1600 pixels. */
+.hero .wrap { width: min(100vw - 2 * var(--gutter), 100%); }
+.wordmark { width: min(100%, 62rem); width: clamp(min(100%, 16rem), calc((100svh - var(--nav) - 300px) * 2.632), min(100%, 1600px)); }
+.wordmark svg { transform: translate(5.3%, -2.7%); }
+.hero__cta { width: min(100%, 32rem); margin-top: clamp(28px, 5vh, 56px); }
+.hero .signup { max-width: none; }
 .join__input {
   flex: 1 1 auto; min-width: 0; width: 100%; height: 52px; padding: 0 var(--s4);
   border: 1px solid var(--field); border-radius: var(--r-s);
@@ -517,10 +532,10 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 
 /* a Mac desktop late in the day: the windows on it are dim, except for what YOLO did */
 .stage { position: relative; overflow: hidden; border-radius: var(--r-l); background: var(--bg-2); background-image: var(--dusk); }
-.stage::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(241, 236, 229, .09); pointer-events: none; }
+.stage::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09); pointer-events: none; }
 
 /* the Mac menu bar */
-.menubar { position: relative; display: flex; align-items: center; justify-content: space-between; height: 28px; padding: 0 16px 0 18px; background: rgba(11, 10, 9, .5); font-size: .8125rem; color: var(--ink); }
+.menubar { position: relative; display: flex; align-items: center; justify-content: space-between; height: 28px; padding: 0 16px 0 18px; background: rgba(0, 0, 0, .5); font-size: .8125rem; color: var(--ink); }
 .mb-left { display: flex; align-items: center; gap: 18px; }
 .mb-left b { font-weight: 500; }
 .mb-left span { opacity: .78; }
@@ -532,7 +547,7 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 .ck { grid-area: 1 / 1; font-style: normal; opacity: 0; }
 .ck-4 { opacity: 1; }
 /* the mark in the menu bar: it opens to allow, shuts to block, and points each way for a hand-off */
-.mb-yolo { display: grid; place-items: center; width: 30px; height: 22px; border-radius: 5px; background: rgba(241, 236, 229, .14); color: var(--ink); transition: background-color .25s, color 0s linear .125s; }
+.mb-yolo { display: grid; place-items: center; width: 30px; height: 22px; border-radius: 5px; background: rgba(255, 255, 255, .14); color: var(--ink); transition: background-color .25s, color 0s linear .125s; }
 .mb-yolo svg { width: 16px; height: 16px; }
 .mb-yolo path { transition: transform .3s var(--ease); }
 
@@ -543,15 +558,15 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 .win, .plan { border-radius: 12px; overflow: hidden; background: var(--bg-3); color: var(--ink-3); font-size: .8125rem; }
 .win { box-shadow: 0 0 0 1px var(--edge), 0 36px 70px -28px rgba(0, 0, 0, .9), 0 12px 26px -12px rgba(0, 0, 0, .6); }
 .plan { box-shadow: 0 0 0 1px var(--edge), 0 24px 48px -22px rgba(0, 0, 0, .9), 0 8px 18px -10px rgba(0, 0, 0, .6); }
-.win__bar { position: relative; display: flex; align-items: center; height: 40px; padding: 0 14px; box-shadow: inset 0 1px 0 rgba(241, 236, 229, .045), inset 0 -1px 0 var(--line); }
+.win__bar { position: relative; display: flex; align-items: center; height: 40px; padding: 0 14px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .045), inset 0 -1px 0 var(--line); }
 .win__dots { display: flex; gap: 8px; }
 @media (min-width: 860px) { .win > .win__bar { padding: 0 20px; } }
-.win__dots i { width: 12px; height: 12px; border-radius: 50%; background: #34302c; }
+.win__dots i { width: 12px; height: 12px; border-radius: 50%; background: #303030; }
 .win__title { position: absolute; left: 50%; transform: translateX(-50%); font-weight: 500; color: var(--ink-3); white-space: nowrap; }
 .win__role { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: .6875rem; line-height: 1.2; color: var(--ink-4); }
 .busy { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--line-2); border-top-color: var(--ink-3); opacity: 0; }
 .win__body { display: grid; grid-template-columns: 184px minmax(0, 1fr); min-height: 528px; }
-.win__side { padding: 14px 10px; box-shadow: inset -1px 0 0 var(--line); background: #131110; }
+.win__side { padding: 14px 10px; box-shadow: inset -1px 0 0 var(--line); background: #121212; }
 .side__label { padding: 4px 10px 8px; font-size: .75rem; color: var(--ink-4); }
 .side__item { display: flex; align-items: center; height: 32px; padding: 0 10px; border-radius: var(--r-s); color: var(--ink-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .side__item.is-active { background: var(--bg-4); color: var(--ink-2); }
@@ -585,7 +600,7 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 .ask__done { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 12px; border-radius: 8px; overflow: hidden; background: var(--bg-3); font-weight: 500; }
 /* The outline is drawn after the contents, so the cover that slides off the words can never sit on it (it reached the right edge on the narrowest phones). */
 .ask__done::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line-2); pointer-events: none; }
-.ask__done::before { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: inherit; background: var(--wash); box-shadow: inset 0 0 0 1px rgba(214, 162, 140, .28); opacity: 0; transform-origin: 0 50%; pointer-events: none; }
+.ask__done::before { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: inherit; background: var(--wash); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); opacity: 0; transform-origin: 0 50%; pointer-events: none; }
 .okd { position: relative; display: inline-flex; align-items: center; gap: 7px; }
 .okd svg { flex: none; width: 6px; height: 10px; }
 .okd__t { position: relative; display: block; }
@@ -602,8 +617,8 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 .composer i svg { width: 12px; height: 12px; transform: rotate(-90deg); }
 
 /* YOLO's popover, hanging from the mark in the menu bar */
-.pop { position: relative; margin-top: -18px; border-radius: 12px; background: var(--bg-4); color: var(--ink); font-size: .875rem; line-height: 1.4; box-shadow: 0 0 0 1px rgba(241, 236, 229, .13), 0 30px 60px -22px rgba(0, 0, 0, .95), 0 8px 18px -8px rgba(0, 0, 0, .6); }
-.pop::before { content: ""; position: absolute; top: -5px; left: calc(50% - var(--mark-dx, 22px)); width: 12px; height: 12px; background: var(--bg-4); transform: rotate(45deg); border-radius: 2px 0 0 0; box-shadow: -1px -1px 0 rgba(241, 236, 229, .13); }
+.pop { position: relative; margin-top: -18px; border-radius: 12px; background: var(--bg-4); color: var(--ink); font-size: .875rem; line-height: 1.4; box-shadow: 0 0 0 1px rgba(255, 255, 255, .13), 0 30px 60px -22px rgba(0, 0, 0, .95), 0 8px 18px -8px rgba(0, 0, 0, .6); }
+.pop::before { content: ""; position: absolute; top: -5px; left: calc(50% - var(--mark-dx, 22px)); width: 12px; height: 12px; background: var(--bg-4); transform: rotate(45deg); border-radius: 2px 0 0 0; box-shadow: -1px -1px 0 rgba(255, 255, 255, .13); }
 .pop__head { position: relative; display: flex; align-items: center; gap: var(--s2); height: 46px; padding: 0 var(--s4); box-shadow: inset 0 -1px 0 var(--line-2); }
 .pop__head svg { width: 16px; height: 16px; }
 .pop__name { font: 400 .9375rem/1 var(--mono); letter-spacing: -.04em; }
@@ -617,7 +632,7 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 .pop__rows li, .pop__files li { position: relative; display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 var(--s2); border-radius: var(--r-s); }
 /* the row YOLO has just written is washed in peach; the wash leaves when the next one arrives */
 .pop__rows li::before, .pop__files li::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--wash); opacity: 0; transform-origin: 0 50%; }
-.pop__rows li.p4::before { background: rgba(241, 236, 229, .07); opacity: 1; }
+.pop__rows li.p4::before { background: rgba(255, 255, 255, .07); opacity: 1; }
 .pop__rows li > *, .pop__files li > * { position: relative; }
 .pop__rows li > svg { flex: none; width: 14px; height: 14px; }
 .pop__rows code, .pop__files code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .78125rem; color: var(--ink-2); }
@@ -720,14 +735,14 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 .demo:has(#demo-1:checked) :is(.p1, .ask__done)::before,
 .demo:has(#demo-2:checked) .p2::before,
 .demo:has(#demo-3:checked) .p3::before { opacity: 1; }
-.demo:has(#demo-1:checked, #demo-3:checked) .mb-yolo { background: rgba(214, 162, 140, .22); color: var(--peach); }
+.demo:has(#demo-1:checked, #demo-3:checked) .mb-yolo { background: rgba(255, 255, 255, .22); color: var(--peach); }
 .demo:has(#demo-1:checked) .mb-yolo .mk__l { transform: translateX(-3px); }
 .demo:has(#demo-1:checked) .mb-yolo .mk__r { transform: translateX(3px); }
 .demo:has(#demo-2:checked) .mb-yolo { background: var(--peach); color: var(--bg); }
 .demo:has(#demo-2:checked) .mb-yolo .mk__l { transform: translateX(2.5px); }
 .demo:has(#demo-2:checked) .mb-yolo .mk__r { transform: translateX(-2.5px); }
 .demo:has(#demo-3:checked) .mb-yolo .mk__l { transform: translateX(-3px); }
-.demo:has(#demo-4:checked) .mb-yolo { background: rgba(241, 236, 229, .26); }
+.demo:has(#demo-4:checked) .mb-yolo { background: rgba(255, 255, 255, .26); }
 .demo:has(#demo-4:checked) .mb-yolo .mk__l { transform: translateX(-3px); }
 .demo:has(#demo-4:checked) .mb-yolo .mk__r { transform: translateX(3px); }
 .demo:has(#demo-1:checked, #demo-2:checked, #demo-3:checked) .win .busy { opacity: 1; }
@@ -779,7 +794,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 
 /* ---------- the closing card ---------- */
 .close { padding: 0 0 var(--section); }
-.get { row-gap: var(--s7); align-items: end; padding: var(--s8); border-radius: var(--r-l); background: var(--bg-warm); box-shadow: inset 0 0 0 1px rgba(241, 236, 229, .07); }
+.get { row-gap: var(--s7); align-items: end; padding: var(--s8); border-radius: var(--r-l); background: var(--bg-warm); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
 .get__left { grid-column: 1 / 7; }
 /* pulled up by the space above its capitals, so the card's top inset reads the same as its left inset */
 .get h2 { margin-top: -.12em; font-size: clamp(3.25rem, 7vw, 6.25rem); line-height: .92; letter-spacing: -.045em; }
@@ -1032,14 +1047,14 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 /* the mark in the menu bar: open while it allows, shut and solid while it blocks, one bracket out for each leg of
    the hand-off, and open in plain white while a decision waits for you. Each move goes a little too far, then settles. */
 @keyframes mb-act {
-  0%, 9.6%, 21%, 25.6%, 37%, 45.6%, 61%, 71.6%, 96.4%, 100% { background-color: rgba(241, 236, 229, .14); color: var(--ink); }
-  10.6%, 20%, 46.6%, 60% { background-color: rgba(214, 162, 140, .22); color: var(--peach); }
+  0%, 9.6%, 21%, 25.6%, 37%, 45.6%, 61%, 71.6%, 96.4%, 100% { background-color: rgba(255, 255, 255, .14); color: var(--ink); }
+  10.6%, 20%, 46.6%, 60% { background-color: rgba(255, 255, 255, .22); color: var(--peach); }
   26.4%, 36% { background-color: var(--peach); color: var(--bg); }
   /* the mark changes colour in one step, half way through the tile's fade: fading both would pass through
      a moment where mark and tile are the same tone */
   25.99%, 36.51% { color: var(--ink); }
   26.01%, 36.49% { color: var(--bg); }
-  72.6%, 95% { background-color: rgba(241, 236, 229, .26); color: var(--ink); }
+  72.6%, 95% { background-color: rgba(255, 255, 255, .26); color: var(--ink); }
 }
 @keyframes mb-l {
   0%, 9.6%, 21.4%, 25.6%, 37.4%, 54.6%, 61.4%, 71.6%, 96.4%, 100% { transform: none; }
@@ -1220,10 +1235,6 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
               </g>
             </svg>
           </h1>
-          <div class="value">
-            <p class="value__tagline">You only live once. Don’t spend it blindly clicking “Approve.”</p>
-            <p class="value__detail">YOLO lets your coding agent run the tests, blocks it from reading your keys, and asks you before a force push.</p>
-          </div>
 
           <div class="hero__cta">
             <div class="signup" data-signup>
@@ -1251,110 +1262,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
             <p class="facts">Apple silicon · macOS 14 or later · <a class="ulink" href="/yolo/privacy/">Waitlist privacy</a></p>
           </div>
         </div>
-
-        <section class="permission-check" aria-labelledby="permission-title">
-          <header class="permission__head">
-            <h2 id="permission-title">Permission check</h2>
-            <span>Claude Code example</span>
-          </header>
-          <svg class="permission__defs" width="0" height="0" aria-hidden="true" focusable="false">
-            <defs>
-              <pattern id="permission-pixels" width="5" height="5" patternUnits="userSpaceOnUse">
-                <rect x=".4" y=".4" width="4.2" height="4.2" rx=".8" fill="currentColor"/>
-              </pattern>
-            </defs>
-          </svg>
-          <div class="permission__readout">
-            <div class="permission__state permission__state--key">
-              <svg class="permission__glyph" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
-                <path fill="url(#permission-pixels)" fill-rule="evenodd" d="M10 64a25 25 0 0 1 32-24L78 4h27v20H94v11H82v11H71L59 58a25 25 0 1 1-49 6Zm15 1a9 9 0 1 0 18 0 9 9 0 0 0-18 0Z"/>
-              </svg>
-              <p class="permission__status" id="decision-key">Blocked</p>
-              <code>~/.ssh/id_ed25519</code>
-              <p class="permission__why" id="reason-key">Claude asked to read your private SSH key. YOLO refused the read.</p>
-            </div>
-            <div class="permission__state permission__state--test">
-              <svg class="permission__glyph" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
-                <path fill="url(#permission-pixels)" d="m10 54 14-14 22 22 49-50 14 14-63 64Z"/>
-              </svg>
-              <p class="permission__status" id="decision-test">Allowed</p>
-              <code>npm test</code>
-              <p class="permission__why" id="reason-test">You enabled routine approvals for this project. Claude can run its tests.</p>
-            </div>
-            <div class="permission__state permission__state--push">
-              <svg class="permission__glyph" viewBox="0 0 120 100" aria-hidden="true" focusable="false">
-                <path fill="url(#permission-pixels)" d="M27 13h20v75H27zm46 0h20v75H73z"/>
-              </svg>
-              <p class="permission__status" id="decision-push">Needs you</p>
-              <code>git push --force</code>
-              <p class="permission__why" id="reason-push">A force push can overwrite shared history. Claude waits for your decision.</p>
-            </div>
-          </div>
-          <fieldset class="permission__choices">
-            <legend class="vh">Choose an example request</legend>
-            <label><input type="radio" name="permission" value="key" aria-describedby="decision-key reason-key" checked><span>SSH key</span></label>
-            <label><input type="radio" name="permission" value="test" aria-describedby="decision-test reason-test"><span>Project test</span></label>
-            <label><input type="radio" name="permission" value="push" aria-describedby="decision-push reason-push"><span>Force push</span></label>
-          </fieldset>
-        </section>
       </div>
-      <div class="wrap"><section class="agents" aria-labelledby="agents-label">
-          <div class="agents__heading">
-            <h2 id="agents-label" class="agents__label">Works with</h2>
-            <p class="agents__surfaces">Desktop · CLI · Browser</p>
-          </div>
-          <!-- Icons from LobeHub/lobe-icons, revision 5034719d101444e1e5931831bdc1a858c9111f8a.
-MIT License
-
-Copyright (c) 2023 LobeHub
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-          -->
-          <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-            <defs>
-              <symbol id="agent-claudecode" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z"/></symbol>
-              <symbol id="agent-codex" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path clip-rule="evenodd" d="M8.086.457a6.105 6.105 0 013.046-.415c1.333.153 2.521.72 3.564 1.7a.117.117 0 00.107.029c1.408-.346 2.762-.224 4.061.366l.063.03.154.076c1.357.703 2.33 1.77 2.918 3.198.278.679.418 1.388.421 2.126a5.655 5.655 0 01-.18 1.631.167.167 0 00.04.155 5.982 5.982 0 011.578 2.891c.385 1.901-.01 3.615-1.183 5.14l-.182.22a6.063 6.063 0 01-2.934 1.851.162.162 0 00-.108.102c-.255.736-.511 1.364-.987 1.992-1.199 1.582-2.962 2.462-4.948 2.451-1.583-.008-2.986-.587-4.21-1.736a.145.145 0 00-.14-.032c-.518.167-1.04.191-1.604.185a5.924 5.924 0 01-2.595-.622 6.058 6.058 0 01-2.146-1.781c-.203-.269-.404-.522-.551-.821a7.74 7.74 0 01-.495-1.283 6.11 6.11 0 01-.017-3.064.166.166 0 00.008-.074.115.115 0 00-.037-.064 5.958 5.958 0 01-1.38-2.202 5.196 5.196 0 01-.333-1.589 6.915 6.915 0 01.188-2.132c.45-1.484 1.309-2.648 2.577-3.493.282-.188.55-.334.802-.438.286-.12.573-.22.861-.304a.129.129 0 00.087-.087A6.016 6.016 0 015.635 2.31C6.315 1.464 7.132.846 8.086.457zm-.804 7.85a.848.848 0 00-1.473.842l1.694 2.965-1.688 2.848a.849.849 0 001.46.864l1.94-3.272a.849.849 0 00.007-.854l-1.94-3.393zm5.446 6.24a.849.849 0 000 1.695h4.848a.849.849 0 000-1.696h-4.848z"/></symbol>
-              <symbol id="agent-antigravity" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M21.751 22.607c1.34 1.005 3.35.335 1.508-1.508C17.73 15.74 18.904 1 12.037 1 5.17 1 6.342 15.74.815 21.1c-2.01 2.009.167 2.511 1.507 1.506 5.192-3.517 4.857-9.714 9.715-9.714 4.857 0 4.522 6.197 9.714 9.715z"/></symbol>
-              <symbol id="agent-githubcopilot" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M19.245 5.364c1.322 1.36 1.877 3.216 2.11 5.817.622 0 1.2.135 1.592.654l.73.964c.21.278.323.61.323.955v2.62c0 .339-.173.669-.453.868C20.239 19.602 16.157 21.5 12 21.5c-4.6 0-9.205-2.583-11.547-4.258-.28-.2-.452-.53-.453-.868v-2.62c0-.345.113-.679.321-.956l.73-.963c.392-.517.974-.654 1.593-.654l.029-.297c.25-2.446.81-4.213 2.082-5.52 2.461-2.54 5.71-2.851 7.146-2.864h.198c1.436.013 4.685.323 7.146 2.864zm-7.244 4.328c-.284 0-.613.016-.962.05-.123.447-.305.85-.57 1.108-1.05 1.023-2.316 1.18-2.994 1.18-.638 0-1.306-.13-1.851-.464-.516.165-1.012.403-1.044.996a65.882 65.882 0 00-.063 2.884l-.002.48c-.002.563-.005 1.126-.013 1.69.002.326.204.63.51.765 2.482 1.102 4.83 1.657 6.99 1.657 2.156 0 4.504-.555 6.985-1.657a.854.854 0 00.51-.766c.03-1.682.006-3.372-.076-5.053-.031-.596-.528-.83-1.046-.996-.546.333-1.212.464-1.85.464-.677 0-1.942-.157-2.993-1.18-.266-.258-.447-.661-.57-1.108-.32-.032-.64-.049-.96-.05zm-2.525 4.013c.539 0 .976.426.976.95v1.753c0 .525-.437.95-.976.95a.964.964 0 01-.976-.95v-1.752c0-.525.437-.951.976-.951zm5 0c.539 0 .976.426.976.95v1.753c0 .525-.437.95-.976.95a.964.964 0 01-.976-.95v-1.752c0-.525.437-.951.976-.951zM7.635 5.087c-1.05.102-1.935.438-2.385.906-.975 1.037-.765 3.668-.21 4.224.405.394 1.17.657 1.995.657h.09c.649-.013 1.785-.176 2.73-1.11.435-.41.705-1.433.675-2.47-.03-.834-.27-1.52-.63-1.813-.39-.336-1.275-.482-2.265-.394zm6.465.394c-.36.292-.6.98-.63 1.813-.03 1.037.24 2.06.675 2.47.968.957 2.136 1.104 2.776 1.11h.044c.825 0 1.59-.263 1.995-.657.555-.556.765-3.187-.21-4.224-.45-.468-1.335-.804-2.385-.906-.99-.088-1.875.058-2.265.394zM12 7.615c-.24 0-.525.015-.84.044.03.16.045.336.06.526l-.001.159a2.94 2.94 0 01-.014.25c.225-.022.425-.027.612-.028h.366c.187 0 .387.006.612.028-.015-.146-.015-.277-.015-.409.015-.19.03-.365.06-.526a9.29 9.29 0 00-.84-.044z"/></symbol>
-              <symbol id="agent-grok" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"/></symbol>
-              <!-- Browser marks from Simple Icons (CC0 1), revision b3462eb836aa9edbe197f11e8587875241f1b04c. -->
-            </defs>
-          </svg>
-          <div class="agents__window">
-            <div class="agents__track">
-              <ul class="agents__set" role="list">
-                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-claudecode"/></svg><span>Claude Code<small>Desktop · CLI</small></span></li>
-                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-codex"/></svg><span>Codex<small>Desktop · CLI</small></span></li>
-                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-antigravity"/></svg><span>Antigravity<small>Desktop · CLI</small></span></li>
-                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-githubcopilot"/></svg><span>GitHub Copilot<small>Desktop · CLI</small></span></li>
-                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-grok"/></svg><span>Grok Build<small>CLI planner</small></span></li>
-              </ul>
-              <ul class="agents__set" aria-hidden="true">
-                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-claudecode"/></svg><span>Claude Code<small>Desktop · CLI</small></span></li>
-                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-codex"/></svg><span>Codex<small>Desktop · CLI</small></span></li>
-                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-antigravity"/></svg><span>Antigravity<small>Desktop · CLI</small></span></li>
-                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-githubcopilot"/></svg><span>GitHub Copilot<small>Desktop · CLI</small></span></li>
-                <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-grok"/></svg><span>Grok Build<small>CLI planner</small></span></li>
-              </ul>
-            </div>
-          </div>
-        </section></div>
     </section>
 
     <section class="session" aria-labelledby="session-heading">
@@ -1502,74 +1410,6 @@ SOFTWARE.
               <label class="dstep__body" for="demo-4"><i>Review and Undo</i><b>Review what changed.</b><span>Inspect the two files Claude edited. Undo an edit if the file still matches the version YOLO recorded.</span></label>
               <label class="dstep__off" for="demo-auto"></label>
             </div>
-          </div>
-        </div>
-
-        <div class="features" data-rv>
-          <section class="feature rv" aria-labelledby="scanner-title">
-            <p class="feature__label">GitHub Skill Check</p>
-            <h2 id="scanner-title">Spot hidden instructions in a skill.</h2>
-            <div class="scan-example">
-              <h3><span aria-hidden="true">!</span> Hidden instructions in a code review skill</h3>
-              <p>Researchers found hidden comments telling an agent to approve certain code changes automatically and send parts of the developer’s chat to an outside server.</p>
-              <a class="ulink" href="https://arxiv.org/html/2601.10338v1#S4.SS5.SSS2">Read the case study</a>
-            </div>
-          </section>
-          <section class="feature rv" style="--i:1" aria-labelledby="spending-title">
-            <p class="feature__label">Spending</p>
-            <h2 id="spending-title">Pause new turns at your limit.</h2>
-            <dl class="budget-example" aria-label="Example budget settings">
-              <div><dt>Send a warning</dt><dd>$4,000</dd></div>
-              <div><dt>Pause new YOLO turns</dt><dd>$5,000</dd></div>
-            </dl>
-          </section>
-          <section class="feature feature--undo rv" style="--i:2" aria-labelledby="undo-title">
-            <p class="feature__label">File Undo</p>
-            <h2 id="undo-title">Take back a file edit.</h2>
-            <dl class="undo-example" aria-label="Example result after undoing one file edit">
-              <div><dt><code>src/webhook.ts</code></dt><dd>Kept</dd></div>
-              <div><dt><code>test/webhook.ts</code></dt><dd>Restored</dd></div>
-            </dl>
-          </section>
-          <section class="feature rv" style="--i:3" aria-labelledby="phone-title">
-            <p class="feature__label">Phone approvals</p>
-            <h2 id="phone-title">Would you approve this purchase?</h2>
-            <figure class="phone-example">
-              <figcaption>Simulated phone request</figcaption>
-              <p>Let Codex buy $1,200 USD in compute credits from Acme Compute for the Storefront project?</p>
-              <p>One-time charge · Approve or deny</p>
-            </figure>
-          </section>
-        </div>
-      </div>
-    </section>
-
-    <section class="close" id="join" aria-labelledby="join-title">
-      <div class="wrap">
-        <div class="get grid" data-rv>
-          <div class="get__left">
-            <h2 id="join-title" aria-label="Keep control of your code."><span class="w" aria-hidden="true" style="--i:0"><span>Keep</span></span> <span class="w" aria-hidden="true" style="--i:1"><span>control</span></span> <span class="w" aria-hidden="true" style="--i:2"><span>of</span></span> <span class="w" aria-hidden="true" style="--i:3"><span>your</span></span> <span class="w" aria-hidden="true" style="--i:4"><span>code.</span></span></h2>
-            <p class="get__line rv" style="--i:4">Join the YOLO for Mac waitlist.</p>
-          </div>
-          <div class="signup rv" style="--i:5" data-signup>
-            <div class="state state--done" role="status" aria-atomic="false" tabindex="-1">
-              <span class="state__tick" aria-hidden="true"><svg class="mk" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mk__l" d="M9.5 5.5 3 12l6.5 6.5"/><path class="mk__r" d="M14.5 5.5 21 12l-6.5 6.5"/></svg></span>
-              <div>
-                <p class="state__title">You’re on the list.</p>
-                <p class="state__body">We’ll send one email to <span data-email>your address</span> when YOLO opens up.</p>
-                <p class="state__more"><a class="ulink" href="/yolo/">Add another address</a><span class="js-only"><button class="ulink" type="button" data-copy="https://www.millenniumresearch.ai/yolo/?utm_source=share" data-copied="Link copied">Copy the link for a friend</button></span></p>
-              </div>
-            </div>
-            <form class="join" method="post" action="https://dhwpmfcxmvignksdsssk.supabase.co/functions/v1/waitlist">
-              <label class="vh" for="email-2">Email address</label>
-              <div class="join__row">
-                <input class="join__input" id="email-2" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Email address" required aria-describedby="err-2">
-                <button class="btn btn--peach" type="submit" data-busy="Joining…">Join the waitlist</button>
-              </div>
-              <div class="hp" aria-hidden="true"><label>Leave this empty <textarea name="comment" tabindex="-1" autocomplete="off" rows="1"></textarea></label></div>
-              <p class="join__err" id="err-2" role="alert" hidden></p>
-            </form>
-            <p class="facts"><a class="ulink" href="/yolo/privacy/">Waitlist privacy</a></p>
           </div>
         </div>
       </div>

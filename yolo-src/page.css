@@ -2,27 +2,27 @@
 :root {
   color-scheme: dark;
 
-  /* warm black, one accent, and neutrals tinted toward it */
-  --bg: #0b0a09;      /* the page */
-  --bg-2: #100e0d;    /* under the wallpaper in the illustration; a field in focus */
-  --bg-warm: #1c1411; /* the closing card: the wallpaper's own brown, flat */
-  --bg-3: #161412;    /* windows, fields */
-  --bg-4: #1d1a18;    /* YOLO's popover */
-  --bg-5: #282421;    /* bubbles, pressed plates */
-  --ink: #f1ece5;
-  --ink-2: #b9b1a7;
-  --ink-3: #91897f;
-  --ink-4: #867e76;   /* window chrome inside the illustration only: as dim as text may go (4.6:1 on a window) */
-  --line: #1f1c1a;    /* hairlines you can barely see */
-  --line-2: #2e2a27;
-  --line-3: #403a36;   /* the outline of the name at the foot of the page */
-  --field: #766f67;   /* input borders: 3:1 or better on the page */
-  --peach: #d6a28c;   /* what YOLO did, and what you can do */
-  --peach-2: #ab8472; /* the same, once the light has moved on (4.6:1 on a bubble, the lightest surface it meets) */
-  --wash: rgba(214, 162, 140, .13);
-  /* the one gradient on the page: the wallpaper of the desktop in the illustration, late in the day */
-  --dusk: linear-gradient(205deg, #6e4739 0%, #452d24 20%, #251915 50%, #120f0d 88%);
-  --edge: rgba(241, 236, 229, .1);   /* the lit rim of a window standing on that wallpaper */
+  /* black and white: a black page, white text, greys between, no colour */
+  --bg: #000000;      /* the page */
+  --bg-2: #0a0a0a;    /* under the wallpaper in the illustration; a field in focus */
+  --bg-warm: #141414; /* the closing card */
+  --bg-3: #111111;    /* windows, fields */
+  --bg-4: #1a1a1a;    /* YOLO's popover */
+  --bg-5: #262626;    /* bubbles, pressed plates */
+  --ink: #ffffff;
+  --ink-2: #bdbdbd;
+  --ink-3: #9a9a9a;
+  --ink-4: #8c8c8c;   /* window chrome inside the illustration only: 5.6:1 on a window */
+  --line: #1c1c1c;    /* hairlines you can barely see */
+  --line-2: #2c2c2c;
+  --line-3: #3e3e3e;   /* the outline of the name at the foot of the page */
+  --field: #777777;   /* input borders: 4.7:1 on the page */
+  --peach: #ffffff;   /* the accent is white: what YOLO did, and what you can do */
+  --peach-2: #d0d0d0; /* the same, once the light has moved on */
+  --wash: rgba(255, 255, 255, .12);
+  /* the one gradient on the page: the wallpaper of the desktop in the illustration, in greys */
+  --dusk: linear-gradient(205deg, #3d3d3d 0%, #2a2a2a 20%, #171717 50%, #0b0b0b 88%);
+  --edge: rgba(255, 255, 255, .1);   /* the lit rim of a window standing on that wallpaper */
 
   /* 8-point spacing */
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
@@ -185,6 +185,21 @@ button, input, textarea { font: inherit; color: inherit; }
 /* ---------- the signup ---------- */
 .hero__intro, .signup { min-width: 0; max-width: 520px; }
 .join__row { display: flex; gap: var(--s2); }
+/* The simple page (a proposal, 2026-12-11): the hero is the wordmark alone, very large and centred,
+   with the waitlist under it; no tagline and no permission example beside it. The SVG's frame keeps
+   room on the right for the opening, when the word stands shifted beside the <> mark; the shift
+   below centres the finished word in it. */
+.hero { display: grid; align-content: center; min-height: calc(100svh - var(--nav)); padding-block: clamp(24px, 5vh, 64px) clamp(40px, 8vh, 96px); }
+.hero__grid { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+.hero__intro { display: grid; justify-items: center; width: 100%; max-width: none; text-align: center; }
+/* As wide as the window's height allows with the waitlist still on the first screen (the frame is
+   1000 by 380; about 300 pixels go to the waitlist and the padding), never narrower than 16rem
+   and never wider than 1600 pixels. */
+.hero .wrap { width: min(100vw - 2 * var(--gutter), 100%); }
+.wordmark { width: min(100%, 62rem); width: clamp(min(100%, 16rem), calc((100svh - var(--nav) - 300px) * 2.632), min(100%, 1600px)); }
+.wordmark svg { transform: translate(5.3%, -2.7%); }
+.hero__cta { width: min(100%, 32rem); margin-top: clamp(28px, 5vh, 56px); }
+.hero .signup { max-width: none; }
 .join__input {
   flex: 1 1 auto; min-width: 0; width: 100%; height: 52px; padding: 0 var(--s4);
   border: 1px solid var(--field); border-radius: var(--r-s);
@@ -235,10 +250,10 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 
 /* a Mac desktop late in the day: the windows on it are dim, except for what YOLO did */
 .stage { position: relative; overflow: hidden; border-radius: var(--r-l); background: var(--bg-2); background-image: var(--dusk); }
-.stage::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(241, 236, 229, .09); pointer-events: none; }
+.stage::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09); pointer-events: none; }
 
 /* the Mac menu bar */
-.menubar { position: relative; display: flex; align-items: center; justify-content: space-between; height: 28px; padding: 0 16px 0 18px; background: rgba(11, 10, 9, .5); font-size: .8125rem; color: var(--ink); }
+.menubar { position: relative; display: flex; align-items: center; justify-content: space-between; height: 28px; padding: 0 16px 0 18px; background: rgba(0, 0, 0, .5); font-size: .8125rem; color: var(--ink); }
 .mb-left { display: flex; align-items: center; gap: 18px; }
 .mb-left b { font-weight: 500; }
 .mb-left span { opacity: .78; }
@@ -250,7 +265,7 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 .ck { grid-area: 1 / 1; font-style: normal; opacity: 0; }
 .ck-4 { opacity: 1; }
 /* the mark in the menu bar: it opens to allow, shuts to block, and points each way for a hand-off */
-.mb-yolo { display: grid; place-items: center; width: 30px; height: 22px; border-radius: 5px; background: rgba(241, 236, 229, .14); color: var(--ink); transition: background-color .25s, color 0s linear .125s; }
+.mb-yolo { display: grid; place-items: center; width: 30px; height: 22px; border-radius: 5px; background: rgba(255, 255, 255, .14); color: var(--ink); transition: background-color .25s, color 0s linear .125s; }
 .mb-yolo svg { width: 16px; height: 16px; }
 .mb-yolo path { transition: transform .3s var(--ease); }
 
@@ -261,15 +276,15 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 .win, .plan { border-radius: 12px; overflow: hidden; background: var(--bg-3); color: var(--ink-3); font-size: .8125rem; }
 .win { box-shadow: 0 0 0 1px var(--edge), 0 36px 70px -28px rgba(0, 0, 0, .9), 0 12px 26px -12px rgba(0, 0, 0, .6); }
 .plan { box-shadow: 0 0 0 1px var(--edge), 0 24px 48px -22px rgba(0, 0, 0, .9), 0 8px 18px -10px rgba(0, 0, 0, .6); }
-.win__bar { position: relative; display: flex; align-items: center; height: 40px; padding: 0 14px; box-shadow: inset 0 1px 0 rgba(241, 236, 229, .045), inset 0 -1px 0 var(--line); }
+.win__bar { position: relative; display: flex; align-items: center; height: 40px; padding: 0 14px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .045), inset 0 -1px 0 var(--line); }
 .win__dots { display: flex; gap: 8px; }
 @media (min-width: 860px) { .win > .win__bar { padding: 0 20px; } }
-.win__dots i { width: 12px; height: 12px; border-radius: 50%; background: #34302c; }
+.win__dots i { width: 12px; height: 12px; border-radius: 50%; background: #303030; }
 .win__title { position: absolute; left: 50%; transform: translateX(-50%); font-weight: 500; color: var(--ink-3); white-space: nowrap; }
 .win__role { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: .6875rem; line-height: 1.2; color: var(--ink-4); }
 .busy { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--line-2); border-top-color: var(--ink-3); opacity: 0; }
 .win__body { display: grid; grid-template-columns: 184px minmax(0, 1fr); min-height: 528px; }
-.win__side { padding: 14px 10px; box-shadow: inset -1px 0 0 var(--line); background: #131110; }
+.win__side { padding: 14px 10px; box-shadow: inset -1px 0 0 var(--line); background: #121212; }
 .side__label { padding: 4px 10px 8px; font-size: .75rem; color: var(--ink-4); }
 .side__item { display: flex; align-items: center; height: 32px; padding: 0 10px; border-radius: var(--r-s); color: var(--ink-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .side__item.is-active { background: var(--bg-4); color: var(--ink-2); }
@@ -303,7 +318,7 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 .ask__done { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 12px; border-radius: 8px; overflow: hidden; background: var(--bg-3); font-weight: 500; }
 /* The outline is drawn after the contents, so the cover that slides off the words can never sit on it (it reached the right edge on the narrowest phones). */
 .ask__done::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line-2); pointer-events: none; }
-.ask__done::before { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: inherit; background: var(--wash); box-shadow: inset 0 0 0 1px rgba(214, 162, 140, .28); opacity: 0; transform-origin: 0 50%; pointer-events: none; }
+.ask__done::before { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: inherit; background: var(--wash); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .28); opacity: 0; transform-origin: 0 50%; pointer-events: none; }
 .okd { position: relative; display: inline-flex; align-items: center; gap: 7px; }
 .okd svg { flex: none; width: 6px; height: 10px; }
 .okd__t { position: relative; display: block; }
@@ -320,8 +335,8 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 .composer i svg { width: 12px; height: 12px; transform: rotate(-90deg); }
 
 /* YOLO's popover, hanging from the mark in the menu bar */
-.pop { position: relative; margin-top: -18px; border-radius: 12px; background: var(--bg-4); color: var(--ink); font-size: .875rem; line-height: 1.4; box-shadow: 0 0 0 1px rgba(241, 236, 229, .13), 0 30px 60px -22px rgba(0, 0, 0, .95), 0 8px 18px -8px rgba(0, 0, 0, .6); }
-.pop::before { content: ""; position: absolute; top: -5px; left: calc(50% - var(--mark-dx, 22px)); width: 12px; height: 12px; background: var(--bg-4); transform: rotate(45deg); border-radius: 2px 0 0 0; box-shadow: -1px -1px 0 rgba(241, 236, 229, .13); }
+.pop { position: relative; margin-top: -18px; border-radius: 12px; background: var(--bg-4); color: var(--ink); font-size: .875rem; line-height: 1.4; box-shadow: 0 0 0 1px rgba(255, 255, 255, .13), 0 30px 60px -22px rgba(0, 0, 0, .95), 0 8px 18px -8px rgba(0, 0, 0, .6); }
+.pop::before { content: ""; position: absolute; top: -5px; left: calc(50% - var(--mark-dx, 22px)); width: 12px; height: 12px; background: var(--bg-4); transform: rotate(45deg); border-radius: 2px 0 0 0; box-shadow: -1px -1px 0 rgba(255, 255, 255, .13); }
 .pop__head { position: relative; display: flex; align-items: center; gap: var(--s2); height: 46px; padding: 0 var(--s4); box-shadow: inset 0 -1px 0 var(--line-2); }
 .pop__head svg { width: 16px; height: 16px; }
 .pop__name { font: 400 .9375rem/1 var(--mono); letter-spacing: -.04em; }
@@ -335,7 +350,7 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 .pop__rows li, .pop__files li { position: relative; display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 var(--s2); border-radius: var(--r-s); }
 /* the row YOLO has just written is washed in peach; the wash leaves when the next one arrives */
 .pop__rows li::before, .pop__files li::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--wash); opacity: 0; transform-origin: 0 50%; }
-.pop__rows li.p4::before { background: rgba(241, 236, 229, .07); opacity: 1; }
+.pop__rows li.p4::before { background: rgba(255, 255, 255, .07); opacity: 1; }
 .pop__rows li > *, .pop__files li > * { position: relative; }
 .pop__rows li > svg { flex: none; width: 14px; height: 14px; }
 .pop__rows code, .pop__files code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .78125rem; color: var(--ink-2); }
@@ -438,14 +453,14 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 .demo:has(#demo-1:checked) :is(.p1, .ask__done)::before,
 .demo:has(#demo-2:checked) .p2::before,
 .demo:has(#demo-3:checked) .p3::before { opacity: 1; }
-.demo:has(#demo-1:checked, #demo-3:checked) .mb-yolo { background: rgba(214, 162, 140, .22); color: var(--peach); }
+.demo:has(#demo-1:checked, #demo-3:checked) .mb-yolo { background: rgba(255, 255, 255, .22); color: var(--peach); }
 .demo:has(#demo-1:checked) .mb-yolo .mk__l { transform: translateX(-3px); }
 .demo:has(#demo-1:checked) .mb-yolo .mk__r { transform: translateX(3px); }
 .demo:has(#demo-2:checked) .mb-yolo { background: var(--peach); color: var(--bg); }
 .demo:has(#demo-2:checked) .mb-yolo .mk__l { transform: translateX(2.5px); }
 .demo:has(#demo-2:checked) .mb-yolo .mk__r { transform: translateX(-2.5px); }
 .demo:has(#demo-3:checked) .mb-yolo .mk__l { transform: translateX(-3px); }
-.demo:has(#demo-4:checked) .mb-yolo { background: rgba(241, 236, 229, .26); }
+.demo:has(#demo-4:checked) .mb-yolo { background: rgba(255, 255, 255, .26); }
 .demo:has(#demo-4:checked) .mb-yolo .mk__l { transform: translateX(-3px); }
 .demo:has(#demo-4:checked) .mb-yolo .mk__r { transform: translateX(3px); }
 .demo:has(#demo-1:checked, #demo-2:checked, #demo-3:checked) .win .busy { opacity: 1; }
@@ -497,7 +512,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 
 /* ---------- the closing card ---------- */
 .close { padding: 0 0 var(--section); }
-.get { row-gap: var(--s7); align-items: end; padding: var(--s8); border-radius: var(--r-l); background: var(--bg-warm); box-shadow: inset 0 0 0 1px rgba(241, 236, 229, .07); }
+.get { row-gap: var(--s7); align-items: end; padding: var(--s8); border-radius: var(--r-l); background: var(--bg-warm); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
 .get__left { grid-column: 1 / 7; }
 /* pulled up by the space above its capitals, so the card's top inset reads the same as its left inset */
 .get h2 { margin-top: -.12em; font-size: clamp(3.25rem, 7vw, 6.25rem); line-height: .92; letter-spacing: -.045em; }
@@ -730,14 +745,14 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 /* the mark in the menu bar: open while it allows, shut and solid while it blocks, one bracket out for each leg of
    the hand-off, and open in plain white while a decision waits for you. Each move goes a little too far, then settles. */
 @keyframes mb-act {
-  0%, 9.6%, 21%, 25.6%, 37%, 45.6%, 61%, 71.6%, 96.4%, 100% { background-color: rgba(241, 236, 229, .14); color: var(--ink); }
-  10.6%, 20%, 46.6%, 60% { background-color: rgba(214, 162, 140, .22); color: var(--peach); }
+  0%, 9.6%, 21%, 25.6%, 37%, 45.6%, 61%, 71.6%, 96.4%, 100% { background-color: rgba(255, 255, 255, .14); color: var(--ink); }
+  10.6%, 20%, 46.6%, 60% { background-color: rgba(255, 255, 255, .22); color: var(--peach); }
   26.4%, 36% { background-color: var(--peach); color: var(--bg); }
   /* the mark changes colour in one step, half way through the tile's fade: fading both would pass through
      a moment where mark and tile are the same tone */
   25.99%, 36.51% { color: var(--ink); }
   26.01%, 36.49% { color: var(--bg); }
-  72.6%, 95% { background-color: rgba(241, 236, 229, .26); color: var(--ink); }
+  72.6%, 95% { background-color: rgba(255, 255, 255, .26); color: var(--ink); }
 }
 @keyframes mb-l {
   0%, 9.6%, 21.4%, 25.6%, 37.4%, 54.6%, 61.4%, 71.6%, 96.4%, 100% { transform: none; }
