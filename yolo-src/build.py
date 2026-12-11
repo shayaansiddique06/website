@@ -107,11 +107,10 @@ def page(*, preview=False):
             '{{SUCCESS_BODY}}':'The preview accepted the form. To join the waitlist today, use the live site.',
             '{{SUCCESS_MORE}}':'<a class="ulink" href="https://www.millenniumresearch.ai/yolo/">Join on the live site</a>',
         })
-    # The simple page (a proposal, 2026-12-11) drops the tagline, the value line, Works with, the four
-    # feature cards and the closing waitlist; their keys are left out on purpose, every other key must
-    # still be found, so a typo in body.html is still caught.
-    dropped={'{{TAGLINE}}','{{VALUE}}','{{AGENTS}}','{{SPENDING_TITLE}}','{{SCANNER_TITLE}}','{{UNDO_TITLE}}',
-             '{{CLOSING_HEADING}}','{{CLOSING_PLAIN}}','{{CLOSING_LINE}}'}
+    # The simple page (a proposal, 2026-12-11) drops the tagline, the value line and Works with; their
+    # keys are left out on purpose, every other key must still be found, so a typo in body.html is
+    # still caught.
+    dropped={'{{TAGLINE}}','{{VALUE}}','{{AGENTS}}'}
     for k,v in rep.items():
         if k in dropped:
             assert k not in body, k

@@ -1,5 +1,9 @@
   <a class="skip" href="#main">Skip to content</a>
 
+  <!-- The opening (a proposal, 2026-12-11): one agent's session, full screen, in which every attempt to
+       read a credential is blocked and a force push is held; then the name. Drawn by the page script;
+       not shown with reduced motion or without scripts. -->
+  <div class="intro" aria-hidden="true"><div class="intro__log"></div></div>
   <header class="nav">
     <div class="wrap">
       <nav class="nav__links" aria-label="Site">
@@ -66,6 +70,12 @@
     <section class="session" aria-labelledby="session-heading">
       <div class="wrap">
         <h2 class="section-title" id="session-heading">Inside a protected session</h2>
+        <p class="session__lead">Every request your agent makes in a protected session passes YOLO first: a file it wants to read, a command it wants to run, a push it wants to make. Each one gets one of three answers.</p>
+        <ul class="outcomes" data-rv>
+          <li class="rv"><span class="outcome outcome--allowed">Allowed</span><h3>Routine work runs</h3><p>With routine approvals on, the project&rsquo;s tests, builds and lint run without stopping to ask you.</p><code>npm test</code></li>
+          <li class="rv" style="--i:1"><span class="outcome outcome--blocked">Blocked</span><h3>Credentials stay out of reach</h3><p>In supported sessions, reads of <code>.env</code>, SSH keys and cloud credentials are refused and recorded.</p><code>cat ~/.ssh/id_ed25519</code></li>
+          <li class="rv" style="--i:2"><span class="outcome outcome--needs">Needs you</span><h3>Risky moves wait for you</h3><p>A force push can overwrite shared history, so it waits until you decide.</p><code>git push --force</code></li>
+        </ul>
         <div class="demo" role="group" aria-label="What YOLO does, as an illustration">
 
           <div class="stage" role="img" aria-label="{{STAGE_LABEL}}">
@@ -186,6 +196,74 @@
           <div class="demo__steps" data-rv>
             <input class="demo__auto" type="radio" name="demo" id="demo-auto" checked aria-label="{{DEMO_OVERVIEW}}">
 {{STEPS}}
+          </div>
+        </div>
+
+        <h2 class="section-title section-title--more" id="more-heading">More ways to stay in control</h2>
+        <div class="features" data-rv>
+          <section class="feature rv" aria-labelledby="scanner-title">
+            <p class="feature__label">GitHub Skill Check</p>
+            <h2 id="scanner-title">{{SCANNER_TITLE}}</h2>
+            <div class="scan-example">
+              <h3><span aria-hidden="true">!</span> Hidden instructions in a code review skill</h3>
+              <p>Researchers found hidden comments telling an agent to approve certain code changes automatically and send parts of the developer’s chat to an outside server.</p>
+              <a class="ulink" href="https://arxiv.org/html/2601.10338v1#S4.SS5.SSS2">Read the case study</a>
+            </div>
+          </section>
+          <section class="feature rv" style="--i:1" aria-labelledby="spending-title">
+            <p class="feature__label">Spending</p>
+            <h2 id="spending-title">{{SPENDING_TITLE}}</h2>
+            <dl class="budget-example" aria-label="Example budget settings">
+              <div><dt>Send a warning</dt><dd>$4,000</dd></div>
+              <div><dt>Pause new YOLO turns</dt><dd>$5,000</dd></div>
+            </dl>
+          </section>
+          <section class="feature feature--undo rv" style="--i:2" aria-labelledby="undo-title">
+            <p class="feature__label">File Undo</p>
+            <h2 id="undo-title">{{UNDO_TITLE}}</h2>
+            <dl class="undo-example" aria-label="Example result after undoing one file edit">
+              <div><dt><code>src/webhook.ts</code></dt><dd>Kept</dd></div>
+              <div><dt><code>test/webhook.ts</code></dt><dd>Restored</dd></div>
+            </dl>
+          </section>
+          <section class="feature rv" style="--i:3" aria-labelledby="phone-title">
+            <p class="feature__label">Phone approvals</p>
+            <h2 id="phone-title">Would you approve this purchase?</h2>
+            <figure class="phone-example">
+              <figcaption>Simulated phone request</figcaption>
+              <p>Let Codex buy $1,200 USD in compute credits from Acme Compute for the Storefront project?</p>
+              <p>One-time charge · Approve or deny</p>
+            </figure>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="close" id="join" aria-labelledby="join-title">
+      <div class="wrap">
+        <div class="get grid" data-rv>
+          <div class="get__left">
+            <h2 id="join-title" aria-label="{{CLOSING_PLAIN}}">{{CLOSING_HEADING}}</h2>
+{{CLOSING_LINE}}          </div>
+          <div class="signup rv" style="--i:5" data-signup>
+            <div class="state state--done" role="status" aria-atomic="false" tabindex="-1">
+              <span class="state__tick" aria-hidden="true">{{MARK}}</span>
+              <div>
+                <p class="state__title">{{SUCCESS_HEADING}}</p>
+                <p class="state__body">{{SUCCESS_BODY}}</p>
+                <p class="state__more">{{SUCCESS_MORE}}</p>
+              </div>
+            </div>
+            <form class="join" method="post" action="{{ENDPOINT}}">
+              <label class="vh" for="email-2">Email address</label>
+              <div class="join__row">
+                <input class="join__input" id="email-2" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Email address" required aria-describedby="err-2">
+                <button class="btn btn--peach" type="submit" data-busy="Joining…">Join the waitlist</button>
+              </div>
+              <div class="hp" aria-hidden="true"><label>Leave this empty <textarea name="comment" tabindex="-1" autocomplete="off" rows="1"></textarea></label></div>
+              <p class="join__err" id="err-2" role="alert" hidden></p>{{FORM_NOTE}}
+            </form>
+            <p class="facts"><a class="ulink" href="/yolo/privacy/">Waitlist privacy</a></p>
           </div>
         </div>
       </div>

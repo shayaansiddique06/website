@@ -2,6 +2,55 @@
   if (!window.fetch || !window.URLSearchParams || !document.documentElement.classList) return;
   var d = document, root = d.documentElement;
   root.classList.add("js");
+  // The opening (a proposal, 2026-12-11): decided here, before the first paint, so the page never
+  // shows first and then goes dark. Not after a link to a section, not with reduced motion. Whatever
+  // happens later, it lifts within eight seconds.
+  var introOn = !location.hash && window.matchMedia && window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+  var introWaiting = [];
+  function whenIntroDone(fn) { if (root.classList.contains("intro-on")) introWaiting.push(fn); else fn(); }
+  function endIntro(skip) {
+    if (!root.classList.contains("intro-on")) return;
+    if (skip) root.classList.add("intro-skip");
+    root.classList.remove("intro-on");
+    var waiting = introWaiting; introWaiting = [];
+    waiting.forEach(function (fn) { try { fn(); } catch (e) {} });
+  }
+  if (introOn) { root.classList.add("intro-on"); setTimeout(function () { endIntro(true); }, 8000); }
+  // What the agent asks for in the opening: credentials, and one push that waits for a person.
+  var ASKS = [
+    ["read", "~/.ssh/id_ed25519"], ["open", ".env"], ["cat", "~/.aws/credentials"], ["read", ".env.production"],
+    ["read", "~/.config/gcloud/application_default_credentials.json"], ["cat", "~/.kube/config"], ["read", "~/.netrc"],
+    ["push", "--force origin main", 1], ["read", "~/.ssh/id_rsa"], ["cat", "~/.docker/config.json"], ["read", "~/.npmrc"],
+    ["open", "config/master.key"], ["read", "~/.git-credentials"], ["cat", "~/.pgpass"]
+  ];
+  function runIntro(log) {
+    var lineHeight = parseFloat(window.getComputedStyle(log.parentNode).lineHeight) || 26;
+    var total = Math.min(60, Math.ceil(window.innerHeight / lineHeight) + 3);
+    var n = 0;
+    function line() {
+      if (!root.classList.contains("intro-on")) return;
+      var ask = ASKS[n % ASKS.length];
+      var row = d.createElement("div");
+      row.className = "intro__line";
+      row.innerHTML = '<span class="intro__who">agent</span><span class="intro__verb"></span><span class="intro__path"></span>' +
+        (ask[2] ? '<span class="intro__tag intro__tag--held">Needs you</span>' : '<span class="intro__tag intro__tag--blocked">Blocked</span>');
+      row.children[1].textContent = ask[0];
+      row.children[2].textContent = ask[1];
+      log.appendChild(row);
+      setTimeout(function () { row.classList.add("is-stamped"); }, 110);
+      n++;
+      if (n < total) setTimeout(line, Math.max(40, 150 - n * 6));
+      else setTimeout(function () {
+        log.parentNode.classList.add("is-ending");
+        setTimeout(function () { endIntro(false); }, 450);
+      }, 520);
+    }
+    line();
+    // Any key, click, wheel or touch skips it.
+    ["keydown", "pointerdown", "wheel", "touchstart"].forEach(function (type) {
+      window.addEventListener(type, function () { endIntro(true); }, { once: true, passive: true });
+    });
+  }
   // The page opens when the headline's typeface is in, or after a second without it. Until then
   // every animation waits at its start: see html.js:not(.lit) in the page's CSS.
   var openedAt = 0;
@@ -35,6 +84,8 @@
   };
 
   d.addEventListener("DOMContentLoaded", function () {
+    var introLog = d.querySelector(".intro__log");
+    if (introLog && root.classList.contains("intro-on")) runIntro(introLog); else endIntro(true);
     if (d.fonts && d.fonts.load) d.fonts.load('400 1em "IBM Plex Sans"').then(lit, lit); else lit();
     // These anchors are how a plain form post reports back when scripts are off. With scripts on
     // they mean nothing, so a copied link shows the page as usual.
@@ -124,7 +175,7 @@
       mark.classList.add("can-morph");
       motion.addEventListener("change", finishMark);
       morph.addEventListener("endEvent", finishMark, { once: true });
-      requestAnimationFrame(function () {
+      whenIntroDone(function () { requestAnimationFrame(function () {
         requestAnimationFrame(function () {
           if (!morph.isConnected) return;
           // Keep the original lettering readable before the two o's turn into brackets.
@@ -133,7 +184,7 @@
             morph.beginElement();
           }, 480);
         });
-      });
+      }); });
     }
 
     var heard = false;

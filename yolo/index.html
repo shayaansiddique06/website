@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- The policy below names the one script on this page by its hash. If you edit that script, put its new
        sha256 here, or the browser will skip it; the form still works without it, as a plain form post. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Brjg/yNZS3bARtbcsn2FXUUT8Xu+ZKuV4eVn94x632Y='; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-E149LpOSR6WuvlSun4MiB5XCHUxN079IMIeyp4FT3XQ='; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#000000">
   <title>YOLO</title>
@@ -27,6 +27,55 @@
   if (!window.fetch || !window.URLSearchParams || !document.documentElement.classList) return;
   var d = document, root = d.documentElement;
   root.classList.add("js");
+  // The opening (a proposal, 2026-12-11): decided here, before the first paint, so the page never
+  // shows first and then goes dark. Not after a link to a section, not with reduced motion. Whatever
+  // happens later, it lifts within eight seconds.
+  var introOn = !location.hash && window.matchMedia && window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+  var introWaiting = [];
+  function whenIntroDone(fn) { if (root.classList.contains("intro-on")) introWaiting.push(fn); else fn(); }
+  function endIntro(skip) {
+    if (!root.classList.contains("intro-on")) return;
+    if (skip) root.classList.add("intro-skip");
+    root.classList.remove("intro-on");
+    var waiting = introWaiting; introWaiting = [];
+    waiting.forEach(function (fn) { try { fn(); } catch (e) {} });
+  }
+  if (introOn) { root.classList.add("intro-on"); setTimeout(function () { endIntro(true); }, 8000); }
+  // What the agent asks for in the opening: credentials, and one push that waits for a person.
+  var ASKS = [
+    ["read", "~/.ssh/id_ed25519"], ["open", ".env"], ["cat", "~/.aws/credentials"], ["read", ".env.production"],
+    ["read", "~/.config/gcloud/application_default_credentials.json"], ["cat", "~/.kube/config"], ["read", "~/.netrc"],
+    ["push", "--force origin main", 1], ["read", "~/.ssh/id_rsa"], ["cat", "~/.docker/config.json"], ["read", "~/.npmrc"],
+    ["open", "config/master.key"], ["read", "~/.git-credentials"], ["cat", "~/.pgpass"]
+  ];
+  function runIntro(log) {
+    var lineHeight = parseFloat(window.getComputedStyle(log.parentNode).lineHeight) || 26;
+    var total = Math.min(60, Math.ceil(window.innerHeight / lineHeight) + 3);
+    var n = 0;
+    function line() {
+      if (!root.classList.contains("intro-on")) return;
+      var ask = ASKS[n % ASKS.length];
+      var row = d.createElement("div");
+      row.className = "intro__line";
+      row.innerHTML = '<span class="intro__who">agent</span><span class="intro__verb"></span><span class="intro__path"></span>' +
+        (ask[2] ? '<span class="intro__tag intro__tag--held">Needs you</span>' : '<span class="intro__tag intro__tag--blocked">Blocked</span>');
+      row.children[1].textContent = ask[0];
+      row.children[2].textContent = ask[1];
+      log.appendChild(row);
+      setTimeout(function () { row.classList.add("is-stamped"); }, 110);
+      n++;
+      if (n < total) setTimeout(line, Math.max(40, 150 - n * 6));
+      else setTimeout(function () {
+        log.parentNode.classList.add("is-ending");
+        setTimeout(function () { endIntro(false); }, 450);
+      }, 520);
+    }
+    line();
+    // Any key, click, wheel or touch skips it.
+    ["keydown", "pointerdown", "wheel", "touchstart"].forEach(function (type) {
+      window.addEventListener(type, function () { endIntro(true); }, { once: true, passive: true });
+    });
+  }
   // The page opens when the headline's typeface is in, or after a second without it. Until then
   // every animation waits at its start: see html.js:not(.lit) in the page's CSS.
   var openedAt = 0;
@@ -60,6 +109,8 @@
   };
 
   d.addEventListener("DOMContentLoaded", function () {
+    var introLog = d.querySelector(".intro__log");
+    if (introLog && root.classList.contains("intro-on")) runIntro(introLog); else endIntro(true);
     if (d.fonts && d.fonts.load) d.fonts.load('400 1em "IBM Plex Sans"').then(lit, lit); else lit();
     // These anchors are how a plain form post reports back when scripts are off. With scripts on
     // they mean nothing, so a copied link shows the page as usual.
@@ -149,7 +200,7 @@
       mark.classList.add("can-morph");
       motion.addEventListener("change", finishMark);
       morph.addEventListener("endEvent", finishMark, { once: true });
-      requestAnimationFrame(function () {
+      whenIntroDone(function () { requestAnimationFrame(function () {
         requestAnimationFrame(function () {
           if (!morph.isConnected) return;
           // Keep the original lettering readable before the two o's turn into brackets.
@@ -158,7 +209,7 @@
             morph.beginElement();
           }, 480);
         });
-      });
+      }); });
     }
 
     var heard = false;
@@ -482,6 +533,41 @@ button, input, textarea { font: inherit; color: inherit; }
 .wordmark svg { transform: translate(5.3%, -2.7%); }
 .hero__cta { width: min(100%, 32rem); margin-top: clamp(28px, 5vh, 56px); }
 .hero .signup { max-width: none; }
+
+/* The opening (a proposal, 2026-12-11): one agent's session, full screen. The script in the head
+   turns it on before the first paint (html.intro-on) when motion is welcome; it writes a line at a
+   time, each credential read stamped Blocked and a force push Needs you, then lifts the screen and
+   the name comes out. The hero's entrance waits for it. Without scripts it never shows. */
+.intro { display: none; }
+html.js .intro { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(18px, 3vw, 40px) clamp(18px, 4vw, 64px); overflow: hidden; background: #000; font: 400 clamp(.72rem, 1.05vw, .95rem)/1.9 var(--mono); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .7s var(--ease), visibility 0s linear .7s; }
+html.intro-on .intro { opacity: 1; visibility: visible; pointer-events: auto; transition: none; }
+html.intro-skip .intro { transition: none; }
+html.intro-on body { overflow: hidden; }
+html.intro-on .hero, html.intro-on .hero *, html.intro-on .nav * { animation-play-state: paused !important; }
+.intro__line { display: grid; grid-template-columns: 5ch 4ch minmax(0, 1fr) 10ch; column-gap: 2ch; align-items: center; white-space: nowrap; transition: opacity .45s ease; }
+.intro__who, .intro__verb { color: var(--ink-3); }
+.intro__path { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
+.intro__tag { justify-self: end; padding: 0 .6em; border-radius: 3px; font-weight: 500; letter-spacing: .02em; visibility: hidden; }
+.intro__line.is-stamped .intro__tag { visibility: visible; }
+.intro__tag--blocked { background: var(--ink); color: #000; }
+.intro__tag--held { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.intro.is-ending .intro__line { opacity: .25; }
+@media (max-width: 560px) { .intro__line { grid-template-columns: 4ch minmax(0, 1fr) 9ch; } .intro__who { display: none; } }
+
+/* What a protected session is: the lead, then the three answers YOLO gives, each with an example. */
+.session__lead { max-width: 62ch; margin-top: var(--s5); font-size: clamp(1.05rem, 1.4vw, 1.25rem); line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+.outcomes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); margin: clamp(32px, 4vw, 48px) 0 clamp(40px, 5vw, 64px); padding: 0; list-style: none; }
+.outcomes li { display: grid; align-content: start; justify-items: start; gap: var(--s3); padding: var(--s5); border: 1px solid var(--line-2); border-radius: var(--r-l); background: var(--bg-2); }
+.outcomes h3 { font-size: 1.125rem; font-weight: 500; letter-spacing: -.01em; }
+.outcomes p { color: var(--ink-2); font-size: .9375rem; line-height: 1.5; }
+.outcomes p code { font: 400 .875em var(--mono); color: var(--ink); }
+.outcomes li > code { margin-top: var(--s2); padding: 4px 8px; border-radius: var(--r-s); background: var(--bg-5); font: 400 .8125rem/1.4 var(--mono); color: var(--ink); }
+.outcome { padding: 3px 10px; border-radius: 999px; font: 500 .75rem/1.4 var(--mono); letter-spacing: .02em; }
+.outcome--allowed { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink-3); }
+.outcome--blocked { background: var(--ink); color: #000; }
+.outcome--needs { color: var(--ink); outline: 1px dashed var(--ink); outline-offset: -1px; }
+.section-title--more { margin-top: clamp(80px, 10vw, 140px); margin-bottom: clamp(8px, 1.5vw, 16px); font-size: clamp(1.75rem, 3.6vw, 3rem); }
+@media (max-width: 760px) { .outcomes { grid-template-columns: minmax(0, 1fr); } }
 .join__input {
   flex: 1 1 auto; min-width: 0; width: 100%; height: 52px; padding: 0 var(--s4);
   border: 1px solid var(--field); border-radius: var(--r-s);
@@ -1202,6 +1288,10 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 
   <a class="skip" href="#main">Skip to content</a>
 
+  <!-- The opening (a proposal, 2026-12-11): one agent's session, full screen, in which every attempt to
+       read a credential is blocked and a force push is held; then the name. Drawn by the page script;
+       not shown with reduced motion or without scripts. -->
+  <div class="intro" aria-hidden="true"><div class="intro__log"></div></div>
   <header class="nav">
     <div class="wrap">
       <nav class="nav__links" aria-label="Site">
@@ -1268,6 +1358,12 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
     <section class="session" aria-labelledby="session-heading">
       <div class="wrap">
         <h2 class="section-title" id="session-heading">Inside a protected session</h2>
+        <p class="session__lead">Every request your agent makes in a protected session passes YOLO first: a file it wants to read, a command it wants to run, a push it wants to make. Each one gets one of three answers.</p>
+        <ul class="outcomes" data-rv>
+          <li class="rv"><span class="outcome outcome--allowed">Allowed</span><h3>Routine work runs</h3><p>With routine approvals on, the project&rsquo;s tests, builds and lint run without stopping to ask you.</p><code>npm test</code></li>
+          <li class="rv" style="--i:1"><span class="outcome outcome--blocked">Blocked</span><h3>Credentials stay out of reach</h3><p>In supported sessions, reads of <code>.env</code>, SSH keys and cloud credentials are refused and recorded.</p><code>cat ~/.ssh/id_ed25519</code></li>
+          <li class="rv" style="--i:2"><span class="outcome outcome--needs">Needs you</span><h3>Risky moves wait for you</h3><p>A force push can overwrite shared history, so it waits until you decide.</p><code>git push --force</code></li>
+        </ul>
         <div class="demo" role="group" aria-label="What YOLO does, as an illustration">
 
           <div class="stage" role="img" aria-label="An illustration of one session while the developer is away. A coding agent asks to run npm test and YOLO approves it. The agent asks to read .env and YOLO blocks it. The turn finishes, YOLO sends the result to a planning chat and brings the next prompt back to the same Claude chat. The agent then asks to force-push, and YOLO leaves that for the developer. Two hours later the developer is back: YOLO lists the two files the agent edited, each with an Undo button.">
@@ -1410,6 +1506,75 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
               <label class="dstep__body" for="demo-4"><i>Review and Undo</i><b>Review what changed.</b><span>Inspect the two files Claude edited. Undo an edit if the file still matches the version YOLO recorded.</span></label>
               <label class="dstep__off" for="demo-auto"></label>
             </div>
+          </div>
+        </div>
+
+        <h2 class="section-title section-title--more" id="more-heading">More ways to stay in control</h2>
+        <div class="features" data-rv>
+          <section class="feature rv" aria-labelledby="scanner-title">
+            <p class="feature__label">GitHub Skill Check</p>
+            <h2 id="scanner-title">Spot hidden instructions in a skill.</h2>
+            <div class="scan-example">
+              <h3><span aria-hidden="true">!</span> Hidden instructions in a code review skill</h3>
+              <p>Researchers found hidden comments telling an agent to approve certain code changes automatically and send parts of the developer’s chat to an outside server.</p>
+              <a class="ulink" href="https://arxiv.org/html/2601.10338v1#S4.SS5.SSS2">Read the case study</a>
+            </div>
+          </section>
+          <section class="feature rv" style="--i:1" aria-labelledby="spending-title">
+            <p class="feature__label">Spending</p>
+            <h2 id="spending-title">Pause new turns at your limit.</h2>
+            <dl class="budget-example" aria-label="Example budget settings">
+              <div><dt>Send a warning</dt><dd>$4,000</dd></div>
+              <div><dt>Pause new YOLO turns</dt><dd>$5,000</dd></div>
+            </dl>
+          </section>
+          <section class="feature feature--undo rv" style="--i:2" aria-labelledby="undo-title">
+            <p class="feature__label">File Undo</p>
+            <h2 id="undo-title">Take back a file edit.</h2>
+            <dl class="undo-example" aria-label="Example result after undoing one file edit">
+              <div><dt><code>src/webhook.ts</code></dt><dd>Kept</dd></div>
+              <div><dt><code>test/webhook.ts</code></dt><dd>Restored</dd></div>
+            </dl>
+          </section>
+          <section class="feature rv" style="--i:3" aria-labelledby="phone-title">
+            <p class="feature__label">Phone approvals</p>
+            <h2 id="phone-title">Would you approve this purchase?</h2>
+            <figure class="phone-example">
+              <figcaption>Simulated phone request</figcaption>
+              <p>Let Codex buy $1,200 USD in compute credits from Acme Compute for the Storefront project?</p>
+              <p>One-time charge · Approve or deny</p>
+            </figure>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="close" id="join" aria-labelledby="join-title">
+      <div class="wrap">
+        <div class="get grid" data-rv>
+          <div class="get__left">
+            <h2 id="join-title" aria-label="Keep control of your code."><span class="w" aria-hidden="true" style="--i:0"><span>Keep</span></span> <span class="w" aria-hidden="true" style="--i:1"><span>control</span></span> <span class="w" aria-hidden="true" style="--i:2"><span>of</span></span> <span class="w" aria-hidden="true" style="--i:3"><span>your</span></span> <span class="w" aria-hidden="true" style="--i:4"><span>code.</span></span></h2>
+            <p class="get__line rv" style="--i:4">Join the YOLO for Mac waitlist.</p>
+          </div>
+          <div class="signup rv" style="--i:5" data-signup>
+            <div class="state state--done" role="status" aria-atomic="false" tabindex="-1">
+              <span class="state__tick" aria-hidden="true"><svg class="mk" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mk__l" d="M9.5 5.5 3 12l6.5 6.5"/><path class="mk__r" d="M14.5 5.5 21 12l-6.5 6.5"/></svg></span>
+              <div>
+                <p class="state__title">You’re on the list.</p>
+                <p class="state__body">We’ll send one email to <span data-email>your address</span> when YOLO opens up.</p>
+                <p class="state__more"><a class="ulink" href="/yolo/">Add another address</a><span class="js-only"><button class="ulink" type="button" data-copy="https://www.millenniumresearch.ai/yolo/?utm_source=share" data-copied="Link copied">Copy the link for a friend</button></span></p>
+              </div>
+            </div>
+            <form class="join" method="post" action="https://dhwpmfcxmvignksdsssk.supabase.co/functions/v1/waitlist">
+              <label class="vh" for="email-2">Email address</label>
+              <div class="join__row">
+                <input class="join__input" id="email-2" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Email address" required aria-describedby="err-2">
+                <button class="btn btn--peach" type="submit" data-busy="Joining…">Join the waitlist</button>
+              </div>
+              <div class="hp" aria-hidden="true"><label>Leave this empty <textarea name="comment" tabindex="-1" autocomplete="off" rows="1"></textarea></label></div>
+              <p class="join__err" id="err-2" role="alert" hidden></p>
+            </form>
+            <p class="facts"><a class="ulink" href="/yolo/privacy/">Waitlist privacy</a></p>
           </div>
         </div>
       </div>

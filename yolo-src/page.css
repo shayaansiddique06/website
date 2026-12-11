@@ -200,6 +200,41 @@ button, input, textarea { font: inherit; color: inherit; }
 .wordmark svg { transform: translate(5.3%, -2.7%); }
 .hero__cta { width: min(100%, 32rem); margin-top: clamp(28px, 5vh, 56px); }
 .hero .signup { max-width: none; }
+
+/* The opening (a proposal, 2026-12-11): one agent's session, full screen. The script in the head
+   turns it on before the first paint (html.intro-on) when motion is welcome; it writes a line at a
+   time, each credential read stamped Blocked and a force push Needs you, then lifts the screen and
+   the name comes out. The hero's entrance waits for it. Without scripts it never shows. */
+.intro { display: none; }
+html.js .intro { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; justify-content: flex-end; padding: clamp(18px, 3vw, 40px) clamp(18px, 4vw, 64px); overflow: hidden; background: #000; font: 400 clamp(.72rem, 1.05vw, .95rem)/1.9 var(--mono); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .7s var(--ease), visibility 0s linear .7s; }
+html.intro-on .intro { opacity: 1; visibility: visible; pointer-events: auto; transition: none; }
+html.intro-skip .intro { transition: none; }
+html.intro-on body { overflow: hidden; }
+html.intro-on .hero, html.intro-on .hero *, html.intro-on .nav * { animation-play-state: paused !important; }
+.intro__line { display: grid; grid-template-columns: 5ch 4ch minmax(0, 1fr) 10ch; column-gap: 2ch; align-items: center; white-space: nowrap; transition: opacity .45s ease; }
+.intro__who, .intro__verb { color: var(--ink-3); }
+.intro__path { min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
+.intro__tag { justify-self: end; padding: 0 .6em; border-radius: 3px; font-weight: 500; letter-spacing: .02em; visibility: hidden; }
+.intro__line.is-stamped .intro__tag { visibility: visible; }
+.intro__tag--blocked { background: var(--ink); color: #000; }
+.intro__tag--held { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.intro.is-ending .intro__line { opacity: .25; }
+@media (max-width: 560px) { .intro__line { grid-template-columns: 4ch minmax(0, 1fr) 9ch; } .intro__who { display: none; } }
+
+/* What a protected session is: the lead, then the three answers YOLO gives, each with an example. */
+.session__lead { max-width: 62ch; margin-top: var(--s5); font-size: clamp(1.05rem, 1.4vw, 1.25rem); line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+.outcomes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); margin: clamp(32px, 4vw, 48px) 0 clamp(40px, 5vw, 64px); padding: 0; list-style: none; }
+.outcomes li { display: grid; align-content: start; justify-items: start; gap: var(--s3); padding: var(--s5); border: 1px solid var(--line-2); border-radius: var(--r-l); background: var(--bg-2); }
+.outcomes h3 { font-size: 1.125rem; font-weight: 500; letter-spacing: -.01em; }
+.outcomes p { color: var(--ink-2); font-size: .9375rem; line-height: 1.5; }
+.outcomes p code { font: 400 .875em var(--mono); color: var(--ink); }
+.outcomes li > code { margin-top: var(--s2); padding: 4px 8px; border-radius: var(--r-s); background: var(--bg-5); font: 400 .8125rem/1.4 var(--mono); color: var(--ink); }
+.outcome { padding: 3px 10px; border-radius: 999px; font: 500 .75rem/1.4 var(--mono); letter-spacing: .02em; }
+.outcome--allowed { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink-3); }
+.outcome--blocked { background: var(--ink); color: #000; }
+.outcome--needs { color: var(--ink); outline: 1px dashed var(--ink); outline-offset: -1px; }
+.section-title--more { margin-top: clamp(80px, 10vw, 140px); margin-bottom: clamp(8px, 1.5vw, 16px); font-size: clamp(1.75rem, 3.6vw, 3rem); }
+@media (max-width: 760px) { .outcomes { grid-template-columns: minmax(0, 1fr); } }
 .join__input {
   flex: 1 1 auto; min-width: 0; width: 100%; height: 52px; padding: 0 var(--s4);
   border: 1px solid var(--field); border-radius: var(--r-s);
