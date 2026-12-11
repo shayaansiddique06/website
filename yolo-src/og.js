@@ -41,7 +41,7 @@ const LINES = [
       mark.querySelector('.vh')?.remove();
       const line = document.createElement('p');
       line.className = 'og-line';
-      line.textContent = 'Auto mode, made safe.';
+      line.textContent = 'Auto mode, made safe';
       name.append(mark, line);
       const log = document.createElement('div');
       log.className = 'og-log';
