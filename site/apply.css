@@ -60,6 +60,8 @@
 /* The fellowship's form has the page's whole width, with no column beside it. */
 .apply--wide { grid-template-columns: minmax(0, 1fr); }
 .apply--wide form { max-width: none; }
+/* The notice at the point of collection (GDPR art. 13): one line, under the button. */
+.apply-note { margin-top: -6px; font-size: .98rem; color: var(--muted); }
 .apply-status { min-height: 1.4em; font-size: 1.04rem; }
 .apply-status[data-kind="error"] { color: #a1000b; }
 .apply-done { padding: 22px 20px; border: 1px solid var(--ink); }

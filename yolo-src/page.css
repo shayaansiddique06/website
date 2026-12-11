@@ -511,6 +511,8 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 .footer { padding: var(--s4) 0 var(--s6); border-top: 1px solid var(--line); }
 .footer__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3) var(--s6); font-size: .875rem; color: var(--ink-3); }
 .footer__row a { display: inline-flex; align-items: center; gap: 6px; padding-block: var(--s2); }
+/* Whose the named tools and their logos are, and that they do not endorse YOLO. */
+.footer__note { margin: var(--s3) 0 0; max-width: 62rem; font-size: .8125rem; line-height: 1.5; color: var(--ink-3); }
 .footer__row a svg { width: 10px; height: 10px; transition: transform .28s var(--ease); }
 .footer__legal { display: flex; flex-wrap: wrap; gap: 0 var(--s5); }
 

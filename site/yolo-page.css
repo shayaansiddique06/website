@@ -231,3 +231,6 @@
   .slides.is-on .slides__slide { transition: none; transform: none; }
   .is-current .art *, .is-current .art { animation: none !important; }
 }
+
+/* The trademark notice at the foot of the page: small and quiet. */
+.trademarks { margin: 56px 0 0; max-width: 52rem; font-size: .92rem; line-height: 1.5; color: var(--muted); }

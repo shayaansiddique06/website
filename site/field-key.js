@@ -11,8 +11,14 @@
   // function of x, it cannot leave a hole in the bow, so the bow is drawn whole.
   //
   // It is drawn from left to right on graph paper, and the headline comes in when it is done. Then
-  // the pointer is its frequency, as the heart's slider a is: move left for a slower wave, right
-  // for a faster one; the key stays filled either way. On a touch screen, drag across it.
+  // the pointer is a loupe: under it the frequency drops, gently, so the strokes open out there,
+  //   phase(x) = ω·x − ω·k·s·σ·tanh((x − p)/σ),
+  // whose slope, ω·(1 − k·s·sech²((x − p)/σ)), is the local frequency: lowest at the pointer p,
+  // back to ω a few σ away. Away from the loupe the wave keeps its place, so moving the pointer
+  // stirs only what is under it; the loupe eases after the pointer and fades in and out (s).
+  // (Changing ω for the whole wave, as the heart's slider does, made the far end race by dozens
+  // of strokes at the smallest move; the owner found it too volatile, 2026-12-11.) On a touch
+  // screen, drag across it.
   const field = document.querySelector('.hero-field');
   const hero = field?.closest('.hero');
   const copy = hero?.querySelector('.hero__copy');
@@ -30,9 +36,11 @@
   let previous = 0;
   let start;
   let progress = reduced.matches ? 1 : 0;
-  let period = 0; // the wave's period in pixels, set with the layout
-  let aimPeriod = 0;
-  let pointerOn = false;
+  // The loupe where it is (x, in the field's pixels) and how strongly it shows (s, 0 to 1), and
+  // where the pointer asks it to be.
+  const lens = { x: 0, s: 0 };
+  const aim = { x: 0, s: 0 };
+  const LENS_DEPTH = .5; // k: at the loupe's middle the wave's period doubles
 
   const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
   const ease = t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
@@ -92,10 +100,9 @@
     key.cutsTo = key.tip - w * 2.2;
     key.bevel = key.tip - w * 1.4;
     const base = narrow ? 4.4 : 8; // pixels per wave at rest
-    if (!period) period = base;
-    aimPeriod = aimPeriod || base;
     layout = {
       width, height, narrow, mid, key, clear, base,
+      lensWidth: R * .55, // σ
       grid: narrow ? 44 : 64,
       left: bounds.left + window.scrollX,
     };
@@ -165,8 +172,10 @@
     for (let y = oy; y < height; y += grid) { pen.moveTo(key.cx - 5, y); pen.lineTo(key.cx + 5, y); }
     pen.stroke();
 
-    // The function: y = c(x) + e(x)·sin(ωx), sampled every half pixel.
-    const omega = TAU / period;
+    // The function: y = c(x) + e(x)·sin(phase(x)), sampled every half pixel.
+    const omega = TAU / layout.base;
+    const sigma = layout.lensWidth;
+    const bend = omega * LENS_DEPTH * lens.s * sigma;
     pen.beginPath();
     let first = true;
     let tip = null;
@@ -175,7 +184,8 @@
       if (!b) continue;
       const c = (b[0] + b[1]) / 2;
       const e = (b[1] - b[0]) / 2;
-      const y = c + e * Math.sin(omega * (x - key.from) - Math.PI / 2);
+      const phase = omega * (x - key.from) - (bend ? bend * Math.tanh((x - lens.x) / sigma) : 0);
+      const y = c + e * Math.sin(phase - Math.PI / 2);
       if (first) { pen.moveTo(x, y); first = false; } else pen.lineTo(x, y);
       tip = [x, y];
     }
@@ -227,10 +237,13 @@
       if (progress === 1) reveal();
       moving = true;
     }
-    const target = pointerOn ? aimPeriod : layout?.base ?? period;
-    const d = target - period;
-    if (Math.abs(d) > .002) { period += d * (1 - Math.exp(-elapsed / 140)); moving = true; }
-    else period = target;
+    // The loupe eases after the pointer, and in and out, slowly enough to feel calm.
+    const dx = aim.x - lens.x;
+    if (Math.abs(dx) > .05) { lens.x += dx * (1 - Math.exp(-elapsed / 260)); moving = true; }
+    else lens.x = aim.x;
+    const ds = aim.s - lens.s;
+    if (Math.abs(ds) > .001) { lens.s += ds * (1 - Math.exp(-elapsed / 420)); moving = true; }
+    else lens.s = aim.s;
     draw();
     if (moving) requestDraw();
     else previous = 0;
@@ -240,27 +253,30 @@
     if (!frame) frame = requestAnimationFrame(animate);
   }
 
-  // The pointer sets the frequency: far left, a slow wave (a long period); far right, a fast one.
+  // The loupe goes where the pointer is; when it first shows, it starts there rather than sliding
+  // in from where it last was.
   function follow(point) {
     if (!layout || reduced.matches || progress < 1) return;
-    const x = clamp((point.pageX - layout.left) / layout.width, 0, 1);
-    const slow = layout.base * 3.2;
-    const fast = layout.base * .55;
-    aimPeriod = slow * Math.pow(fast / slow, x);
-    pointerOn = true;
+    aim.x = clamp(point.pageX - layout.left, 0, layout.width);
+    aim.s = 1;
+    if (lens.s < .01) lens.x = aim.x;
+    requestDraw();
+  }
+  function release() {
+    aim.s = 0;
     requestDraw();
   }
   hero.addEventListener('pointermove', event => { if (event.pointerType !== 'touch') follow(event); }, { passive: true });
   hero.addEventListener('touchmove', event => { if (event.touches[0]) follow(event.touches[0]); }, { passive: true });
-  hero.addEventListener('pointerleave', () => { pointerOn = false; requestDraw(); });
-  hero.addEventListener('touchend', () => { pointerOn = false; requestDraw(); });
+  hero.addEventListener('pointerleave', release);
+  hero.addEventListener('touchend', release);
 
   reduced.addEventListener('change', () => {
     if (!reduced.matches) return;
     cancelAnimationFrame(frame);
     frame = 0;
     progress = 1;
-    pointerOn = false;
+    aim.s = lens.s = 0;
     reveal();
     draw();
   });

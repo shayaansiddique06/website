@@ -1,7 +1,8 @@
 (() => {
-  // Sends a role's application form (/careers/<role>/) to the `apply` endpoint, which emails it
-  // with the resume to careers@millenniumresearch.ai. Without scripts the form posts as a plain
-  // form and the endpoint sends the browser back here with ?sent=1 or ?error=....
+  // Sends an application form (/careers/<role>/ or /fellowship/) to the `apply` endpoint, which
+  // emails it with the resume or CV (jobs to careers@, the fellowship to ibby@). Without scripts
+  // the form posts as a plain form and the endpoint sends the browser back here with ?sent=1 or
+  // ?error=....
   const form = document.querySelector('form.apply-form');
   if (!form) return;
   const status = form.querySelector('.apply-status');
@@ -37,10 +38,20 @@
     form.replaceWith(box);
   }
 
-  // Coming back from a plain form post.
+  // Whether to offer the email address too: whenever the fault is not one the applicant can fix
+  // in the form (an unknown answer, a busy or unreachable endpoint).
+  function explain(error) {
+    const known = MESSAGES[error];
+    const fixable = known && error !== 'unavailable' && error !== 'busy';
+    return (known || MESSAGES.unavailable) + (fixable ? '' : fallback);
+  }
+
+  // Coming back from a plain form post. The answer is taken out of the address, so a reload
+  // shows the form again rather than the same message.
   const params = new URLSearchParams(location.search);
   if (params.get('sent') === '1') done();
-  else if (params.get('error')) say((MESSAGES[params.get('error')] || MESSAGES.unavailable) + fallback, 'error');
+  else if (params.get('error')) say(explain(params.get('error')), 'error');
+  if (params.has('sent') || params.has('error')) history.replaceState(null, '', location.pathname);
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
@@ -62,10 +73,13 @@
         method: 'POST',
         body: new FormData(form),
         headers: { accept: 'application/json' },
+        // A send that hangs gives way after two minutes (a 5 MB file on a slow phone line takes
+        // well under that), so the button never stays stuck.
+        ...(AbortSignal.timeout ? { signal: AbortSignal.timeout(120000) } : {}),
       });
       const answer = await res.json().catch(() => ({ ok: false, error: 'unavailable' }));
       if (answer.ok) return done();
-      say((MESSAGES[answer.error] || MESSAGES.unavailable) + (answer.error === 'unavailable' ? fallback : ''), 'error');
+      say(explain(answer.error), 'error');
     } catch {
       say(MESSAGES.unavailable + fallback, 'error');
     }
