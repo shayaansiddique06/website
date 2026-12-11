@@ -168,8 +168,7 @@
     <section class="snap scene scene--skill" data-scene aria-labelledby="scanner-title">
       <div class="wrap scene__grid">
           <div class="scene__say">
-            <h2 class="scenes__title" id="more-heading">More ways to stay in control</h2>
-            <h3 id="scanner-title">{{SCANNER_TITLE}}</h3>
+            <h2 id="scanner-title">{{SCANNER_TITLE}}</h2>
             <p>Before your agent uses a skill from GitHub, YOLO checks it for instructions hidden from you, like the ones <a class="ulink" href="https://arxiv.org/html/2601.10338v1#S4.SS5.SSS2">researchers found in a code review skill</a>.</p>
           </div>
           <div class="scene__stage">
@@ -200,8 +199,8 @@
     <section class="snap scene scene--spend" data-scene aria-labelledby="spending-title">
       <div class="wrap scene__grid">
           <div class="scene__say">
-            <h3 id="spending-title">{{SPENDING_TITLE}}</h3>
-            <p>Choose a monthly limit and an amount to be warned at. When spending reaches the limit, YOLO pauses your coding agent, and it can&rsquo;t start anything new until you raise the limit.</p>
+            <h2 id="spending-title">{{SPENDING_TITLE}}</h2>
+            <p>Set a monthly limit. YOLO warns you as spending gets close, and pauses your coding agent once it hits the limit. Anything your agent wants to buy comes to your phone first: nothing is bought until you approve.</p>
           </div>
           <div class="scene__stage">
             <div class="spend" aria-hidden="true">
@@ -220,6 +219,11 @@
                 <span class="spend__label spend__label--warn">Warning at $4,000</span>
               </div>
               <p class="spend__axis"><span>This month</span><span>Day 22: limit reached</span></p>
+              <div class="spend__ask">
+                <p class="spend__ask-from">YOLO <span>on your phone</span></p>
+                <p class="spend__ask-text">Codex wants to buy $1,200 in compute credits from Acme Compute.</p>
+                <p class="spend__ask-acts"><span>Deny</span><span class="spend__yes">Approve</span></p>
+              </div>
             </div>
           </div>
       </div>
@@ -228,7 +232,7 @@
     <section class="snap scene scene--undo" data-scene aria-labelledby="undo-title">
       <div class="wrap scene__grid">
           <div class="scene__say">
-            <h3 id="undo-title">{{UNDO_TITLE}}</h3>
+            <h2 id="undo-title">{{UNDO_TITLE}}</h2>
             <p>Undo an edit when the file still matches the version YOLO recorded. The rest of the session&rsquo;s work stays.</p>
           </div>
           <div class="scene__stage">
@@ -254,31 +258,6 @@
       </div>
     </section>
 
-    <section class="snap scene scene--phone" data-scene aria-labelledby="phone-title">
-      <div class="wrap scene__grid">
-          <div class="scene__say">
-            <h3 id="phone-title">{{PHONE_TITLE}}</h3>
-            <p>A purchase your agent wants to make comes to your phone, to approve or deny.</p>
-          </div>
-          <div class="scene__stage">
-            <div class="purchase" aria-hidden="true">
-              <div class="phone">
-                <p class="phone__time">2:14</p>
-                <div class="phone__note">
-                  <p class="phone__app">YOLO</p>
-                  <p class="phone__ask">Let Codex buy $1,200 USD in compute credits from Acme Compute for the Storefront project?</p>
-                  <p class="phone__acts"><span>Deny</span><span class="phone__yes">Approve</span></p>
-                </div>
-              </div>
-              <ol class="purchase__steps">
-                <li><time>2:14 PM</time><span>Your agent asks to buy $1,200 USD in compute credits from Acme Compute.</span></li>
-                <li><time>2:14 PM</time><span>The request comes to your phone. The agent waits.</span></li>
-                <li><time>2:15 PM</time><span>You approve. Nothing is bought without it.</span></li>
-              </ol>
-            </div>
-          </div>
-      </div>
-    </section>
   </main>
 
   <footer class="footer">
