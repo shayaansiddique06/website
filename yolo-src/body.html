@@ -259,6 +259,42 @@
       </div>
     </section>
 
+    <section class="snap scene scene--guard" data-scene aria-labelledby="guard-title">
+      <div class="wrap scene__grid">
+          <div class="scene__say">
+            <h2 id="guard-title">{{RULES_TITLE}}</h2>
+            <p>Decide once what runs on its own, what is never touched and what waits for you. Every agent you use follows the same rules, so you can let them run.</p>
+          </div>
+          <div class="scene__stage">
+            <div class="guard" role="img" aria-label="An illustration of YOLO's rules. Running tests and builds and editing project files are approved. Reading keys, .env files or cloud credentials is blocked. A force-push, a branch delete or any purchase waits for you. Spending past $5,000 in a month is blocked. Every agent on the Mac follows the same rules.">
+              <p class="guard__head"><span>Your rules</span><span>Every agent on this Mac</span></p>
+              <ul class="guard__rows">
+                <li class="guard__row"><span class="guard__what">Run tests and builds</span><span class="guard__tag guard__tag--approved">Approved</span></li>
+                <li class="guard__row"><span class="guard__what">Edit files in the project</span><span class="guard__tag guard__tag--approved">Approved</span></li>
+                <li class="guard__row"><span class="guard__what">Read keys, .env files or cloud credentials</span><span class="guard__tag guard__tag--blocked">Blocked</span></li>
+                <li class="guard__row"><span class="guard__what">Force-push or delete a branch</span><span class="guard__tag guard__tag--held">Needs you</span></li>
+                <li class="guard__row"><span class="guard__what">Buy anything</span><span class="guard__tag guard__tag--held">Needs you</span></li>
+                <li class="guard__row"><span class="guard__what">Spend past $5,000 this month</span><span class="guard__tag guard__tag--blocked">Blocked</span></li>
+              </ul>
+            </div>
+          </div>
+      </div>
+    </section>
+
+    <section class="snap scene scene--works" aria-labelledby="works-title">
+      <div class="wrap works">
+        {{AGENT_DEFS}}
+        <h2 class="works__label" id="works-title">{{WORKS_TITLE}}</h2>
+        <ul class="works__grid">
+          <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-claudecode"/></svg><span>Claude Code</span></li>
+          <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-codex"/></svg><span>Codex</span></li>
+          <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-antigravity"/></svg><span>Antigravity</span></li>
+          <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-githubcopilot"/></svg><span>GitHub Copilot</span></li>
+          <li><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#agent-grok"/></svg><span>Grok Build</span></li>
+        </ul>
+      </div>
+    </section>
+
   </main>
 
   <footer class="footer">
