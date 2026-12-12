@@ -201,13 +201,13 @@
       <div class="wrap scene__grid">
           <div class="scene__say">
             <h2 id="spending-title">{{SPENDING_TITLE}}</h2>
-            <p>Set a monthly limit. YOLO warns you as spending gets close, and pauses your coding agent once it hits the limit. Anything your agent wants to buy comes to your phone first: nothing is bought until you approve.</p>
+            <p>Set a monthly limit. YOLO warns you as reported usage gets close, and pauses new supported tasks once it reaches the limit.</p>
           </div>
           <div class="scene__stage">
             <div class="spend" aria-hidden="true">
               <div class="spend__head">
                 <p class="spend__amount"><span class="spend__sign">$</span><span class="spend__value">5,000</span></p>
-                <p class="spend__state"><span class="spend__dot"></span>Agent paused<span class="spend__btn">Raise limit</span></p>
+                <p class="spend__state"><span class="spend__dot"></span>New tasks paused<span class="spend__btn">Raise limit</span></p>
               </div>
               <div class="spend__chart">
                 <svg viewBox="0 0 640 260" focusable="false">
@@ -220,11 +220,6 @@
                 <span class="spend__label spend__label--warn">Warning at $4,000</span>
               </div>
               <p class="spend__axis"><span>This month</span><span>Day 22: limit reached</span></p>
-              <div class="spend__ask">
-                <p class="spend__ask-from">YOLO <span>on your phone</span></p>
-                <p class="spend__ask-text">Codex wants to buy $1,200 in compute credits from Acme Compute.</p>
-                <p class="spend__ask-acts"><span>Deny</span><span class="spend__yes">Approve</span></p>
-              </div>
             </div>
           </div>
       </div>
@@ -266,15 +261,14 @@
             <p>Decide once what runs on its own, what is never touched and what waits for you. Every supported agent follows the same rules, so you can let them run.</p>
           </div>
           <div class="scene__stage">
-            <div class="guard" role="img" aria-label="An illustration of YOLO's rules. Running tests and builds and editing project files are approved. Reading keys, .env files or cloud credentials is blocked. A force-push, a branch delete or any purchase waits for you. Spending past $5,000 in a month is blocked. Every agent on the Mac follows the same rules.">
+            <div class="guard" role="img" aria-label="An illustration of YOLO's rules. Running tests and builds and editing project files are approved. Reading recognized credential files is blocked. A force-push or a branch delete waits for you. New tasks past your monthly limit are paused. Every agent on the Mac follows the same rules.">
               <p class="guard__head"><span>Your rules</span><span>Every supported agent on this Mac</span></p>
               <ul class="guard__rows">
                 <li class="guard__row"><span class="guard__what">Run tests and builds</span><span class="guard__tag guard__tag--approved">Approved</span></li>
                 <li class="guard__row"><span class="guard__what">Edit files in the project</span><span class="guard__tag guard__tag--approved">Approved</span></li>
-                <li class="guard__row"><span class="guard__what">Read keys, .env files or cloud credentials</span><span class="guard__tag guard__tag--blocked">Blocked</span></li>
+                <li class="guard__row"><span class="guard__what">Read recognized credential files</span><span class="guard__tag guard__tag--blocked">Blocked</span></li>
                 <li class="guard__row"><span class="guard__what">Force-push or delete a branch</span><span class="guard__tag guard__tag--held">Needs you</span></li>
-                <li class="guard__row"><span class="guard__what">Buy anything</span><span class="guard__tag guard__tag--held">Needs you</span></li>
-                <li class="guard__row"><span class="guard__what">Spend past $5,000 this month</span><span class="guard__tag guard__tag--blocked">Blocked</span></li>
+                <li class="guard__row"><span class="guard__what">Start new tasks past your monthly limit</span><span class="guard__tag guard__tag--held">Paused</span></li>
               </ul>
             </div>
           </div>

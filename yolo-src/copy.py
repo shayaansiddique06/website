@@ -17,7 +17,7 @@ DEMO_OVERVIEW = "Whole session"
 STEPS = [
   # (label, bold line, sentence, radio aria-label)
   ("Approvals", "Run the project tests.", "With routine approvals on, YOLO lets Claude run npm test in this project.", "Approvals: show a routine command being approved"),
-  ("Key protection", "Block the credential read.", "Claude asks to open .env. YOLO blocks it and records the request. In supported sessions it also protects SSH keys and cloud credentials.", "Key protection: show a blocked credential read"),
+  ("Key protection", "Block the credential read.", "Claude asks to open .env. YOLO blocks it and records the request. YOLO blocks access to recognized credential files in supported sessions while protection is active.", "Key protection: show a blocked credential read"),
   ("Chat handoff", "Keep the work in one chat.", "The planner suggests a retry test. YOLO returns that prompt to the Claude chat you paired. You choose which chats can exchange replies.", "Chat handoff: follow a result out and the next prompt back"),
   ("Review and Undo", "Review what changed.", "Inspect the two files Claude edited. Undo an edit if the file still matches the version YOLO recorded.", "Review and Undo: show the two edited files"),
 ]
@@ -29,7 +29,7 @@ WORKS_TITLE = "Works with"
 CLOSING_HEADING = "Keep control of your code."
 CLOSING_LINE = "Join the YOLO for Mac waitlist."
 META_TITLE = "YOLO · Auto mode, made safe"
-META_DESCRIPTION = "Run your coding agent in auto mode, safely. YOLO for Mac keeps credentials out of reach in supported coding sessions, approves routine project work and pauses risky requests for you. Join the waitlist."
+META_DESCRIPTION = "Run your coding agent in auto mode, safely. YOLO for Mac blocks access to recognized credential files in supported sessions, approves routine project work and pauses risky requests for you. Join the waitlist."
 OG_ALT = "YOLO. Auto mode, made safe. In an agent's session, reads of a private SSH key, an .env file and cloud credentials are blocked, the tests and a commit are approved, and a force push waits for you."
 
 # ---- the remove-me page
