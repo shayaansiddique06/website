@@ -450,8 +450,14 @@ state.leaveDown = false;
 r = await fetch(FN + "?leave=" + stuck, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: "List-Unsubscribe=One-Click" });
 check("and the retry goes through once the database is back", r.status === 200 && !state.signups.has("stuck@example.com"), r.status); await r.body?.cancel();
 
-// --- confirmation wording driven by settings
-check("default confirmation invites a reply and has no postal line", /Reply to this email\. A person reads every reply/.test(mail.text) && !/Example Street/.test(mail.text), mail.text);
+// The survey should stay gone even when an older database still supplies it.
+function noReplyPrompt(message: { text: string; html: string }) {
+  return [message.text, message.html].every((body) =>
+    body.includes("Remove this address") &&
+    !/Which coding agent|Reply to this email|A person reads every reply|Questions\?/i.test(body)
+  );
+}
+check("default confirmation omits the reply prompt in both formats", noReplyPrompt(mail) && !/Example Street/.test(mail.text), mail.text);
 check("confirmation says what happens next and what YOLO is", /one more email/i.test(mail.text) && /Mac menu-bar app/.test(mail.text) && /Apple silicon/.test(mail.text) && /joined the YOLO waitlist/.test(mail.text) && /Remove this address/.test(mail.html), mail.text);
 check("confirmation text has no stray template marks", !/undefined|null|\$\{|\{\{/.test(mail.text + mail.html), mail.text);
 check("confirmation has a real heading and no hidden text", /<h1 [^>]*>You&#39;re on the list\.<\/h1>/.test(mail.html) && !/display:\s*none|max-height:\s*0|opacity:\s*0/.test(mail.html), mail.html.slice(0, 1500));
@@ -501,7 +507,7 @@ const normalAlert = state.sentMail.slice(n0).find((m) => m.to[0] === "owner@test
 check("other alerts do not", !!normalAlert && !/last alert for today/.test(normalAlert.text), normalAlert?.text);
 state.alertDue = false;
 
-// --- settings: a reply question and a postal address
+// --- settings: a legacy reply question and a postal address
 await stop(child);
 check("a request with no network address is logged once, not on every request", (errOut.match(/no_network_limit/g) ?? []).length === 1, (errOut.match(/no_network_limit/g) ?? []).length);
 state.config = { ...state.config, reply_question: "Which coding agent\n do you run most?", postal_address: "Millennium Research, 1 Example Street <b>, Springfield" };
@@ -510,7 +516,7 @@ child = await start();
 n0 = state.sentMail.length;
 r = await post({ email: "asked@example.com" }); await bg();
 let m2 = state.sentMail.slice(n0).find((m) => m.to[0] === "asked@example.com");
-check("a configured question replaces the plain reply line", !!m2 && /Which coding agent do you run most\? Reply to this email and tell us\./.test(m2.text) && !/Questions\?/.test(m2.text), m2?.text);
+check("legacy question is ignored in both formats and replies still reach the owner", !!m2 && noReplyPrompt(m2) && m2.reply_to?.[0] === "owner@test.example", m2?.text);
 check("a configured postal address closes the email, escaped in html", !!m2 && m2.text.trim().endsWith("Millennium Research, 1 Example Street <b>, Springfield") && m2.html.includes("1 Example Street &lt;b&gt;, Springfield") && !m2.html.includes("Street <b>"), m2?.text);
 
 // --- settings: nobody to reply to, nobody to alert
@@ -521,7 +527,7 @@ child = await start();
 n0 = state.sentMail.length;
 r = await post({ email: "noreply@example.com" }); await bg();
 m2 = state.sentMail.slice(n0).find((m) => m.to[0] === "noreply@example.com");
-check("with no reply address the email does not invite replies", !!m2 && !m2.reply_to && !/Reply to this email/.test(m2.text) && !/Which coding agent/.test(m2.text), m2?.text);
+check("with no reply address neither format invites replies", !!m2 && !m2.reply_to && noReplyPrompt(m2), m2?.text);
 r = await fetch(FN, { method: "OPTIONS", headers: { origin: "http://localhost:8765" } });
 check("with no extra origins listed, only the built-in ones are allowed", r.headers.get("access-control-allow-origin") === null); await r.body?.cancel();
 
