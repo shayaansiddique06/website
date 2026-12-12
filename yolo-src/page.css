@@ -1033,32 +1033,11 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   .purchase .phone__note { margin-top: 0; }
 }
 
-/* The money slide's second half: a purchase the agent asks for, sent to your phone to approve or deny.
-   It comes in once the spending has reached the limit, and Approve lights a moment later. */
-.spend__ask { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 20px; margin-top: var(--s5); padding: 14px 16px; border-radius: 16px; background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px var(--line-3); transition: opacity .6s ease, transform .7s cubic-bezier(.2, .8, .2, 1); }
-.spend__ask-from { grid-column: 1 / -1; color: var(--ink-3); font-size: .75rem; font-weight: 500; }
-.spend__ask-from span { font-weight: 400; }
-.spend__ask-text { color: var(--ink); font-size: .9375rem; line-height: 1.4; }
-.spend__ask-acts { display: flex; gap: 6px; font-size: .8125rem; }
-.spend__ask-acts span { padding: 7px 14px; border-radius: 10px; background: rgba(255, 255, 255, .1); color: var(--ink); }
-.spend__ask-acts .spend__yes { background: var(--ink); color: #000; font-weight: 500; transition: background-color .4s ease, color .4s ease; }
-@media (prefers-reduced-motion: no-preference) {
-  html.js .scene--spend:not(.is-reached-stop) .spend__ask { opacity: 0; transform: translateY(16px); }
-  html.js .scene--spend.is-reached-stop .spend__ask { transition-delay: .3s; }
-  html.js .scene--spend:not(.is-reached-stop) .spend__yes { background: rgba(255, 255, 255, .1); color: var(--ink); }
-  html.js .scene--spend.is-reached-stop .spend__yes { transition-delay: 1.6s; }
-}
-@media (max-width: 560px) {
-  .spend__ask { grid-template-columns: minmax(0, 1fr); margin-top: var(--s3); }
-  .spend__ask-acts span { flex: 1; text-align: center; }
-}
 /* Short phones (an iPhone SE): a flatter chart and a smaller figure, so the money slide is still one screen. */
 @media (max-width: 560px) and (max-height: 640px) {
   .scene--spend .spend__amount { font-size: 2.6rem; }
   .scene--spend .spend__chart { margin-top: var(--s3); }
   .scene--spend .spend__axis { margin-top: 4px; font-size: .75rem; }
-  .scene--spend .spend__ask { margin-top: var(--s2); padding: 9px 12px; gap: 4px 16px; }
-  .scene--spend .spend__ask-text { font-size: .875rem; }
 }
 
 /* Phones, final word (the owner, 2026-12-11: too condensed on an iPhone). A phone no longer squeezes each
@@ -1088,8 +1067,6 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   .scene--spend .spend__head { row-gap: 12px; }
   .scene--spend .spend__chart { margin-top: 32px; }
   .scene--spend .spend__axis { margin-top: 12px; font-size: .8125rem; }
-  .scene--spend .spend__ask { margin-top: 28px; padding: 16px; gap: 10px; }
-  .scene--spend .spend__ask-text { font-size: .9375rem; line-height: 1.45; }
   .takeback__head { margin-bottom: 16px; }
   .takeback__row { padding-block: 18px; }
 }

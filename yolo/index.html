@@ -9,13 +9,13 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#000000">
   <title>YOLO</title>
-  <meta name="description" content="Run your coding agent in auto mode, safely. YOLO for Mac keeps credentials out of reach in supported coding sessions, approves routine project work and pauses risky requests for you. Join the waitlist.">
+  <meta name="description" content="Run your coding agent in auto mode, safely. YOLO for Mac blocks access to recognized credential files in supported sessions, approves routine project work and pauses risky requests for you. Join the waitlist.">
   <link rel="canonical" href="https://www.millenniumresearch.ai/yolo/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="YOLO">
   <meta property="og:url" content="https://www.millenniumresearch.ai/yolo/">
   <meta property="og:title" content="YOLO · Auto mode, made safe">
-  <meta property="og:description" content="Run your coding agent in auto mode, safely. YOLO for Mac keeps credentials out of reach in supported coding sessions, approves routine project work and pauses risky requests for you. Join the waitlist.">
+  <meta property="og:description" content="Run your coding agent in auto mode, safely. YOLO for Mac blocks access to recognized credential files in supported sessions, approves routine project work and pauses risky requests for you. Join the waitlist.">
   <meta property="og:image" content="https://www.millenniumresearch.ai/yolo/og.png?v=20261211e">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -1458,32 +1458,11 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   .purchase .phone__note { margin-top: 0; }
 }
 
-/* The money slide's second half: a purchase the agent asks for, sent to your phone to approve or deny.
-   It comes in once the spending has reached the limit, and Approve lights a moment later. */
-.spend__ask { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 20px; margin-top: var(--s5); padding: 14px 16px; border-radius: 16px; background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px var(--line-3); transition: opacity .6s ease, transform .7s cubic-bezier(.2, .8, .2, 1); }
-.spend__ask-from { grid-column: 1 / -1; color: var(--ink-3); font-size: .75rem; font-weight: 500; }
-.spend__ask-from span { font-weight: 400; }
-.spend__ask-text { color: var(--ink); font-size: .9375rem; line-height: 1.4; }
-.spend__ask-acts { display: flex; gap: 6px; font-size: .8125rem; }
-.spend__ask-acts span { padding: 7px 14px; border-radius: 10px; background: rgba(255, 255, 255, .1); color: var(--ink); }
-.spend__ask-acts .spend__yes { background: var(--ink); color: #000; font-weight: 500; transition: background-color .4s ease, color .4s ease; }
-@media (prefers-reduced-motion: no-preference) {
-  html.js .scene--spend:not(.is-reached-stop) .spend__ask { opacity: 0; transform: translateY(16px); }
-  html.js .scene--spend.is-reached-stop .spend__ask { transition-delay: .3s; }
-  html.js .scene--spend:not(.is-reached-stop) .spend__yes { background: rgba(255, 255, 255, .1); color: var(--ink); }
-  html.js .scene--spend.is-reached-stop .spend__yes { transition-delay: 1.6s; }
-}
-@media (max-width: 560px) {
-  .spend__ask { grid-template-columns: minmax(0, 1fr); margin-top: var(--s3); }
-  .spend__ask-acts span { flex: 1; text-align: center; }
-}
 /* Short phones (an iPhone SE): a flatter chart and a smaller figure, so the money slide is still one screen. */
 @media (max-width: 560px) and (max-height: 640px) {
   .scene--spend .spend__amount { font-size: 2.6rem; }
   .scene--spend .spend__chart { margin-top: var(--s3); }
   .scene--spend .spend__axis { margin-top: 4px; font-size: .75rem; }
-  .scene--spend .spend__ask { margin-top: var(--s2); padding: 9px 12px; gap: 4px 16px; }
-  .scene--spend .spend__ask-text { font-size: .875rem; }
 }
 
 /* Phones, final word (the owner, 2026-12-11: too condensed on an iPhone). A phone no longer squeezes each
@@ -1513,8 +1492,6 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   .scene--spend .spend__head { row-gap: 12px; }
   .scene--spend .spend__chart { margin-top: 32px; }
   .scene--spend .spend__axis { margin-top: 12px; font-size: .8125rem; }
-  .scene--spend .spend__ask { margin-top: 28px; padding: 16px; gap: 10px; }
-  .scene--spend .spend__ask-text { font-size: .9375rem; line-height: 1.45; }
   .takeback__head { margin-bottom: 16px; }
   .takeback__row { padding-block: 18px; }
 }
@@ -1817,7 +1794,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
             </div>
             <div class="dstep dstep--2" style="--i:1">
               <input class="demo__r" type="radio" name="demo" id="demo-2" aria-label="Key protection: show a blocked credential read">
-              <label class="dstep__body" for="demo-2"><i>Key protection</i><b>Block the credential read.</b><span>Claude asks to open .env. YOLO blocks it and records the request. In supported sessions it also protects SSH keys and cloud credentials.</span></label>
+              <label class="dstep__body" for="demo-2"><i>Key protection</i><b>Block the credential read.</b><span>Claude asks to open .env. YOLO blocks it and records the request. YOLO blocks access to recognized credential files in supported sessions while protection is active.</span></label>
               <label class="dstep__off" for="demo-auto"></label>
             </div>
             <div class="dstep dstep--3" style="--i:2">
@@ -1873,13 +1850,13 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
       <div class="wrap scene__grid">
           <div class="scene__say">
             <h2 id="spending-title">Stop your agent from overspending</h2>
-            <p>Set a monthly limit. YOLO warns you as spending gets close, and pauses your coding agent once it hits the limit. Anything your agent wants to buy comes to your phone first: nothing is bought until you approve.</p>
+            <p>Set a monthly limit. YOLO warns you as reported usage gets close, and pauses new supported tasks once it reaches the limit. Running tasks can still incur charges.</p>
           </div>
           <div class="scene__stage">
             <div class="spend" aria-hidden="true">
               <div class="spend__head">
                 <p class="spend__amount"><span class="spend__sign">$</span><span class="spend__value">5,000</span></p>
-                <p class="spend__state"><span class="spend__dot"></span>Agent paused<span class="spend__btn">Raise limit</span></p>
+                <p class="spend__state"><span class="spend__dot"></span>New tasks paused<span class="spend__btn">Raise limit</span></p>
               </div>
               <div class="spend__chart">
                 <svg viewBox="0 0 640 260" focusable="false">
@@ -1892,11 +1869,6 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
                 <span class="spend__label spend__label--warn">Warning at $4,000</span>
               </div>
               <p class="spend__axis"><span>This month</span><span>Day 22: limit reached</span></p>
-              <div class="spend__ask">
-                <p class="spend__ask-from">YOLO <span>on your phone</span></p>
-                <p class="spend__ask-text">Codex wants to buy $1,200 in compute credits from Acme Compute.</p>
-                <p class="spend__ask-acts"><span>Deny</span><span class="spend__yes">Approve</span></p>
-              </div>
             </div>
           </div>
       </div>
@@ -1938,15 +1910,14 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
             <p>Decide once what runs on its own, what is never touched and what waits for you. Every supported agent follows the same rules, so you can let them run.</p>
           </div>
           <div class="scene__stage">
-            <div class="guard" role="img" aria-label="An illustration of YOLO's rules. Running tests and builds and editing project files are approved. Reading keys, .env files or cloud credentials is blocked. A force-push, a branch delete or any purchase waits for you. Spending past $5,000 in a month is blocked. Every agent on the Mac follows the same rules.">
+            <div class="guard" role="img" aria-label="An illustration of YOLO's rules. Running tests and builds and editing project files are approved. Reading recognized credential files is blocked. A force-push or a branch delete waits for you. New tasks past your monthly limit are paused. Every agent on the Mac follows the same rules.">
               <p class="guard__head"><span>Your rules</span><span>Every supported agent on this Mac</span></p>
               <ul class="guard__rows">
                 <li class="guard__row"><span class="guard__what">Run tests and builds</span><span class="guard__tag guard__tag--approved">Approved</span></li>
                 <li class="guard__row"><span class="guard__what">Edit files in the project</span><span class="guard__tag guard__tag--approved">Approved</span></li>
-                <li class="guard__row"><span class="guard__what">Read keys, .env files or cloud credentials</span><span class="guard__tag guard__tag--blocked">Blocked</span></li>
+                <li class="guard__row"><span class="guard__what">Read recognized credential files</span><span class="guard__tag guard__tag--blocked">Blocked</span></li>
                 <li class="guard__row"><span class="guard__what">Force-push or delete a branch</span><span class="guard__tag guard__tag--held">Needs you</span></li>
-                <li class="guard__row"><span class="guard__what">Buy anything</span><span class="guard__tag guard__tag--held">Needs you</span></li>
-                <li class="guard__row"><span class="guard__what">Spend past $5,000 this month</span><span class="guard__tag guard__tag--blocked">Blocked</span></li>
+                <li class="guard__row"><span class="guard__what">Start new tasks past your monthly limit</span><span class="guard__tag guard__tag--held">Paused</span></li>
               </ul>
             </div>
           </div>
