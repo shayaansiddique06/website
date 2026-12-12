@@ -80,6 +80,13 @@ def steps():
             </div>'''%(i,i-1,i,aria,i,label,line,sentence))
     return '\n'.join(out)
 
+def agent_defs():
+    # The logo symbols of part-agents.html, with their licence, for the closing "Works with" screen:
+    # one copy of the logos for both pages that show them.
+    s=R('part-agents.html')
+    a=s.index('<!-- Icons from LobeHub'); b=s.index('</svg>', s.index('<defs>'))+len('</svg>')
+    return s[a:b]
+
 def page(*, preview=False):
     endpoint = '/yolo/preview-signup' if preview else ENDPOINT
     origin = "'self'" if preview else ORIGIN
@@ -96,6 +103,7 @@ def page(*, preview=False):
       '{{SPENDING_TITLE}}':c.SPENDING_TITLE,
       '{{SCANNER_TITLE}}':c.SCANNER_TITLE,
       '{{UNDO_TITLE}}':c.UNDO_TITLE,
+      '{{RULES_TITLE}}':c.RULES_TITLE,'{{WORKS_TITLE}}':c.WORKS_TITLE,'{{AGENT_DEFS}}':agent_defs(),
       '{{CLOSING_HEADING}}':words(c.CLOSING_HEADING),'{{CLOSING_PLAIN}}':html.escape(c.CLOSING_HEADING,quote=True),
       '{{CLOSING_LINE}}':closing_line,
       '{{FORM_NOTE}}':'<p class="facts">Preview only · Test signups stay on this Mac.</p>' if preview else '',

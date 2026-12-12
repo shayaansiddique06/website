@@ -1094,3 +1094,38 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   .takeback__row { padding-block: 18px; }
 }
 @media (max-width: 560px) { .hero__line { margin-top: 10px; font-size: 1.3rem; } }
+
+/* The closing screens: one set of rules every agent follows, then the agents YOLO works with
+   (their logos come from part-agents.html). */
+.guard__head { display: flex; justify-content: space-between; gap: var(--s4); margin-bottom: var(--s4); color: var(--ink-3); font-size: .875rem; }
+.guard__rows { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line-2); }
+.guard__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s4); padding-block: 17px; border-bottom: 1px solid var(--line-2); }
+.guard__what { color: var(--ink); font-size: 1rem; line-height: 1.4; }
+.guard__tag { justify-self: end; padding: .15em .65em; border-radius: 3px; font-size: .8125rem; font-weight: 500; line-height: 1.5; letter-spacing: .02em; white-space: nowrap; }
+.guard__tag--blocked { background: var(--ink); color: #000; }
+.guard__tag--held { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.guard__tag--approved { color: var(--ink-3); font-weight: 400; }
+@media (max-width: 639px) {
+  .guard__head span + span { display: none; }
+  .guard__row { padding-block: 14px; }
+  .guard__what { font-size: .9375rem; }
+}
+/* The verdicts stamp one by one when the screen comes into view (with motion only). */
+@media (prefers-reduced-motion: no-preference) {
+  .scene--guard .guard__tag { transition: opacity .3s ease, transform .3s ease; }
+  html.js .scene--guard:not(.is-playing) .guard__tag { opacity: 0; transform: scale(.92); }
+  .scene--guard .guard__row:nth-child(1) .guard__tag { transition-delay: .5s; }
+  .scene--guard .guard__row:nth-child(2) .guard__tag { transition-delay: .9s; }
+  .scene--guard .guard__row:nth-child(3) .guard__tag { transition-delay: 1.3s; }
+  .scene--guard .guard__row:nth-child(4) .guard__tag { transition-delay: 1.7s; }
+  .scene--guard .guard__row:nth-child(5) .guard__tag { transition-delay: 2.1s; }
+  .scene--guard .guard__row:nth-child(6) .guard__tag { transition-delay: 2.5s; }
+}
+.works { text-align: center; }
+.works__label { margin: 0 0 clamp(36px, 6vh, 64px); font-size: clamp(1.75rem, 3.4vw, 2.75rem); font-weight: 400; line-height: 1.06; letter-spacing: -.035em; }
+.works__grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(32px, 6vh, 60px) clamp(12px, 2vw, 32px); max-width: 960px; margin: 0 auto; padding: 0; list-style: none; }
+.works__grid li { display: grid; justify-items: center; gap: var(--s3); color: var(--ink); opacity: .6; transition: opacity .18s ease; }
+.works__grid li:hover { opacity: 1; }
+.works__grid svg { width: clamp(40px, 4.2vw, 60px); height: clamp(40px, 4.2vw, 60px); }
+.works__grid span { color: var(--ink-2); font: 400 .8125rem/1.4 var(--mono); }
+@media (max-width: 639px) { .works__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
