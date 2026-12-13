@@ -42,7 +42,6 @@ update waitlist.config set value = '30' where key = 'alert_min_interval_min';
 | `from` | Sender of every email |
 | `reply_to` | Where replies to the confirmation go. Keep it set: the remove page tells people they can reply |
 | `notify_to` | Who gets the new-signup alerts. Empty: no alerts |
-| `reply_question` | One question asked in the confirmation, answered by replying. Empty: none |
 | `postal_address` | Postal address printed at the foot of the confirmation. Empty: none. It is not added to the launch email: see below |
 | `function_url` | Address of the Edge Function, used by the ten-minute job and by the launch list |
 | `extra_origins` | Other origins allowed to post signups, for example a preview deployment |
@@ -57,9 +56,12 @@ update waitlist.config set value = '30' where key = 'alert_min_interval_min';
 `reply_to`, `notify_to`, `function_url` and `extra_origins` are set in the live database only.
 They are personal or specific to one deployment, so the SQL files leave them empty.
 
-A retried confirmation is recognised as a repeat by its exact content. Change `from`, `reply_to`,
-`reply_question` or `postal_address`, or deploy new email wording, while one is part-way through
-a retry, and that person can get it twice. This should print 0 first:
+The confirmation omits the survey even if the database still has a `reply_question` setting.
+The `reply_to` address remains in the email header.
+
+Retries are recognised by exact content. To avoid sending a duplicate confirmation,
+check that this query returns 0 before changing `from`, `reply_to`, `postal_address`
+or the confirmation wording.
 
 ```sql
 select count(*) from waitlist.signups where confirm_status = 'pending' and confirm_attempts > 0;

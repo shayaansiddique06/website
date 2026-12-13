@@ -67,7 +67,6 @@ type Runtime = {
   cronSecret: string;
   extraOrigins: Set<string>;
   postalAddress: string;
-  replyQuestion: string;
 };
 
 let cached: { at: number; value: Runtime } | null = null;
@@ -92,7 +91,6 @@ async function runtime(): Promise<Runtime> {
       (r.config.extra_origins || "").split(/[\s,]+/).filter((o) => /^https?:\/\/[a-z0-9.-]+(:\d{1,5})?$/.test(o)),
     ),
     postalAddress: oneLine(r.config.postal_address, 200),
-    replyQuestion: oneLine(r.config.reply_question, 200),
   };
   cached = { at: Date.now(), value };
   return value;
@@ -402,9 +400,6 @@ const MAIL = {
   next: "You'll get one more email from us when YOLO opens up. Nothing before that.",
   what: "YOLO is a Mac menu-bar app that approves your coding agent's eligible routine actions while you're away, " +
     "then shows what it touched, with Undo for edits. It needs an Apple silicon Mac with macOS 14 or later.",
-  reply: "Questions? Reply to this email. A person reads every reply.",
-  // Used instead of `reply` when a question is set under `reply_question` in waitlist.config.
-  ask: "Reply to this email and tell us. A person reads every reply.",
   leave: "You're getting this because this address joined the YOLO waitlist. Didn't sign up, or changed your mind?",
   leaveLink: "Remove this address",
   sign: "YOLO, by Millennium Research",
@@ -412,15 +407,12 @@ const MAIL = {
 
 function confirmationEmail(rt: Runtime, to: string, token: string): Message {
   const leave = `${SITE}${PAGE}leave/?t=${token}`;
-  // Replies only make sense when they reach someone.
-  const reply = !rt.replyTo ? "" : rt.replyQuestion ? `${rt.replyQuestion} ${MAIL.ask}` : MAIL.reply;
   const text = [
     MAIL.heading,
     "",
     MAIL.next,
     "",
     MAIL.what,
-    ...(reply ? ["", reply] : []),
     "",
     `${MAIL.leave} ${MAIL.leaveLink}:`,
     leave,
@@ -453,7 +445,6 @@ ${msoOpen(520)}
 <h1 style="${flat}margin-bottom:16px;${sans}font-size:26px;line-height:32px;font-weight:normal;letter-spacing:-0.5px;color:#090a09;">${esc(MAIL.heading)}</h1>
 <p ${p}>${esc(MAIL.next)}</p>
 <p ${p}>${esc(MAIL.what)}</p>
-${reply ? `<p ${p}>${esc(reply)}</p>` : ""}
 </td></tr>
 <tr><td style="padding-top:20px;border-top-width:1px;border-top-style:solid;border-top-color:#d9d8d0;">
 <p ${small}>${esc(MAIL.leave)} <a href="${leave}" style="color:#090a09;text-decoration:underline;">${esc(MAIL.leaveLink)}</a>.</p>

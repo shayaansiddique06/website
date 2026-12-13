@@ -1,8 +1,7 @@
-/* The YOLO page (/software/yolo/): the waitlist form under the title, the logos it works with,
+/* The YOLO page (/software/yolo/): the waitlist link under the title, the logos it works with,
    and the short list of what it does. */
 
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 
 /* The title is the YOLO landing page's wordmark (letters and its two pointed O's), in black;
    the line and the waitlist sit in a column to its right. */
@@ -17,22 +16,10 @@
 .yolo-wordmark__letters { fill: var(--ink); }
 .yolo-wordmark__os { fill: none; stroke: var(--ink); stroke-width: 15; stroke-linejoin: round; stroke-linecap: round; }
 .yolo-intro__side > p { font-size: clamp(1.15rem, 1.6vw, 1.42rem); color: var(--muted); }
-.yolo-join { margin-top: clamp(22px, 2.6vw, 34px); max-width: 36rem; }
-.join__row { display: flex; gap: 12px; }
-.join__input {
-  flex: 1;
-  min-width: 0;
-  min-height: 50px;
-  padding: 0 14px;
-  border: 1px solid #bdbdbd;
-  border-radius: 2px;
-  background: var(--paper);
-  color: var(--ink);
-  font: 1.1rem/1.2 var(--serif);
-}
-.join__input:focus { outline: 2px solid var(--ink); outline-offset: 1px; border-color: var(--ink); }
-.join__input[aria-invalid="true"] { border-color: #a1000b; }
-.join button {
+.yolo-join { margin-top: clamp(22px, 2.6vw, 34px); }
+.yolo-join__link {
+  display: inline-flex;
+  align-items: center;
   min-height: 50px;
   padding-inline: 22px;
   border: 1px solid var(--ink);
@@ -40,15 +27,10 @@
   background: var(--ink);
   color: var(--paper);
   font: 600 1.06rem var(--serif);
-  white-space: nowrap;
-  cursor: pointer;
+  text-decoration: none;
 }
-.join button:hover { background: #333; }
-.join button[aria-busy="true"] { opacity: .6; cursor: progress; }
-.join__err { margin-top: 12px; color: #a1000b; font-size: 1.02rem; }
-.join__done { padding: 16px 18px; border: 1px solid var(--ink); }
-.join__done:focus { outline: none; }
-.join__title { font: 400 1.6rem/1.15 var(--serif); margin-bottom: 4px; }
+.yolo-join__link:hover { background: #333; }
+.yolo-join__link:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .join__facts { margin-top: 16px; color: var(--muted); font-size: 1rem; }
 .join__facts a { color: inherit; }
 
@@ -226,7 +208,6 @@
   .yolo-first { min-height: calc(100svh - 106px); }
 }
 @media (max-width: 520px) {
-  .join__row { flex-direction: column; }
   .feature-list--short { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
