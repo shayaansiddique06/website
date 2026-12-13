@@ -274,6 +274,31 @@ r = await form({ email: "p@example.com" }, "https://website-git-yolo-waitlist-sh
 r = await form({ email: "elsewhere@example.com" }, "https://evil.example"); check("form post from another site stores nothing and lands on the real page", r.status === 303 && r.headers.get("location") === GOOD + "/yolo/#try-again" && !state.signups.has("elsewhere@example.com"), r.headers.get("location")); await r.body?.cancel();
 r = await form({ email: "hp@example.com", comment: "x" }); check("form post that fills the hidden field looks like success", r.headers.get("location") === GOOD + "/yolo/#joined" && !state.signups.has("hp@example.com"), r.headers.get("location")); await r.body?.cancel();
 
+// The software page uses the same waitlist, with plain form outcomes on its own URL.
+const softwareForm = (email: string, origin = GOOD) => form({ email, return_page: "software-yolo" }, origin);
+r = await softwareForm("software@example.com");
+check("software form stores a signup and returns to its own success anchor", r.status === 303 && r.headers.get("location") === GOOD + "/software/yolo/#joined" && state.signups.has("software@example.com"), r.headers.get("location"));
+await r.body?.cancel();
+r = await softwareForm("typo@gmail.con");
+check("software form shows a mail-domain error in place", r.status === 303 && r.headers.get("location") === GOOD + "/software/yolo/#check-email", r.headers.get("location"));
+await r.body?.cancel();
+r = await softwareForm("retry@mx-fails.example");
+check("software form shows a temporary lookup failure in place", r.status === 303 && r.headers.get("location") === GOOD + "/software/yolo/#try-again", r.headers.get("location"));
+await r.body?.cancel();
+state.joinStatus = "rate_limited";
+r = await softwareForm("limited@example.com");
+check("software form shows a rate limit in place", r.status === 303 && r.headers.get("location") === GOOD + "/software/yolo/#slow-down", r.headers.get("location"));
+await r.body?.cancel();
+state.joinStatus = "";
+r = await form({ email: "bad", return_page: "https://evil.example/" });
+check("form return marker cannot select an arbitrary URL", r.status === 303 && r.headers.get("location") === GOOD + "/yolo/#check-email", r.headers.get("location"));
+await r.body?.cancel();
+r = await softwareForm("elsewhere@example.com", "https://evil.example");
+check("software form still refuses an unlisted origin", r.status === 303 && r.headers.get("location") === GOOD + "/yolo/#try-again" && !state.signups.has("elsewhere@example.com"), r.headers.get("location"));
+await r.body?.cancel();
+r = await post({ email: "bad", return_page: "software-yolo" });
+check("a JSON request returns its normal JSON result with no redirect", r.status === 422 && r.data.error === "invalid_email" && r.headers.get("location") === null, r);
+
 // Mail routing is checked before the database can insert, queue a message or consume a signup slot.
 const joinCount = () => calls.filter((c) => c.path.endsWith("waitlist_join")).length;
 const beforeDomainFailures = joinCount();

@@ -112,6 +112,17 @@ const check = (name, ok, extra) => { ok ? pass++ : fail++; console.log((ok ? 'ok
       seen.length === 1 && seen[0].email === 'team+release@mail.studio.technology' && await p.evaluate(() => document.activeElement.id === 'joined'));
     // a state anchor in a shared link is ignored when scripts run
     await p.goto('about:blank'); await open('#joined'); check(vp.n + ': #joined in a link shows the normal page with scripts on', await p.evaluate(() => getComputedStyle(document.querySelector('.hero form.join')).display !== 'none' && location.hash === ''));
+
+    // The official software page uses the same validation and success UI without leaving the page.
+    const software = (process.env.YOLO_BASE || 'http://localhost:8765') + '/software/yolo/?utm_source=site';
+    await p.goto(software); seen = []; mode = 'ok';
+    await p.fill('#email-1', 'friend@gmail.con'); await p.locator('#email-1').press('Enter');
+    check(vp.n + ': software form catches the same address typo before submitting', seen.length === 0 && (await p.textContent('#err-1')).includes('@gmail.com?'));
+    await p.fill('#email-1', 'team+software@mail.studio.technology'); await p.locator('#email-1').press('Enter');
+    await p.waitForSelector('html[data-joined]');
+    check(vp.n + ': software signup shares the endpoint and attribution fields', seen.length === 1 && seen[0].email === 'team+software@mail.studio.technology' && seen[0].source === 'yolo' && seen[0].utm_source === 'site', seen);
+    check(vp.n + ': software signup shows the confirmation on the same URL', p.url() === software && await p.locator('#joined').isVisible() && !(await p.locator('form.join').isVisible()));
+    check(vp.n + ': software confirmation keeps the canonical share link', (await p.getAttribute('[data-copy]', 'data-copy')) === 'https://www.millenniumresearch.ai/yolo/?utm_source=share');
     check(vp.n + ': no console errors', errs.length === 0, errs);
     await ctx.close();
 
@@ -140,6 +151,17 @@ const check = (name, ok, extra) => { ok ? pass++ : fail++; console.log((ok ? 'ok
     check(vp.n + ': no scripts: form submits the email and honeypot',
       fallbackRequest?.method === 'POST' && fallbackRequest.data.get('email') === 'team+fallback@mail.studio.technology' &&
       fallbackRequest.data.get('comment') === '');
+    await q.goto(software);
+    await q.fill('#email-1', 'team+fallback@mail.studio.technology');
+    await q.click('form.join .btn');
+    await q.waitForURL(EP);
+    check(vp.n + ': software plain form sends only the allowlisted page marker with the signup',
+      fallbackRequest?.method === 'POST' && fallbackRequest.data.get('return_page') === 'software-yolo' &&
+      fallbackRequest.data.get('email') === 'team+fallback@mail.studio.technology');
+    await q.goto(software + '#joined');
+    check(vp.n + ': software plain-form success keeps signup feedback on the software page', await q.locator('#joined').isVisible() && !(await q.locator('form.join').isVisible()));
+    await q.goto(software + '#check-email');
+    check(vp.n + ': software plain-form validation keeps the form and error visible', await q.locator('#check-email').isVisible() && await q.locator('form.join').isVisible());
     await ctx2.close();
   }
   console.log(`\n${pass} passed, ${fail} failed`);

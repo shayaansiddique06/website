@@ -19,8 +19,9 @@
   <link rel="preload" href="/site/fonts/cormorant-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/site/home.css?v=20261212d">
   <link rel="stylesheet" href="/site/inner.css?v=20261212d">
-  <link rel="stylesheet" href="/site/yolo-page.css?v=20261212e">
+  <link rel="stylesheet" href="/site/yolo-page.css?v=20261212f">
   <script src="/site/slides.js?v=20261212d" defer></script>
+  <script src="/site/waitlist.js?v=3ab754183360" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -52,7 +53,31 @@
       <div class="yolo-intro__side">
         <p>Let your coding agent work on its own, safely. YOLO for Mac approves the routine work, keeps your keys out of reach, and holds risky steps like a force push until you say yes.</p>
         <div class="yolo-join">
-          <a class="yolo-join__link" href="/yolo/#join">Join the waitlist</a>
+          <!-- Shared waitlist form: start -->
+          <div class="signup" id="join" data-signup>
+            <div class="state state--done" id="joined" role="status" aria-atomic="false" tabindex="-1">
+              <span class="state__tick" aria-hidden="true"><svg class="mk" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="mk__l" d="M9.5 5.5 3 12l6.5 6.5"/><path class="mk__r" d="M14.5 5.5 21 12l-6.5 6.5"/></svg></span>
+              <div>
+                <p class="state__title">You’re on the list.</p>
+                <p class="state__body">We’ll send one email to <span data-email>your address</span> when YOLO opens up.</p>
+                <p class="state__more"><a class="ulink" href="/software/yolo/" data-add-another>Add another address</a><span class="js-only"><button class="ulink" type="button" data-copy="https://www.millenniumresearch.ai/yolo/?utm_source=share" data-copied="Link copied">Copy the link for a friend</button></span></p>
+              </div>
+            </div>
+            <p class="state state--err" id="check-email">Check your email address for typos, including the part after @, and try again.</p>
+            <p class="state state--err" id="slow-down">Too many attempts right now. Try again later.</p>
+            <p class="state state--err" id="try-again">Something went wrong. Try again in a moment.</p>
+            <form class="join" method="post" action="https://dhwpmfcxmvignksdsssk.supabase.co/functions/v1/waitlist">
+              <input type="hidden" name="return_page" value="software-yolo">
+              <label class="vh" for="email-1">Email address</label>
+              <div class="join__row">
+                <input class="join__input" id="email-1" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Email address" required aria-describedby="err-1">
+                <button class="btn" type="submit" data-busy="Joining…">Join the waitlist</button>
+              </div>
+              <div class="hp" aria-hidden="true"><label>Leave this empty <textarea name="comment" tabindex="-1" autocomplete="off" rows="1"></textarea></label></div>
+              <p class="join__err" id="err-1" role="alert" hidden></p>
+            </form>
+          </div>
+          <!-- Shared waitlist form: end -->
           <p class="join__facts">Apple silicon · macOS 14 or later · <a href="/privacy/">Privacy</a></p>
         </div>
       </div>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- The policy below names the one script on this page by its hash. If you edit that script, put its new
        sha256 here, or the browser will skip it; the form still works without it, as a plain form post. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/nBp7ZRb9LZISU/dvetYPKCmdeaUw6xavUa0bzx/LDg='; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3GiD4awyBRhHaUsUBJ+q2M6QUu4XeTuBE9JV2E1Oruk='; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#000000">
   <title>YOLO</title>
@@ -107,28 +107,6 @@
   var io = "IntersectionObserver" in window;
   if (io) root.classList.add("rv");
 
-  var STATES = { "joined": 1, "check-email": 1, "slow-down": 1, "try-again": 1 };
-
-  // Tags from the link, cut to length: no control characters, and never half of a character pair.
-  function clip(v, n) {
-    return (v || "").replace(/[\u0000-\u001f\u007f]/g, "").slice(0, n).replace(/[\ud800-\udbff]$/, "");
-  }
-  function refHost() {
-    try {
-      var h = new URL(d.referrer).hostname;
-      return h && h !== location.hostname ? h.slice(0, 120) : "";
-    } catch (e) { return ""; }
-  }
-  // Where the visitor came from, kept with the signup: the linking site's hostname and any utm tags.
-  var q = new URLSearchParams(location.search);
-  var meta = {
-    source: "yolo",
-    ref_host: refHost(),
-    utm_source: clip(q.get("utm_source"), 80),
-    utm_medium: clip(q.get("utm_medium"), 80),
-    utm_campaign: clip(q.get("utm_campaign"), 120)
-  };
-
   d.addEventListener("DOMContentLoaded", function () {
     var introLog = d.querySelector(".intro__log");
     if (introLog && root.classList.contains("intro-on")) runIntro(introLog); else endIntro(true);
@@ -183,53 +161,6 @@
       [].forEach.call(scenes, function (scene) { sceneWatch.observe(scene); });
     }
     if (d.fonts && d.fonts.load) d.fonts.load('400 1em "IBM Plex Sans"').then(lit, lit); else lit();
-    // These anchors are how a plain form post reports back when scripts are off. With scripts on
-    // they mean nothing, so a copied link shows the page as usual.
-    if (STATES[location.hash.slice(1)] && history.replaceState) {
-      try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
-    }
-    function text(id) { var el = d.getElementById(id); return el ? el.textContent : ""; }
-    var MSG = { invalid: text("check-email"), rate: text("slow-down"), failed: text("try-again") };
-
-    function done(form, email) {
-      [].forEach.call(d.querySelectorAll("[data-email]"), function (el) {
-        var b = d.createElement("b");
-        b.textContent = email;
-        el.textContent = "";
-        el.appendChild(b);
-      });
-      // Both forms turn into the same message. Only the one that was used should be announced.
-      [].forEach.call(d.querySelectorAll(".state--done"), function (el) {
-        if (el.parentNode !== form.parentNode) el.removeAttribute("role");
-      });
-      root.setAttribute("data-joined", "");
-      var box = form.parentNode.querySelector(".state--done");
-      if (box) box.focus();
-    }
-
-    [].forEach.call(d.querySelectorAll("[data-copy]"), function (button) {
-      button.addEventListener("click", function () {
-        var url = button.getAttribute("data-copy");
-        // No clipboard access: put the link on the page as text that one click selects.
-        function show() {
-          var link = d.createElement("span");
-          link.className = "copyable";
-          link.tabIndex = -1;
-          link.textContent = url;
-          button.parentNode.replaceChild(link, button);
-          link.focus();
-          // Selected as it arrives, so the copy keys work and the highlight shows where focus is.
-          var sel = window.getSelection && window.getSelection();
-          if (sel && sel.selectAllChildren) sel.selectAllChildren(link);
-        }
-        if (!navigator.clipboard) { show(); return; }
-        navigator.clipboard.writeText(url).then(
-          function () { button.textContent = button.getAttribute("data-copied"); },
-          show
-        );
-      });
-    });
-
     // Choosing a caption with the mouse must not move the page. Left alone, the click would put
     // focus on the caption's hidden control, and a browser scrolls to whatever takes focus.
     [].forEach.call(d.querySelectorAll(".demo label[for]"), function (label) {
@@ -318,6 +249,83 @@
         }).observe(demo);
       } catch (e) {}
     }
+  });
+})();
+
+(function () {
+  if (!window.fetch || !window.URLSearchParams || !document.documentElement.classList) return;
+  var d = document, root = d.documentElement;
+  root.classList.add("js");
+
+  var STATES = { "joined": 1, "check-email": 1, "slow-down": 1, "try-again": 1 };
+
+  // Tags from the link, cut to length: no control characters, and never half of a character pair.
+  function clip(v, n) {
+    return (v || "").replace(/[\u0000-\u001f\u007f]/g, "").slice(0, n).replace(/[\ud800-\udbff]$/, "");
+  }
+  function refHost() {
+    try {
+      var h = new URL(d.referrer).hostname;
+      return h && h !== location.hostname ? h.slice(0, 120) : "";
+    } catch (e) { return ""; }
+  }
+  // Where the visitor came from, kept with the signup: the linking site's hostname and any utm tags.
+  var q = new URLSearchParams(location.search);
+  var meta = {
+    source: "yolo",
+    ref_host: refHost(),
+    utm_source: clip(q.get("utm_source"), 80),
+    utm_medium: clip(q.get("utm_medium"), 80),
+    utm_campaign: clip(q.get("utm_campaign"), 120)
+  };
+
+  d.addEventListener("DOMContentLoaded", function () {
+    // These anchors are how a plain form post reports back when scripts are off. With scripts on
+    // they mean nothing, so a copied link shows the page as usual.
+    if (STATES[location.hash.slice(1)] && history.replaceState) {
+      try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    }
+    function text(id) { var el = d.getElementById(id); return el ? el.textContent : ""; }
+    var MSG = { invalid: text("check-email"), rate: text("slow-down"), failed: text("try-again") };
+
+    function done(form, email) {
+      [].forEach.call(d.querySelectorAll("[data-email]"), function (el) {
+        var b = d.createElement("b");
+        b.textContent = email;
+        el.textContent = "";
+        el.appendChild(b);
+      });
+      // Both forms turn into the same message. Only the one that was used should be announced.
+      [].forEach.call(d.querySelectorAll(".state--done"), function (el) {
+        if (el.parentNode !== form.parentNode) el.removeAttribute("role");
+      });
+      root.setAttribute("data-joined", "");
+      var box = form.parentNode.querySelector(".state--done");
+      if (box) box.focus();
+    }
+
+    [].forEach.call(d.querySelectorAll("[data-copy]"), function (button) {
+      button.addEventListener("click", function () {
+        var url = button.getAttribute("data-copy");
+        // No clipboard access: put the link on the page as text that one click selects.
+        function show() {
+          var link = d.createElement("span");
+          link.className = "copyable";
+          link.tabIndex = -1;
+          link.textContent = url;
+          button.parentNode.replaceChild(link, button);
+          link.focus();
+          // Selected as it arrives, so the copy keys work and the highlight shows where focus is.
+          var sel = window.getSelection && window.getSelection();
+          if (sel && sel.selectAllChildren) sel.selectAllChildren(link);
+        }
+        if (!navigator.clipboard) { show(); return; }
+        navigator.clipboard.writeText(url).then(
+          function () { button.textContent = button.getAttribute("data-copied"); },
+          show
+        );
+      });
+    });
 
     [].forEach.call(d.querySelectorAll("form.join"), function (form) {
       var input = form.elements.email;
@@ -337,6 +345,11 @@
         input.removeAttribute("aria-invalid");
       }
       input.addEventListener("input", function () { if (!err.hidden) clear(); });
+      var another = form.parentNode.querySelector("[data-add-another]");
+      if (another) another.addEventListener("click", function (e) {
+        e.preventDefault();
+        location.reload();
+      });
 
       form.addEventListener("submit", function (e) {
         e.preventDefault();
@@ -1676,7 +1689,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
                 <div>
                   <p class="state__title">You’re on the list.</p>
                   <p class="state__body">We’ll send one email to <span data-email>your address</span> when YOLO opens up.</p>
-                  <p class="state__more"><a class="ulink" href="/yolo/">Add another address</a><span class="js-only"><button class="ulink" type="button" data-copy="https://www.millenniumresearch.ai/yolo/?utm_source=share" data-copied="Link copied">Copy the link for a friend</button></span></p>
+                  <p class="state__more"><a class="ulink" href="/yolo/" data-add-another>Add another address</a><span class="js-only"><button class="ulink" type="button" data-copy="https://www.millenniumresearch.ai/yolo/?utm_source=share" data-copied="Link copied">Copy the link for a friend</button></span></p>
                 </div>
               </div>
               <p class="state state--err" id="check-email">Check your email address for typos, including the part after @, and try again.</p>

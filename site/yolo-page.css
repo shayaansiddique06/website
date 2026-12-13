@@ -1,7 +1,8 @@
-/* The YOLO page (/software/yolo/): the waitlist link under the title, the logos it works with,
+/* The YOLO page (/software/yolo/): the inline waitlist under the title, the logos it works with,
    and the short list of what it does. */
 
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.yolo-join .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 
 /* The title is the YOLO landing page's wordmark (letters and its two pointed O's), in black;
    the line and the waitlist sit in a column to its right. */
@@ -16,10 +17,21 @@
 .yolo-wordmark__letters { fill: var(--ink); }
 .yolo-wordmark__os { fill: none; stroke: var(--ink); stroke-width: 15; stroke-linejoin: round; stroke-linecap: round; }
 .yolo-intro__side > p { font-size: clamp(1.15rem, 1.6vw, 1.42rem); color: var(--muted); }
-.yolo-join { margin-top: clamp(22px, 2.6vw, 34px); }
-.yolo-join__link {
-  display: inline-flex;
-  align-items: center;
+.yolo-join { margin-top: clamp(22px, 2.6vw, 34px); max-width: 36rem; }
+.yolo-join .join__row { display: flex; gap: 12px; }
+.yolo-join .join__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 50px;
+  padding: 0 14px;
+  border: 1px solid #bdbdbd;
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.1rem/1.2 var(--serif);
+}
+.yolo-join .join__input[aria-invalid="true"] { border-color: #a1000b; }
+.yolo-join [type="submit"] {
   min-height: 50px;
   padding-inline: 22px;
   border: 1px solid var(--ink);
@@ -27,10 +39,53 @@
   background: var(--ink);
   color: var(--paper);
   font: 600 1.06rem var(--serif);
-  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
 }
-.yolo-join__link:hover { background: #333; }
-.yolo-join__link:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.yolo-join [type="submit"]:hover { background: #333; }
+.yolo-join [type="submit"][aria-busy="true"] { opacity: .6; cursor: progress; }
+.yolo-join :is(input, button, a):focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.yolo-join .join__err, .yolo-join .state--err {
+  margin: 10px 0;
+  color: #a1000b;
+  font-size: 1.02rem;
+  overflow-wrap: anywhere;
+}
+.yolo-join .state { display: none; scroll-margin-block-start: 24px; }
+.yolo-join .state--done {
+  gap: 12px;
+  align-items: flex-start;
+  padding: 16px 18px;
+  border: 1px solid var(--ink);
+}
+.yolo-join .state__tick { flex: none; }
+.yolo-join .state__tick svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.yolo-join .state__title { font: 400 1.6rem/1.15 var(--serif); margin-bottom: 4px; }
+.yolo-join .state__body, .yolo-join .copyable { overflow-wrap: anywhere; }
+.yolo-join .state__more { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 10px; }
+.yolo-join .state__more button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+html[data-joined] .yolo-join .state--done,
+html:not(.js) .yolo-join .state--done:target { display: flex; }
+html[data-joined] .yolo-join .join,
+html:not(.js) .yolo-join #joined:target ~ .join,
+html:not(.js) .yolo-join .js-only { display: none; }
+html:not(.js) .yolo-join .state--err:target { display: block; }
 .join__facts { margin-top: 16px; color: var(--muted); font-size: 1rem; }
 .join__facts a { color: inherit; }
 
@@ -208,6 +263,7 @@
   .yolo-first { min-height: calc(100svh - 106px); }
 }
 @media (max-width: 520px) {
+  .yolo-join .join__row { flex-direction: column; }
   .feature-list--short { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
