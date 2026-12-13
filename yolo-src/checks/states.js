@@ -103,6 +103,10 @@ const check = (name, ok, extra) => { ok ? pass++ : fail++; console.log((ok ? 'ok
     // Existing links still jump to the signup, which supports custom domains and keyboard submission.
     await open('#join'); mode = 'ok'; seen = [];
     check(vp.n + ': #join targets the current signup form', await p.locator('#join:target form.join').isVisible());
+    check(vp.n + ': #join keeps the email field in the viewport', await p.locator('#email-1').evaluate(field => {
+      const box = field.getBoundingClientRect();
+      return box.top >= 0 && box.bottom <= window.innerHeight;
+    }));
     await p.fill('#email-1', 'team+release@mail.studio.technology'); await p.locator('#email-1').press('Enter'); await p.waitForSelector('html[data-joined]');
     check(vp.n + ': form accepts custom domains and plus addresses and moves focus to the confirmation',
       seen.length === 1 && seen[0].email === 'team+release@mail.studio.technology' && await p.evaluate(() => document.activeElement.id === 'joined'));

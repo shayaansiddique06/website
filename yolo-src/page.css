@@ -260,6 +260,9 @@ html.intro-on .hero, html.intro-on .hero *, html.intro-on .nav * { animation-pla
 /* Snap scrolling (a proposal, 2026-12-11): the page moves a screen at a time, the top bar and the hero,
    the session scene with its steps, then each feature; the footer is the last stop. */
 html { scroll-snap-type: y mandatory; scroll-padding-top: 0; } /* the 24px kept for link jumps would offset every stop */
+/* Signup links and script-free form responses must land on the form instead of the next slide. */
+html:has(#join:target, #join .state:target) { scroll-snap-type: none; }
+#join, #join .state { scroll-margin-block-start: clamp(20px, 5vh, 56px); }
 .nav { scroll-snap-align: start; }
 .snap { display: grid; align-content: center; min-height: 100vh; min-height: 100svh; scroll-snap-align: start; }
 .footer { scroll-snap-align: end; }

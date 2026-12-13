@@ -19,9 +19,8 @@
   <link rel="preload" href="/site/fonts/cormorant-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/site/home.css?v=20261212d">
   <link rel="stylesheet" href="/site/inner.css?v=20261212d">
-  <link rel="stylesheet" href="/site/yolo-page.css?v=20261212d">
+  <link rel="stylesheet" href="/site/yolo-page.css?v=20261212e">
   <script src="/site/slides.js?v=20261212d" defer></script>
-  <script src="/site/waitlist.js?v=20261212d" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -52,21 +51,8 @@
       </h1>
       <div class="yolo-intro__side">
         <p>Let your coding agent work on its own, safely. YOLO for Mac approves the routine work, keeps your keys out of reach, and holds risky steps like a force push until you say yes.</p>
-        <!-- The same waitlist as /yolo/: the same endpoint, fields and messages. -->
         <div class="yolo-join">
-          <form class="join" method="post" action="https://dhwpmfcxmvignksdsssk.supabase.co/functions/v1/waitlist">
-            <label class="vh" for="yolo-email">Email address</label>
-            <div class="join__row">
-              <input class="join__input" id="yolo-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Email address" required aria-describedby="yolo-err">
-              <button type="submit" data-busy="Joining…">Join the waitlist</button>
-            </div>
-            <div class="hp" aria-hidden="true"><label>Leave this empty <textarea name="comment" tabindex="-1" autocomplete="off" rows="1"></textarea></label></div>
-            <p class="join__err" id="yolo-err" role="alert" hidden></p>
-          </form>
-          <div class="join__done" role="status" tabindex="-1" hidden>
-            <p class="join__title">You’re on the list.</p>
-            <p>We’ll send one email to <b data-email>your address</b> when YOLO opens up.</p>
-          </div>
+          <a class="yolo-join__link" href="/yolo/#join">Join the waitlist</a>
           <p class="join__facts">Apple silicon · macOS 14 or later · <a href="/privacy/">Privacy</a></p>
         </div>
       </div>
