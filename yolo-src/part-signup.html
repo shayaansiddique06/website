@@ -1,0 +1,22 @@
+<div class="signup" id="join" data-signup>
+  <div class="state state--done" id="joined" role="status" aria-atomic="false" tabindex="-1">
+    <span class="state__tick" aria-hidden="true">{{MARK}}</span>
+    <div>
+      <p class="state__title">{{SUCCESS_HEADING}}</p>
+      <p class="state__body">{{SUCCESS_BODY}}</p>
+      <p class="state__more">{{SUCCESS_MORE}}</p>
+    </div>
+  </div>
+  <p class="state state--err" id="check-email">{{ERROR_INVALID}}</p>
+  <p class="state state--err" id="slow-down">{{ERROR_RATE}}</p>
+  <p class="state state--err" id="try-again">{{ERROR_FAILED}}</p>
+  <form class="join" method="post" action="{{ENDPOINT}}">{{RETURN_FIELD}}
+    <label class="vh" for="email-1">Email address</label>
+    <div class="join__row">
+      <input class="join__input" id="email-1" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="254" placeholder="Email address" required aria-describedby="err-1">
+      <button class="btn" type="submit" data-busy="Joining…">Join the waitlist</button>
+    </div>
+    <div class="hp" aria-hidden="true"><label>Leave this empty <textarea name="comment" tabindex="-1" autocomplete="off" rows="1"></textarea></label></div>
+    <p class="join__err" id="err-1" role="alert" hidden></p>{{FORM_NOTE}}
+  </form>
+</div>

@@ -652,10 +652,6 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   const json = (body: unknown, status: number): Response =>
     new Response(JSON.stringify(body), { status, headers: { ...headers, "content-type": "application/json; charset=utf-8" } });
-  // Plain form posts (scripts off) are answered with a redirect back to the page, which shows the
-  // matching message without any script.
-  const back = (anchor: string): Response =>
-    new Response(null, { status: 303, headers: { ...headers, location: `${origin ?? SITE}${PAGE}#${anchor}` } });
 
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers });
   if (req.method === "GET") {
@@ -673,6 +669,12 @@ Deno.serve(async (req: Request): Promise<Response> => {
   // body is form data in whichever of two encodings the app prefers, and holds nothing we need.
   const oneClick = url.searchParams.has("leave");
   let body: Record<string, unknown> = {};
+  // A plain form returns to the matching state on its own page. Accept one exact page marker on
+  // the existing allowed origins; the caller never supplies a redirect URL or path.
+  const back = (anchor: string): Response => {
+    const page = origin && isForm && !oneClick && body.return_page === "software-yolo" ? "/software/yolo/" : PAGE;
+    return new Response(null, { status: 303, headers: { ...headers, location: `${origin ?? SITE}${page}#${anchor}` } });
+  };
   try {
     const raw = await readBody(req, MAX_BODY);
     if (raw === null) return json({ ok: false, error: "too_large" }, 413);

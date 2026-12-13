@@ -5,10 +5,12 @@
     python3 yolo-src/build.py --og=http://localhost:8765/yolo/
                                                    also redraws yolo/og.png from a served copy (needs node and playwright)
 
-The words are in copy.py, the look in page.css, the markup in body.html and head.html, the one script in script.js.
-Each page names its script by hash in its Content-Security-Policy tag; this build recomputes the hash.
+The words are in copy.py, the look in page.css, and the markup in body.html and head.html.
+The production build also updates the shared waitlist form on /software/yolo/.
+Each standalone page names its script by hash in its Content-Security-Policy tag.
 """
 import re, sys, os, base64, hashlib, shutil, importlib.util, html, subprocess
+from textwrap import indent
 W=os.path.dirname(os.path.abspath(__file__))+'/'
 SITE=os.path.abspath(W+'../yolo')   # the served folder; the fonts live there and are not rebuilt
 ENDPOINT='https://dhwpmfcxmvignksdsssk.supabase.co/functions/v1/waitlist'
@@ -87,6 +89,49 @@ def agent_defs():
     a=s.index('<!-- Icons from LobeHub'); b=s.index('</svg>', s.index('<defs>'))+len('</svg>')
     return s[a:b]
 
+def signup(*, endpoint=ENDPOINT, preview=False, software=False):
+    again = '/software/yolo/' if software else '/yolo/'
+    values = {
+        '{{ENDPOINT}}': endpoint,
+        '{{RETURN_FIELD}}': '\n    <input type="hidden" name="return_page" value="software-yolo">' if software else '',
+        '{{MARK}}': MARK,
+        '{{SUCCESS_HEADING}}': c.SUCCESS_HEADING,
+        '{{SUCCESS_BODY}}': c.SUCCESS_BODY,
+        '{{SUCCESS_MORE}}': c.SUCCESS_MORE.format(again=again),
+        '{{ERROR_INVALID}}': c.ERROR_INVALID,
+        '{{ERROR_RATE}}': c.ERROR_RATE,
+        '{{ERROR_FAILED}}': c.ERROR_FAILED,
+        '{{FORM_NOTE}}': '',
+    }
+    if preview:
+        values.update({
+            '{{SUCCESS_HEADING}}': 'Test signup complete.',
+            '{{SUCCESS_BODY}}': 'The preview accepted the form. To join the waitlist today, use the live site.',
+            '{{SUCCESS_MORE}}': '<a class="ulink" href="https://www.millenniumresearch.ai/yolo/">Join on the live site</a>',
+            '{{FORM_NOTE}}': '<p class="facts">Preview only · Test signups stay on this Mac.</p>',
+        })
+    markup = R('part-signup.html').rstrip()
+    for token, value in values.items():
+        assert token in markup, token
+        markup = markup.replace(token, value)
+    return markup
+
+def update_software_signup():
+    path = W + '../software/yolo/index.html'
+    page_text = R('../software/yolo/index.html')
+    start = '          <!-- Shared waitlist form: start -->'
+    end = '          <!-- Shared waitlist form: end -->'
+    assert page_text.count(start) == page_text.count(end) == 1
+    before, rest = page_text.split(start, 1)
+    _, after = rest.split(end, 1)
+    updated = before + start + '\n' + indent(signup(software=True), ' ' * 10) + '\n' + end + after
+    fingerprint = hashlib.sha256(R('../site/waitlist.js').encode('utf-8')).hexdigest()[:12]
+    updated, count = re.subn(r'/site/waitlist\.js\?v=[0-9a-f]+', f'/site/waitlist.js?v={fingerprint}', updated)
+    assert count == 1
+    if updated != page_text:
+        with open(path, 'w', encoding='utf-8') as output:
+            output.write(updated)
+
 def page(*, preview=False):
     endpoint = '/yolo/preview-signup' if preview else ENDPOINT
     origin = "'self'" if preview else ORIGIN
@@ -96,8 +141,7 @@ def page(*, preview=False):
     rep={
       '{{HOOK}}':html.escape(c.PRODUCT_NAME),
       '{{TAGLINE}}':html.escape(c.TAGLINE),'{{HERO_LINE}}':html.escape(c.HERO_LINE),'{{VALUE}}':html.escape(c.VALUE),'{{REQUIREMENTS}}':c.REQUIREMENTS,
-      '{{SUCCESS_HEADING}}':c.SUCCESS_HEADING,'{{SUCCESS_BODY}}':c.SUCCESS_BODY,'{{SUCCESS_MORE}}':c.SUCCESS_MORE,
-      '{{ERROR_INVALID}}':c.ERROR_INVALID,'{{ERROR_RATE}}':c.ERROR_RATE,'{{ERROR_FAILED}}':c.ERROR_FAILED,
+      '{{SIGNUP}}':indent(signup(endpoint=endpoint, preview=preview), ' ' * 12),
       '{{STAGE_LABEL}}':html.escape(c.STAGE_LABEL,quote=True),'{{DEMO_OVERVIEW}}':c.DEMO_OVERVIEW,
       '{{MB}}':mb,'{{STEPS}}':steps(),'{{AGENTS}}':R('part-agents.html').strip(),
       '{{SPENDING_TITLE}}':c.SPENDING_TITLE,
@@ -106,15 +150,8 @@ def page(*, preview=False):
       '{{RULES_TITLE}}':c.RULES_TITLE,'{{WORKS_TITLE}}':c.WORKS_TITLE,'{{AGENT_DEFS}}':agent_defs(),
       '{{CLOSING_HEADING}}':words(c.CLOSING_HEADING),'{{CLOSING_PLAIN}}':html.escape(c.CLOSING_HEADING,quote=True),
       '{{CLOSING_LINE}}':closing_line,
-      '{{FORM_NOTE}}':'<p class="facts">Preview only · Test signups stay on this Mac.</p>' if preview else '',
-      '{{ENDPOINT}}':endpoint,'{{MARK}}':MARK,'{{MARK_L}}':MARK_L,'{{MARK_R}}':MARK_R,
+      '{{MARK}}':MARK,'{{MARK_L}}':MARK_L,'{{MARK_R}}':MARK_R,
     }
-    if preview:
-        rep.update({
-            '{{SUCCESS_HEADING}}':'Test signup complete.',
-            '{{SUCCESS_BODY}}':'The preview accepted the form. To join the waitlist today, use the live site.',
-            '{{SUCCESS_MORE}}':'<a class="ulink" href="https://www.millenniumresearch.ai/yolo/">Join on the live site</a>',
-        })
     # The simple page (a proposal, 2026-12-11) drops the tagline, the value line, Works with and the
     # closing waitlist; their keys are left out on purpose, every other key must still be found, so a
     # typo in body.html is still caught.
@@ -125,7 +162,7 @@ def page(*, preview=False):
             continue
         assert k in body, k
         body=body.replace(k,v)
-    script=R('script.js').strip()
+    script=R('script.js').rstrip()+'\n\n'+R('../site/waitlist.js').strip()
     assert '</script' not in script
     digest="sha256-"+base64.b64encode(hashlib.sha256(script.encode('utf-8')).digest()).decode()
     head=R('head.html')
@@ -174,6 +211,8 @@ if __name__ == "__main__":
     shutil.copyfile(W+'favicon.png', OUT+'/favicon.png')
     lv=leave_page()
     open(OUT+'/leave/index.html','w',encoding='utf-8').write(lv)
+    if OUT==SITE:
+        update_software_signup()
     # the share image is drawn from the page that was just written, so it needs that page to be served
     if OG:
         r=subprocess.run(['node', W+'og.js', OG, OUT+'/og.png'], capture_output=True, text=True)
