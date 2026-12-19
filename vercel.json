@@ -1,6 +1,7 @@
 {
   "redirects": [
     { "source": "/research.html", "destination": "/research/", "permanent": false },
+    { "source": "/contact.html", "destination": "/contact", "permanent": true },
     { "source": "/(team|dataset|thesis|verification|leanscreen|millennium-research)(\\.html)?", "destination": "/", "permanent": false },
     { "source": "/cookies(/)?", "destination": "/privacy/#cookies", "permanent": false },
     { "source": "/security(/)?", "destination": "/.well-known/security.txt", "permanent": false },
@@ -12,7 +13,8 @@
     { "source": "/contact", "destination": "https://my-site-ad5ba772.ploy.build/contact" },
     { "source": "/contact.md", "destination": "https://my-site-ad5ba772.ploy.build/contact.md" },
     { "source": "/_ploy_static/:path*", "destination": "https://my-site-ad5ba772.ploy.build/_ploy_static/:path*" },
-    { "source": "/_ploy/:path*", "destination": "https://my-site-ad5ba772.ploy.build/_ploy/:path*" }
+    { "source": "/_ploy/:path*", "destination": "https://my-site-ad5ba772.ploy.build/_ploy/:path*" },
+    { "source": "/_p/:path*", "destination": "https://my-site-ad5ba772.ploy.build/_p/:path*" }
   ],
   "headers": [
     {
