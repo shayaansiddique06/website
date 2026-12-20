@@ -2,7 +2,6 @@
 <!-- The pages linked from the home page, by hand; /research/, /lab/ and /ramp-demo/ are not linked and are left out. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://www.millenniumresearch.ai/</loc><lastmod>2026-12-11</lastmod></url>
-  <url><loc>https://www.millenniumresearch.ai/software/yolo/</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://www.millenniumresearch.ai/careers/</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://www.millenniumresearch.ai/careers/formalization-engineer/</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://www.millenniumresearch.ai/careers/go-to-market/</loc><lastmod>2026-12-11</lastmod></url>
