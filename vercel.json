@@ -12,6 +12,12 @@
     { "source": "/enterprise.md", "destination": "https://my-site-ad5ba772.ploy.build/enterprise.md" },
     { "source": "/contact", "destination": "https://my-site-ad5ba772.ploy.build/contact" },
     { "source": "/contact.md", "destination": "https://my-site-ad5ba772.ploy.build/contact.md" },
+    { "source": "/llms.txt", "destination": "https://my-site-ad5ba772.ploy.build/llms.txt" },
+    { "source": "/llms-full.txt", "destination": "https://my-site-ad5ba772.ploy.build/llms-full.txt" },
+    { "source": "/agents.md", "destination": "https://my-site-ad5ba772.ploy.build/agents.md" },
+    { "source": "/index.md", "destination": "https://my-site-ad5ba772.ploy.build/index.md" },
+    { "source": "/.well-known/api-catalog", "destination": "https://my-site-ad5ba772.ploy.build/.well-known/api-catalog" },
+    { "source": "/ploy-ai/:path*", "destination": "https://my-site-ad5ba772.ploy.build/ploy-ai/:path*" },
     { "source": "/_ploy_static/:path*", "destination": "https://my-site-ad5ba772.ploy.build/_ploy_static/:path*" },
     { "source": "/_ploy/:path*", "destination": "https://my-site-ad5ba772.ploy.build/_ploy/:path*" },
     { "source": "/_p/:path*", "destination": "https://my-site-ad5ba772.ploy.build/_p/:path*" }
