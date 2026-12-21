@@ -6,7 +6,10 @@
    Anyone can change their choice with a link marked data-cookie-choice (on /privacy/#cookies).
 
    The choice is kept in this browser under "mr-consent". The Enterprise and Contact pages, which
-   Ploy serves on this same domain, read the same entry, so a visitor is only asked once. */
+   Ploy serves on this same domain, read the same entry, so a visitor is only asked once.
+
+   It also notes where this browser's first visit came from (see firstVisit below), so a YOLO
+   waitlist signup can say so even when the visitor joins on a later page or a later day. */
 (function () {
   var GA_ID = "G-88P2GVMZCQ";
   var KEY = "mr-consent";
@@ -47,8 +50,51 @@
     });
   }
 
+  /* First visit: the tagged link's source, medium and campaign, the linking site's host name, the
+     first page seen here and when. Kept in this browser under "mr-first" and never replaced, so a
+     later visit does not overwrite it; it leaves the browser only with a YOLO waitlist signup
+     (site/waitlist.js sends it). It is kept for 90 days where analytics may run (the same rule as
+     above); where we must ask first and the visitor has not accepted, only until the tab closes. */
+  var FIRST = "mr-first", FIRST_MS = 90 * 864e5;
+  function box(name) { try { return window[name] || null; } catch (e) { return null; } }
+  function firstRead(name) {
+    try {
+      var o = JSON.parse(box(name).getItem(FIRST)), age = Date.now() - (o && o.t);
+      return o && typeof o.l === "string" && age >= -864e5 && age < FIRST_MS ? o : null;
+    } catch (e) { return null; }
+  }
+  function firstPut(name, o) { try { box(name).setItem(FIRST, JSON.stringify(o)); } catch (e) {} }
+  function firstDrop(name) { try { box(name).removeItem(FIRST); } catch (e) {} }
+  // Tags from the link, cut to length: no control characters, and never half of a character pair.
+  function cut(v, n) {
+    return (v || "").replace(/[\u0000-\u001f\u007f]/g, "").slice(0, n).replace(/[\ud800-\udbff]$/, "");
+  }
+  function firstVisit() {
+    var o = firstRead("localStorage") || firstRead("sessionStorage");
+    if (!o) {
+      var q = {}, host = "", page = location.pathname;
+      try { q = new URLSearchParams(location.search); } catch (e) { q = { get: function () { return ""; } }; }
+      try {
+        var r = new URL(document.referrer), bare = function (h) { return h.replace(/^www\./, ""); };
+        // Arriving from another page of this site with nothing noted yet means the visit began on
+        // a page that does not note it (such as one Ploy serves here): that page counts as the first.
+        if (bare(r.hostname) === bare(location.hostname)) page = r.pathname;
+        else host = r.hostname;
+      } catch (e) {}
+      o = {
+        s: cut(q.get("utm_source"), 80), m: cut(q.get("utm_medium"), 80), c: cut(q.get("utm_campaign"), 120),
+        r: host.slice(0, 120), l: cut(page, 200), t: Date.now()
+      };
+    }
+    var v = read();
+    if (v === "granted" || (!v && !mustAsk)) { firstPut("localStorage", o); firstDrop("sessionStorage"); }
+    else { firstPut("sessionStorage", o); firstDrop("localStorage"); }
+  }
+  firstVisit();
+
   function choose(v) {
     save(v);
+    firstVisit();
     if (v === "granted") loadAnalytics(); else stopAnalytics();
     var b = document.getElementById("mr-consent");
     if (b) b.parentNode.removeChild(b);

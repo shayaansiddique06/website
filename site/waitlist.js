@@ -15,6 +15,28 @@
       return h && h !== location.hostname ? h.slice(0, 120) : "";
     } catch (e) { return ""; }
   }
+  // Where this browser's first visit came from, as the cookie script noted it (site/consent.js,
+  // "mr-first"). If it noted nothing (blocked, or storage off), this page stands in as the first.
+  function firstVisit() {
+    var o = null;
+    ["localStorage", "sessionStorage"].some(function (name) {
+      try { o = JSON.parse(window[name].getItem("mr-first")); } catch (e) { o = null; }
+      return o && typeof o.l === "string";
+    });
+    if (!o || typeof o.l !== "string") {
+      o = { s: meta.utm_source, m: meta.utm_medium, c: meta.utm_campaign, r: meta.ref_host, l: location.pathname, t: Date.now() };
+    }
+    var str = function (v, n) { return typeof v === "string" ? clip(v, n) : ""; };
+    return {
+      first_utm_source: str(o.s, 80),
+      first_utm_medium: str(o.m, 80),
+      first_utm_campaign: str(o.c, 120),
+      first_ref_host: str(o.r, 120),
+      first_landing_page: str(o.l, 200),
+      first_seen_ms: typeof o.t === "number" && isFinite(o.t) ? Math.round(o.t) : null,
+      signup_page: clip(location.pathname, 200)
+    };
+  }
   // Where the visitor came from, kept with the signup: the linking site's hostname and any utm tags.
   var q = new URLSearchParams(location.search);
   var meta = {
@@ -126,6 +148,8 @@
         var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
         var body = { email: email, comment: form.elements.comment.value };
         for (var k in meta) body[k] = meta[k];
+        var first = firstVisit();
+        for (var f in first) body[f] = first[f];
 
         fetch(form.action, {
           method: "POST",
