@@ -5,7 +5,9 @@
     { "source": "/(team|dataset|thesis|verification|leanscreen|millennium-research)(\\.html)?", "destination": "/", "permanent": false },
     { "source": "/cookies(/)?", "destination": "/privacy/#cookies", "permanent": false },
     { "source": "/security(/)?", "destination": "/.well-known/security.txt", "permanent": false },
-    { "source": "/yolo/privacy(/)?", "destination": "/privacy/", "permanent": false }
+    { "source": "/yolo/privacy(/)?", "destination": "/privacy/", "permanent": false },
+    { "source": "/:page(enterprise|contact|about|guides|provable-guardrails|financial-services)/", "destination": "/:page", "permanent": true },
+    { "source": "/guides/:slug/", "destination": "/guides/:slug", "permanent": true }
   ],
   "rewrites": [
     { "source": "/enterprise", "destination": "https://my-site-ad5ba772.ploy.build/enterprise" },
