@@ -257,6 +257,11 @@ html.is-drawing .masthead { opacity: 0; visibility: hidden; }
   .index a { grid-template-columns: minmax(0, 1fr) 1em; }
   .entry-id { grid-column: 1 / -1; }
 }
+/* Below about 360 px the menu wraps to two rows and stands about 150 px tall, over the first line of the
+   headline at the 116 px above; give the headline room below it (website audit 2026-12-21, D1). */
+@media (max-width: 360px) {
+  .hero { padding-top: 164px; }
+}
 
 /* The up-right arrow, drawn: the text arrow U+2197 is in none of the page's fonts, and an iPhone draws it from its emoji font. */
 .ne { display: inline-block; width: .82em; height: .82em; vertical-align: -.04em; fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: butt; overflow: visible; }
