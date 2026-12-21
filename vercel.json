@@ -18,11 +18,35 @@
     { "source": "/index.md", "destination": "https://my-site-ad5ba772.ploy.build/index.md" },
     { "source": "/.well-known/api-catalog", "destination": "https://my-site-ad5ba772.ploy.build/.well-known/api-catalog" },
     { "source": "/ploy-ai/:path*", "destination": "https://my-site-ad5ba772.ploy.build/ploy-ai/:path*" },
+    { "source": "/auth.md", "destination": "https://my-site-ad5ba772.ploy.build/auth.md" },
+    { "source": "/.well-known/ai-catalog.json", "destination": "https://my-site-ad5ba772.ploy.build/.well-known/ai-catalog.json" },
+    { "source": "/.well-known/ard.json", "destination": "https://my-site-ad5ba772.ploy.build/.well-known/ard.json" },
+    { "source": "/.well-known/agent-card.json", "destination": "https://my-site-ad5ba772.ploy.build/.well-known/agent-card.json" },
+    { "source": "/.well-known/agent-skills/:path*", "destination": "https://my-site-ad5ba772.ploy.build/.well-known/agent-skills/:path*" },
+    { "source": "/.well-known/poppy.json", "destination": "https://my-site-ad5ba772.ploy.build/.well-known/poppy.json" },
+    { "source": "/.well-known/search", "destination": "https://my-site-ad5ba772.ploy.build/.well-known/search" },
+    { "source": "/yolo.md", "destination": "https://my-site-ad5ba772.ploy.build/yolo.md" },
+    { "source": "/fellowship.md", "destination": "https://my-site-ad5ba772.ploy.build/fellowship.md" },
+    { "source": "/careers/:slug.md", "destination": "https://my-site-ad5ba772.ploy.build/careers/:slug.md" },
     { "source": "/_ploy_static/:path*", "destination": "https://my-site-ad5ba772.ploy.build/_ploy_static/:path*" },
     { "source": "/_ploy/:path*", "destination": "https://my-site-ad5ba772.ploy.build/_ploy/:path*" },
     { "source": "/_p/:path*", "destination": "https://my-site-ad5ba772.ploy.build/_p/:path*" }
   ],
   "headers": [
+    {
+      "source": "/",
+      "headers": [
+        { "key": "Link", "value": "</.well-known/api-catalog>; rel=\"api-catalog\", </.well-known/ai-catalog.json>; rel=\"ai-catalog\", </llms.txt>; rel=\"service-doc\", </agents.md>; rel=\"describedby\"" },
+        { "key": "Vary", "value": "Accept" }
+      ]
+    },
+    {
+      "source": "/(careers|fellowship|lab|research|software|tools|yolo)/(.*)",
+      "headers": [
+        { "key": "Link", "value": "</.well-known/api-catalog>; rel=\"api-catalog\", </.well-known/ai-catalog.json>; rel=\"ai-catalog\", </llms.txt>; rel=\"service-doc\", </agents.md>; rel=\"describedby\"" },
+        { "key": "Vary", "value": "Accept" }
+      ]
+    },
     {
       "source": "/(.*)",
       "headers": [
