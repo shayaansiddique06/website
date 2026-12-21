@@ -7,7 +7,7 @@
        sha256 here, or the browser will skip it; the form still works without it, as a plain form post.
        It also allows the site's cookie notice (/site/consent.js) and Google Analytics, which loads only
        once that notice allows it. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IyNvCO+H5WDGNYTcCqOpBAVZeSWFJnJTUYkOdD8GkKM=' 'self' https://www.googletagmanager.com; style-src 'unsafe-inline'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nWu03l7kuU938UsV8gT4f5rbA+ciGqauVjdqP6fa7R8=' 'self' https://www.googletagmanager.com; style-src 'unsafe-inline'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#000000">
   <title>YOLO for Mac: auto mode for coding agents, made safe</title>
@@ -121,11 +121,14 @@
     var introLog = d.querySelector(".intro__log");
     if (introLog && root.classList.contains("intro-on")) runIntro(introLog); else endIntro(true);
     // Screen two holds the session scene and its four steps on one screen: the scene is scaled (CSS
-    // zoom, which shrinks its box too) to the height the window leaves it, never below 45%.
+    // zoom, which shrinks its box too) to the height the window leaves it, never below 85%: smaller, its
+    // smallest words drop under reading size (a tablet held sideways would reach 64%). Where 85% still runs
+    // past one screen, the page stops snapping (class stage-tall), so the taller section scrolls freely.
     var stageEl = d.querySelector(".stage"), stepsEl = d.querySelector(".demo__steps"), sessionEl = d.querySelector(".session");
     if (stageEl && stepsEl && sessionEl && "zoom" in stageEl.style) {
       var fitStage = function () {
         stageEl.style.zoom = "";
+        root.classList.remove("stage-tall");
         // On a phone the scene is drawn tall and narrow; scaled to one screen its words would be too small
         // to read, so there the section is allowed to run past one screen. The same wherever the scene is
         // stacked (below 860 wide, tablets held upright) and on a phone held sideways (a short window):
@@ -134,7 +137,8 @@
         var pad = window.getComputedStyle(sessionEl), wrap = sessionEl.firstElementChild;
         // Everything on the screen but the scene: the padding, the steps and the space between them.
         var rest = parseFloat(pad.paddingTop) + parseFloat(pad.paddingBottom) + wrap.offsetHeight - stageEl.offsetHeight;
-        var fit = Math.max(.45, Math.min(1, (window.innerHeight - rest - 2) / stageEl.offsetHeight));
+        var fit = Math.min(1, (window.innerHeight - rest - 2) / stageEl.offsetHeight);
+        if (fit < .85) { fit = .85; root.classList.add("stage-tall"); }
         if (fit < .995) stageEl.style.zoom = String(fit);
       };
       fitStage();
@@ -1538,6 +1542,9 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
    runs past one screen: like a phone held upright, the page scrolls freely, so a section taller than the
    screen is never held at a snap stop. */
 @media (max-height: 499px), (max-width: 859px) { html { scroll-snap-type: none; } }
+/* A short wide window (a tablet held sideways): the session scene is kept at 85% or more, so it can run past
+   one screen; the page then scrolls freely rather than holding the section at a snap stop. */
+html.stage-tall { scroll-snap-type: none; }
 
 /* The closing screens: one set of rules every agent follows, then the agents YOLO works with
    (their logos come from part-agents.html). */

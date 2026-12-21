@@ -1081,6 +1081,9 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
    runs past one screen: like a phone held upright, the page scrolls freely, so a section taller than the
    screen is never held at a snap stop. */
 @media (max-height: 499px), (max-width: 859px) { html { scroll-snap-type: none; } }
+/* A short wide window (a tablet held sideways): the session scene is kept at 85% or more, so it can run past
+   one screen; the page then scrolls freely rather than holding the section at a snap stop. */
+html.stage-tall { scroll-snap-type: none; }
 
 /* The closing screens: one set of rules every agent follows, then the agents YOLO works with
    (their logos come from part-agents.html). */
