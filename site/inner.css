@@ -147,3 +147,6 @@
   .research-page .record { grid-template-columns: minmax(0, 1fr); }
   .research-page .record > *, .research-page .record > .section-heading { grid-column: 1; grid-row: auto; }
 }
+
+/* The lab's standalone links: a taller tap area on phones and tablets (24px or more) without moving the text. */
+.lab-page .interior__prose p > a:only-child { padding-block: 3px; }
