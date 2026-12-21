@@ -33,7 +33,7 @@ WORKS_TITLE = "Works with"
 CLOSING_HEADING = "Keep control of your code."
 CLOSING_LINE = "Join the YOLO for Mac waitlist."
 META_TITLE = "YOLO · Auto mode, made safe"
-META_DESCRIPTION = "Run your coding agent in auto mode, safely. YOLO for Mac blocks access to recognized credential files in supported sessions, approves routine project work and pauses risky requests for you. Join the waitlist."
+META_DESCRIPTION = "YOLO for Mac runs your coding agent in auto mode, safely. It blocks reads of recognized credential files, approves routine project work and pauses risky requests for you. Free, with a paid Pro version. Join the waitlist."
 OG_ALT = "YOLO. Auto mode, made safe. In an agent's session, reads of a private SSH key, an .env file and cloud credentials are blocked, the tests and a commit are approved, and a force push waits for you."
 
 # ---- the remove-me page
