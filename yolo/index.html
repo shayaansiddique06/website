@@ -7,22 +7,23 @@
        sha256 here, or the browser will skip it; the form still works without it, as a plain form post.
        It also allows the site's cookie notice (/site/consent.js) and Google Analytics, which loads only
        once that notice allows it. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3GiD4awyBRhHaUsUBJ+q2M6QUu4XeTuBE9JV2E1Oruk=' 'self' https://www.googletagmanager.com; style-src 'unsafe-inline'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CzpTfy6/X2PVe4YRLXS6frETqqeQvVpcMjMIpcju0Ns=' 'self' https://www.googletagmanager.com; style-src 'unsafe-inline'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#000000">
-  <title>YOLO</title>
-  <meta name="description" content="Run your coding agent in auto mode, safely. YOLO for Mac blocks access to recognized credential files in supported sessions, approves routine project work and pauses risky requests for you. Join the waitlist.">
+  <title>YOLO for Mac: auto mode for coding agents, made safe</title>
+  <meta name="description" content="YOLO for Mac runs your coding agent in auto mode, safely. It blocks reads of recognized credential files, approves routine project work and pauses risky requests for you. Free, with a paid Pro version. Join the waitlist.">
   <link rel="canonical" href="https://www.millenniumresearch.ai/yolo/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="YOLO">
   <meta property="og:url" content="https://www.millenniumresearch.ai/yolo/">
   <meta property="og:title" content="YOLO · Auto mode, made safe">
-  <meta property="og:description" content="Run your coding agent in auto mode, safely. YOLO for Mac blocks access to recognized credential files in supported sessions, approves routine project work and pauses risky requests for you. Join the waitlist.">
+  <meta property="og:description" content="YOLO for Mac runs your coding agent in auto mode, safely. It blocks reads of recognized credential files, approves routine project work and pauses risky requests for you. Free, with a paid Pro version. Join the waitlist.">
   <meta property="og:image" content="https://www.millenniumresearch.ai/yolo/og.png?v=20261211e">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="YOLO. Auto mode, made safe. In an agent&#x27;s session, reads of a private SSH key, an .env file and cloud credentials are blocked, the tests and a commit are approved, and a force push waits for you.">
   <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "YOLO", "alternateName": "YOLO for Mac", "url": "https://www.millenniumresearch.ai/yolo/", "description": "YOLO for Mac runs your coding agent in auto mode, safely. It blocks reads of recognized credential files, approves routine project work and pauses risky requests for you. Free, with a paid Pro version. Join the waitlist.", "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS 14 or later", "processorRequirements": "Apple silicon", "image": "https://www.millenniumresearch.ai/yolo/og.png", "publisher": {"@type": "Organization", "@id": "https://www.millenniumresearch.ai/#organization", "name": "Millennium Research", "url": "https://www.millenniumresearch.ai/"}}</script>
   <link rel="icon" type="image/png" href="/yolo/favicon.png">
   <link rel="preload" href="/yolo/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <script>(function () {
@@ -32,7 +33,14 @@
   // The opening (a proposal, 2026-12-11): decided here, before the first paint, so the page never
   // shows first and then goes dark. Not after a link to a section, not with reduced motion. Whatever
   // happens later, it lifts within sixteen seconds.
-  var introOn = !location.hash && window.matchMedia && window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+  // It plays once per browser, and not for a visitor who arrives from an ad: they came for the
+  // waitlist, so the form is there at once. The name still comes in as usual.
+  var INTRO_KEY = "yolo-intro-seen";
+  var seenIntro = false;
+  try { seenIntro = localStorage.getItem(INTRO_KEY) === "1"; } catch (e) {}
+  var fromAd = /[?&](gclid|gbraid|wbraid|fbclid|msclkid|li_fat_id|ttclid|twclid|rdt_cid)=|[?&]utm_medium=(cpc|ppc|paid|paid[_-]?social|paidsocial|display|ads?)(&|$)/i.test(location.search);
+  var introOn = !location.hash && !seenIntro && !fromAd && window.matchMedia && window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+  if (introOn) { try { localStorage.setItem(INTRO_KEY, "1"); } catch (e) {} }
   var introWaiting = [];
   function whenIntroDone(fn) { if (root.classList.contains("intro-on")) introWaiting.push(fn); else fn(); }
   function endIntro(skip) {
@@ -291,6 +299,11 @@
     var MSG = { invalid: text("check-email"), rate: text("slow-down"), failed: text("try-again") };
 
     function done(form, email) {
+      // Count the signup in Google Analytics, but only when it is running: the cookie notice
+      // (site/consent.js) decides that. The address itself is never sent.
+      if (typeof window.gtag === "function") {
+        try { window.gtag("event", "sign_up", { method: "yolo_waitlist" }); } catch (e) {}
+      }
       [].forEach.call(d.querySelectorAll("[data-email]"), function (el) {
         var b = d.createElement("b");
         b.textContent = email;
@@ -359,6 +372,7 @@
         clear();
         // Addresses pasted from chat apps can carry characters nobody can see.
         var email = input.value.replace(/^[\s\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]+|[\s\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]+$/g, "");
+        if (!email) { fail("Enter your email address to join the waitlist.", true); return; }
         if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { fail(MSG.invalid, true); return; }
         var domain = email.slice(email.lastIndexOf("@") + 1);
         var suggestedDomain = domain.replace(/\.(?:con|cmo|ocm)$/i, ".com");
@@ -621,6 +635,8 @@ button, input, textarea { font: inherit; color: inherit; }
 /* The line under the name: what YOLO is, in the page's sans, quieter than the name and well clear of it.
    The wordmark above leaves 80 pixels more of the first screen for it. */
 .hero__line { margin-top: clamp(8px, 1.6vh, 20px); color: var(--ink-2); font-size: clamp(1.25rem, 3vh, 2.1rem); font-weight: 400; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+/* One plain sentence under that line: what YOLO does. Quieter again, and kept to a readable width. */
+.hero__sub { max-width: 34rem; margin: clamp(6px, 1.2vh, 14px) auto 0; color: var(--ink-3); font-size: clamp(1rem, 1.9vh, 1.15rem); line-height: 1.45; text-wrap: balance; }
 .wordmark svg { transform: translate(5.3%, -2.7%); }
 .hero__cta { width: min(100%, 32rem); margin-top: clamp(28px, 5vh, 56px); }
 .hero .signup { max-width: none; }
@@ -1133,6 +1149,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   html.js .nav__links { animation: fade .6s linear .25s backwards; }
   html.js .value { animation: rise .8s var(--ease) .45s backwards; }
   html.js .hero__line { animation: rise .8s var(--ease) .4s backwards; }
+  html.js .hero__sub { animation: rise .8s var(--ease) .46s backwards; }
   html.js .hero .signup { animation: rise .8s var(--ease) .52s backwards; }
   html.js .hero .facts { animation: rise .8s var(--ease) .59s backwards; }
   /* The name comes in from a soft blur; its brackets move once it is in (the script waits). */
@@ -1514,7 +1531,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   .takeback__head { margin-bottom: 16px; }
   .takeback__row { padding-block: 18px; }
 }
-@media (max-width: 560px) { .hero__line { margin-top: 10px; font-size: 1.3rem; } }
+@media (max-width: 560px) { .hero__line { margin-top: 10px; font-size: 1.3rem; } .hero__sub { font-size: 1rem; } }
 
 /* The closing screens: one set of rules every agent follows, then the agents YOLO works with
    (their logos come from part-agents.html). */
@@ -1684,6 +1701,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
             </svg>
           </h1>
           <p class="hero__line">Auto mode, made safe</p>
+          <p class="hero__sub">It stops your AI coding agent from reaching your keys, SSH files and private code, and lets you cap what it spends.</p>
 
           <div class="hero__cta">
             <div class="signup" id="join" data-signup>
@@ -1708,7 +1726,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
                 <p class="join__err" id="err-1" role="alert" hidden></p>
               </form>
             </div>
-            <p class="facts">Apple silicon · macOS 14 or later · <a class="ulink" href="/privacy/">Privacy</a></p>
+            <p class="facts">Free, with a paid Pro version · Apple silicon · macOS 14 or later · <a class="ulink" href="/privacy/">Privacy</a></p>
           </div>
         </div>
       </div>
@@ -1999,7 +2017,7 @@ SOFTWARE.
       </div>
       <div class="footer__row">
         <span>&copy; 2026 Millennium Research, Inc.</span>
-        <nav class="footer__legal" aria-label="Legal"><a class="link" href="/privacy/">Privacy</a><a class="link" href="/terms/">Terms</a></nav>
+        <nav class="footer__legal" aria-label="Footer"><a class="link" href="/guides">Guides</a><a class="link" href="/privacy/">Privacy</a><a class="link" href="/terms/">Terms</a></nav>
       </div>
     </div>
   </footer>

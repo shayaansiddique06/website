@@ -5,7 +5,14 @@
   // The opening (a proposal, 2026-12-11): decided here, before the first paint, so the page never
   // shows first and then goes dark. Not after a link to a section, not with reduced motion. Whatever
   // happens later, it lifts within sixteen seconds.
-  var introOn = !location.hash && window.matchMedia && window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+  // It plays once per browser, and not for a visitor who arrives from an ad: they came for the
+  // waitlist, so the form is there at once. The name still comes in as usual.
+  var INTRO_KEY = "yolo-intro-seen";
+  var seenIntro = false;
+  try { seenIntro = localStorage.getItem(INTRO_KEY) === "1"; } catch (e) {}
+  var fromAd = /[?&](gclid|gbraid|wbraid|fbclid|msclkid|li_fat_id|ttclid|twclid|rdt_cid)=|[?&]utm_medium=(cpc|ppc|paid|paid[_-]?social|paidsocial|display|ads?)(&|$)/i.test(location.search);
+  var introOn = !location.hash && !seenIntro && !fromAd && window.matchMedia && window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
+  if (introOn) { try { localStorage.setItem(INTRO_KEY, "1"); } catch (e) {} }
   var introWaiting = [];
   function whenIntroDone(fn) { if (root.classList.contains("intro-on")) introWaiting.push(fn); else fn(); }
   function endIntro(skip) {

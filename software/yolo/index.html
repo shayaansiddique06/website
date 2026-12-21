@@ -4,12 +4,12 @@
 <script src="/site/consent.js" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Let your coding agent work on its own, safely. YOLO for Mac approves the routine work, keeps your keys out of reach, and holds risky steps like a force push until you say yes. Join the waitlist.">
+  <meta name="description" content="Let your coding agent work on its own, safely. YOLO for Mac approves the routine work, blocks your agent from reading recognized credential files, and holds risky steps like a force push until you say yes. Join the waitlist.">
   <title>YOLO · Millennium Research</title>
   <link rel="canonical" href="https://www.millenniumresearch.ai/yolo/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="YOLO · Millennium Research">
-  <meta property="og:description" content="Let your coding agent work on its own, safely. YOLO for Mac approves the routine work, keeps your keys out of reach, and holds risky steps like a force push until you say yes. Join the waitlist.">
+  <meta property="og:description" content="Let your coding agent work on its own, safely. YOLO for Mac approves the routine work, blocks your agent from reading recognized credential files, and holds risky steps like a force push until you say yes. Join the waitlist.">
   <meta property="og:url" content="https://www.millenniumresearch.ai/yolo/">
   <meta property="og:image" content="https://www.millenniumresearch.ai/og.png?v=20261211c">
   <meta property="og:image:width" content="1200">
@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/site/inner.css?v=20261212d">
   <link rel="stylesheet" href="/site/yolo-page.css?v=20261212f">
   <script src="/site/slides.js?v=20261212d" defer></script>
-  <script src="/site/waitlist.js?v=3ab754183360" defer></script>
+  <script src="/site/waitlist.js?v=759cfbb69092" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -54,7 +54,7 @@
         </svg>
       </h1>
       <div class="yolo-intro__side">
-        <p>Let your coding agent work on its own, safely. YOLO for Mac approves the routine work, keeps your keys out of reach, and holds risky steps like a force push until you say yes.</p>
+        <p>Let your coding agent work on its own, safely. YOLO for Mac approves the routine work, blocks your agent from reading recognized credential files, and holds risky steps like a force push until you say yes.</p>
         <div class="yolo-join">
           <!-- Shared waitlist form: start -->
           <div class="signup" id="join" data-signup>
@@ -101,18 +101,19 @@
     <section class="yolo-band yolo-slides-band" aria-label="What it does">
       <ul class="feature-list feature-list--short" data-slides>
         <li><h3>Hands-free routine</h3><p>Tests and routine steps just run.</p><div class="art art--approve" aria-hidden="true"><div class="art__row"><span class="art__cmd">npm test</span><span class="art__tag">Allowed</span></div><div class="art__row"><span class="art__cmd">npm run lint</span><span class="art__tag">Allowed</span></div><div class="art__row"><span class="art__cmd">npm run build</span><span class="art__tag">Allowed</span></div></div></li>
-        <li><h3>Keys locked away</h3><p>Your agent can’t read your keys.</p><div class="art art--keys" aria-hidden="true"><div class="art__line"><span class="art__who">Agent</span><span class="art__arrow"></span><span class="art__file">.env</span></div><div class="art__verdict">Read blocked</div></div></li>
+        <li><h3>Keys locked away</h3><p>Recognized credential files stay blocked.</p><div class="art art--keys" aria-hidden="true"><div class="art__line"><span class="art__who">Agent</span><span class="art__arrow"></span><span class="art__file">.env</span></div><div class="art__verdict">Read blocked</div></div></li>
         <li><h3>You make the call</h3><p>Risky moves wait for your yes.</p><div class="art art--call" aria-hidden="true"><div class="art__cmd">git push --force</div><div class="art__wait">Waiting for your yes</div><div class="art__buttons"><span class="art__btn art__btn--yes">Allow</span><span class="art__btn">Deny</span></div></div></li>
-        <li><h3>Review and undo</h3><p>See every edit. Undo in one click.</p><div class="art art--undo" aria-hidden="true"><div class="art__row art__row--first"><span>app.py</span><span class="art__delta">+12 −3</span><span class="art__btn">Undo</span></div><div class="art__row"><span>README.md</span><span class="art__delta">+4</span><span class="art__btn">Undo</span></div><div class="art__verdict">app.py restored</div></div></li>
+        <li><h3>Review and undo</h3><p>See every edit. Undo one while the file is unchanged.</p><div class="art art--undo" aria-hidden="true"><div class="art__row art__row--first"><span>app.py</span><span class="art__delta">+12 −3</span><span class="art__btn">Undo</span></div><div class="art__row"><span>README.md</span><span class="art__delta">+4</span><span class="art__btn">Undo</span></div><div class="art__verdict">app.py restored</div></div></li>
         <li><h3>One conversation</h3><p>Plans flow straight back to your chat.</p><div class="art art--chat" aria-hidden="true"><div class="art__bubble art__bubble--in">Planner: next, add a retry test.</div><div class="art__bubble art__bubble--out">Back in your chat</div></div></li>
-        <li><h3>Skill scanner</h3><p>Catches hidden dangers in a skill before it runs.</p><div class="art art--scan" aria-hidden="true"><div class="art__doc"><i></i><i></i><i></i><i class="art__bad"></i><i></i><span class="art__beam"></span></div><div class="art__verdict">Hidden instruction found</div></div></li>
-        <li><h3>Spending cap</h3><p>Stops new turns at your limit.</p><div class="art art--spend" aria-hidden="true"><div class="art__meter"><span class="art__fill"></span><span class="art__limit"></span></div><div class="art__scale"><span>$0</span><span>Your limit</span></div><div class="art__verdict">New turns paused</div></div></li>
+        <li><h3>Skill scanner</h3><p>Flags hidden instructions in a skill before your agent uses it.</p><div class="art art--scan" aria-hidden="true"><div class="art__doc"><i></i><i></i><i></i><i class="art__bad"></i><i></i><span class="art__beam"></span></div><div class="art__verdict">Hidden instruction found</div></div></li>
+        <li><h3>Spending cap</h3><p>Pauses new tasks at your monthly limit.</p><div class="art art--spend" aria-hidden="true"><div class="art__meter"><span class="art__fill"></span><span class="art__limit"></span></div><div class="art__scale"><span>$0</span><span>Your limit</span></div><div class="art__verdict">New turns paused</div></div></li>
       </ul>
     </section>
   </main>
   <footer class="folio footer">
     <p>© 2026 Millennium Research</p>
-    <nav class="footer__legal" aria-label="Legal">
+    <nav class="footer__legal" aria-label="Footer">
+      <a href="/guides">Guides</a>
       <a href="/privacy/">Privacy</a>
       <a href="/terms/">Terms</a>
     </nav>

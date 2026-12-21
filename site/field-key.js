@@ -64,9 +64,9 @@
 
     const narrow = width < 600;
     let clear = null;
-    let below = 0; // the headline's foot, in the field's coordinates
+    let below = 0; // the foot of the words (headline and the line under it), in the field's coordinates
     if (headline) {
-      const r = headline.getBoundingClientRect();
+      const r = (copy || headline).getBoundingClientRect();
       if (r.width) {
         clear = { x: r.left - bounds.left + r.width / 2, y: r.top - bounds.top + r.height / 2, rx: r.width * .58, ry: r.height * 1.15 };
         below = r.bottom - bounds.top;

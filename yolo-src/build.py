@@ -9,7 +9,7 @@ The words are in copy.py, the look in page.css, and the markup in body.html and 
 The production build also updates the shared waitlist form on /software/yolo/.
 Each standalone page names its script by hash in its Content-Security-Policy tag.
 """
-import re, sys, os, base64, hashlib, shutil, importlib.util, html, subprocess
+import json, re, sys, os, base64, hashlib, shutil, importlib.util, html, subprocess
 from textwrap import indent
 W=os.path.dirname(os.path.abspath(__file__))+'/'
 SITE=os.path.abspath(W+'../yolo')   # the served folder; the fonts live there and are not rebuilt
@@ -132,6 +132,15 @@ def update_software_signup():
         with open(path, 'w', encoding='utf-8') as output:
             output.write(updated)
 
+def ld_json():
+    """Structured data for search engines and AI agents, from the same words as the page's meta tags."""
+    data={"@context":"https://schema.org","@type":"SoftwareApplication","name":"YOLO","alternateName":"YOLO for Mac",
+          "url":"https://www.millenniumresearch.ai/yolo/","description":c.META_DESCRIPTION,
+          "applicationCategory":"DeveloperApplication","operatingSystem":"macOS 14 or later","processorRequirements":"Apple silicon",
+          "image":"https://www.millenniumresearch.ai/yolo/og.png",
+          "publisher":{"@type":"Organization","@id":"https://www.millenniumresearch.ai/#organization","name":"Millennium Research","url":"https://www.millenniumresearch.ai/"}}
+    return json.dumps(data,ensure_ascii=False).replace('</','<\\/')
+
 def page(*, preview=False):
     endpoint = '/yolo/preview-signup' if preview else ENDPOINT
     origin = "'self'" if preview else ORIGIN
@@ -140,7 +149,7 @@ def page(*, preview=False):
     closing_line=('            <p class="get__line rv" style="--i:4">%s</p>\n'%c.CLOSING_LINE) if c.CLOSING_LINE else ''
     rep={
       '{{HOOK}}':html.escape(c.PRODUCT_NAME),
-      '{{TAGLINE}}':html.escape(c.TAGLINE),'{{HERO_LINE}}':html.escape(c.HERO_LINE),'{{VALUE}}':html.escape(c.VALUE),'{{REQUIREMENTS}}':c.REQUIREMENTS,
+      '{{TAGLINE}}':html.escape(c.TAGLINE),'{{HERO_LINE}}':html.escape(c.HERO_LINE),'{{HERO_SUB}}':html.escape(c.HERO_SUB),'{{PRICE_NOTE}}':html.escape(c.PRICE_NOTE),'{{VALUE}}':html.escape(c.VALUE),'{{REQUIREMENTS}}':c.REQUIREMENTS,
       '{{SIGNUP}}':indent(signup(endpoint=endpoint, preview=preview), ' ' * 12),
       '{{STAGE_LABEL}}':html.escape(c.STAGE_LABEL,quote=True),'{{DEMO_OVERVIEW}}':c.DEMO_OVERVIEW,
       '{{MB}}':mb,'{{STEPS}}':steps(),'{{AGENTS}}':R('part-agents.html').strip(),
@@ -169,7 +178,7 @@ def page(*, preview=False):
     for k,v in {'{{SCRIPT}}':script,'{{SCRIPT_HASH}}':digest,'{{ENDPOINT_ORIGIN}}':origin,
                 '{{FORM_ORIGINS}}':"'self'" if preview else f"'self' {origin}",
                 '{{META_TITLE}}':html.escape(c.META_TITLE,quote=True),'{{META_DESCRIPTION}}':html.escape(c.META_DESCRIPTION,quote=True),
-                '{{OG_ALT}}':html.escape(c.OG_ALT,quote=True)}.items():
+                '{{OG_ALT}}':html.escape(c.OG_ALT,quote=True),'{{LD_JSON}}':ld_json()}.items():
         assert k in head, k
         head=head.replace(k,v)
     css=keyframes(R('page.css'),body)+R('agents.css')

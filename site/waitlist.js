@@ -35,6 +35,11 @@
     var MSG = { invalid: text("check-email"), rate: text("slow-down"), failed: text("try-again") };
 
     function done(form, email) {
+      // Count the signup in Google Analytics, but only when it is running: the cookie notice
+      // (site/consent.js) decides that. The address itself is never sent.
+      if (typeof window.gtag === "function") {
+        try { window.gtag("event", "sign_up", { method: "yolo_waitlist" }); } catch (e) {}
+      }
       [].forEach.call(d.querySelectorAll("[data-email]"), function (el) {
         var b = d.createElement("b");
         b.textContent = email;
@@ -103,6 +108,7 @@
         clear();
         // Addresses pasted from chat apps can carry characters nobody can see.
         var email = input.value.replace(/^[\s\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]+|[\s\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]+$/g, "");
+        if (!email) { fail("Enter your email address to join the waitlist.", true); return; }
         if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { fail(MSG.invalid, true); return; }
         var domain = email.slice(email.lastIndexOf("@") + 1);
         var suggestedDomain = domain.replace(/\.(?:con|cmo|ocm)$/i, ".com");
