@@ -1,7 +1,7 @@
 # Every page may be crawled; the one-click leave page asks not to be indexed (its own header).
 # AI agents: start with /llms.txt and /agents.md.
 User-agent: *
-Content-Signal: search=yes, ai-input=yes
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 Disallow: /ploy-ai/
 
