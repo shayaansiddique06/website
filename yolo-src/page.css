@@ -200,6 +200,8 @@ button, input, textarea { font: inherit; color: inherit; }
 /* The line under the name: what YOLO is, in the page's sans, quieter than the name and well clear of it.
    The wordmark above leaves 80 pixels more of the first screen for it. */
 .hero__line { margin-top: clamp(8px, 1.6vh, 20px); color: var(--ink-2); font-size: clamp(1.25rem, 3vh, 2.1rem); font-weight: 400; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+/* One plain sentence under that line: what YOLO does. Quieter again, and kept to a readable width. */
+.hero__sub { max-width: 34rem; margin: clamp(6px, 1.2vh, 14px) auto 0; color: var(--ink-3); font-size: clamp(1rem, 1.9vh, 1.15rem); line-height: 1.45; text-wrap: balance; }
 .wordmark svg { transform: translate(5.3%, -2.7%); }
 .hero__cta { width: min(100%, 32rem); margin-top: clamp(28px, 5vh, 56px); }
 .hero .signup { max-width: none; }
@@ -712,6 +714,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   html.js .nav__links { animation: fade .6s linear .25s backwards; }
   html.js .value { animation: rise .8s var(--ease) .45s backwards; }
   html.js .hero__line { animation: rise .8s var(--ease) .4s backwards; }
+  html.js .hero__sub { animation: rise .8s var(--ease) .46s backwards; }
   html.js .hero .signup { animation: rise .8s var(--ease) .52s backwards; }
   html.js .hero .facts { animation: rise .8s var(--ease) .59s backwards; }
   /* The name comes in from a soft blur; its brackets move once it is in (the script waits). */
@@ -1073,7 +1076,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   .takeback__head { margin-bottom: 16px; }
   .takeback__row { padding-block: 18px; }
 }
-@media (max-width: 560px) { .hero__line { margin-top: 10px; font-size: 1.3rem; } }
+@media (max-width: 560px) { .hero__line { margin-top: 10px; font-size: 1.3rem; } .hero__sub { font-size: 1rem; } }
 
 /* The closing screens: one set of rules every agent follows, then the agents YOLO works with
    (their logos come from part-agents.html). */

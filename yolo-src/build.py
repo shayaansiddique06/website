@@ -149,7 +149,7 @@ def page(*, preview=False):
     closing_line=('            <p class="get__line rv" style="--i:4">%s</p>\n'%c.CLOSING_LINE) if c.CLOSING_LINE else ''
     rep={
       '{{HOOK}}':html.escape(c.PRODUCT_NAME),
-      '{{TAGLINE}}':html.escape(c.TAGLINE),'{{HERO_LINE}}':html.escape(c.HERO_LINE),'{{VALUE}}':html.escape(c.VALUE),'{{REQUIREMENTS}}':c.REQUIREMENTS,
+      '{{TAGLINE}}':html.escape(c.TAGLINE),'{{HERO_LINE}}':html.escape(c.HERO_LINE),'{{HERO_SUB}}':html.escape(c.HERO_SUB),'{{PRICE_NOTE}}':html.escape(c.PRICE_NOTE),'{{VALUE}}':html.escape(c.VALUE),'{{REQUIREMENTS}}':c.REQUIREMENTS,
       '{{SIGNUP}}':indent(signup(endpoint=endpoint, preview=preview), ' ' * 12),
       '{{STAGE_LABEL}}':html.escape(c.STAGE_LABEL,quote=True),'{{DEMO_OVERVIEW}}':c.DEMO_OVERVIEW,
       '{{MB}}':mb,'{{STEPS}}':steps(),'{{AGENTS}}':R('part-agents.html').strip(),

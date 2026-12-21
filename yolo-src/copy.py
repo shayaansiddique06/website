@@ -6,6 +6,10 @@ VALUE = "YOLO lets your coding agent run the tests, blocks it from reading your 
 REQUIREMENTS = "Apple silicon · macOS 14 or later"
 # The line under the name in the hero (the owner, 2026-12-11), the same words as the link preview's title.
 HERO_LINE = "Auto mode, made safe"
+# One plain line under it on what YOLO does, and the price model (the owner, 2026-12-22: free, with a
+# paid Pro version; no Pro price or opening date yet, so state neither).
+HERO_SUB = "It stops your AI coding agent from reaching your keys, SSH files and private code, and lets you cap what it spends."
+PRICE_NOTE = "Free, with a paid Pro version"
 SUCCESS_HEADING = "You’re on the list."
 SUCCESS_BODY = "We’ll send one email to <span data-email>your address</span> when YOLO opens up."
 SUCCESS_MORE = "<a class=\"ulink\" href=\"{again}\" data-add-another>Add another address</a><span class=\"js-only\"><button class=\"ulink\" type=\"button\" data-copy=\"https://www.millenniumresearch.ai/yolo/?utm_source=share\" data-copied=\"Link copied\">Copy the link for a friend</button></span>"
