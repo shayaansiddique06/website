@@ -34,7 +34,7 @@
     const box = document.createElement('div');
     box.className = 'apply-done';
     box.setAttribute('role', 'status');
-    box.innerHTML = '<h3>Thank you. Your application was sent.</h3><p>We read every application and will reply by email.</p>';
+    box.innerHTML = '<h3>Thank you. Your application was sent.</h3><p>We will be in touch if we move forward.</p>';
     form.replaceWith(box);
   }
 
