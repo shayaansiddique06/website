@@ -115,6 +115,28 @@ a:hover { color: var(--blue); text-decoration-thickness: .09em; }
   /* A white halo keeps the words clear of the graph behind them. */
   text-shadow: 0 0 18px var(--paper), 0 0 10px var(--paper), 0 0 4px var(--paper);
 }
+/* One line under the headline on what we make, and the two products, in the body's type. */
+.hero__sub {
+  max-width: 34em;
+  margin: 22px auto 0;
+  font-size: clamp(1.18rem, 1.5vw, 1.36rem);
+  line-height: 1.4;
+  text-wrap: balance;
+  text-shadow: 0 0 14px var(--paper), 0 0 8px var(--paper), 0 0 3px var(--paper);
+}
+.hero__links {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  margin-top: 14px;
+}
+.hero__links a {
+  font-size: 1.08rem;
+  font-weight: 600;
+  padding-block: 8px;
+  text-decoration: underline;
+  text-shadow: 0 0 10px var(--paper), 0 0 4px var(--paper);
+}
 .hero__down {
   position: absolute;
   z-index: 2;
