@@ -1,60 +1,99 @@
-/* Cookie choice and Google Analytics for millenniumresearch.ai.
-
-   Visitors whose browser is set to a European time zone (the EU, EEA, UK and Switzerland, plus a
-   few neighbours, which errs on the side of asking) see a small notice, and Google Analytics loads
-   only after they accept. Everyone else gets analytics with no notice, as no law there asks for one.
-   Anyone can change their choice with a link marked data-cookie-choice (on /privacy/#cookies).
-
-   The choice is kept in this browser under "mr-consent". The Enterprise and Contact pages, which
-   Ploy serves on this same domain, read the same entry, so a visitor is only asked once.
-
-   It also notes where this browser's first visit came from (see firstVisit below), so a YOLO
-   waitlist signup can say so even when the visitor joins on a later page or a later day. */
+/* Cookie choice, Google measurement and first-visit attribution.
+   The same mr-consent entry is used by the Ploy pages on this domain.
+   "granted" is analytics-only, including choices from the old notice. */
 (function () {
   var GA_ID = "G-88P2GVMZCQ";
-  var KEY = "mr-consent";
-  var EXTRA = ["Asia/Nicosia", "Asia/Famagusta", "Atlantic/Reykjavik", "Atlantic/Canary", "Atlantic/Madeira",
-    "Atlantic/Azores", "Atlantic/Faroe", "Indian/Reunion", "Indian/Mayotte", "America/Guadeloupe",
-    "America/Martinique", "America/Cayenne", "America/Marigot", "America/St_Barthelemy", "Arctic/Longyearbyen"];
+  var ADS_ID = "AW-18648666610";
+  var script = document.currentScript;
+  var ployPage = !!script && script.hasAttribute("data-ploy-page");
+  var region = window.mrPrivacyRegion;
+  var optIn = ployPage ? script.dataset.optIn !== "0" : !region || region.optIn !== false;
+  var globalPrivacy = navigator.globalPrivacyControl === true ||
+    (ployPage ? script.dataset.gpc === "1" : region && region.gpc === true);
+  var googleOn = false;
+  var KEY = "mr-consent", COOKIE = "mr-privacy";
+  var trigger, activeChoice;
 
-  var tz = "";
-  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
-  var mustAsk = !tz || tz === "UTC" || /^(Europe|Etc)\//.test(tz) || EXTRA.indexOf(tz) !== -1;
-
-  function read() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function read() {
+    try {
+      var c = document.cookie.match(/(?:^|;\s*)mr-privacy=(all|granted|denied)(?:;|$)/);
+      if (c) return c[1];
+      var v = localStorage.getItem(KEY);
+      return ["all", "granted", "denied"].includes(v) ? v : null;
+    } catch (e) { return null; }
+  }
   function save(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+  function effective(v) { return globalPrivacy ? "denied" : v || (optIn ? "denied" : "all"); }
+  function remember(v) {
+    // A preference cookie lets the proxy honor the choice before it sends headers.
+    // "default" does not grant consent if the visitor later enters an opt-in region.
+    try {
+      if (globalPrivacy) document.cookie = "mr-gpc=1; Path=/; SameSite=Lax; Secure";
+      else document.cookie = "mr-gpc=; Path=/; Max-Age=0; SameSite=Lax; Secure";
+      if (v || (!optIn && !globalPrivacy)) {
+        document.cookie = COOKIE + "=" + (v || "default") + "; Path=/; Max-Age=15552000; SameSite=Lax; Secure";
+      }
+    } catch (e) {}
+  }
+  function googleConsent(granted) {
+    var state = granted ? "granted" : "denied";
+    return { analytics_storage: state, ad_storage: state, ad_user_data: state, ad_personalization: state };
+  }
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+  window.gtag("consent", "default", googleConsent(false));
+  window.gtag("set", "ads_data_redaction", true);
 
-  function loadAnalytics() {
-    if (window.__mrAnalytics) return;
-    window.__mrAnalytics = true;
-    window["ga-disable-" + GA_ID] = false;
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function () { window.dataLayer.push(arguments); };
+  function applyChoice(value) {
+    var ads = value === "all";
+    var analytics = value === "all" || value === "granted";
+    if (ployPage) {
+      var p = (window.ploy = window.ploy || []);
+      var choice = analytics ? { analytics: true, ads: ads } : "denied";
+      if (typeof p.consent === "function") p.consent(choice);
+      else if (typeof p.push === "function") p.push(["consent", choice]);
+    }
+    // The GA4 destination is linked to Ads. Both must stay off when advertising
+    // is declined, including GPC. In opt-in regions use basic Consent Mode v2.
+    window["ga-disable-" + GA_ID] = !ads;
+    if (!ads) {
+      try { localStorage.removeItem("_gcl_ls"); } catch (e) {}
+      var host = location.hostname.replace(/^www\./, "");
+      document.cookie.split(";").forEach(function (cookie) {
+        var name = cookie.split("=")[0].trim();
+        if (!/^(?:_ga(?:_|$)|_gcl(?:_|$)|_gac(?:_|$))/.test(name)) return;
+        ["", "; domain=" + location.hostname, "; domain=." + host].forEach(function (domain) {
+          document.cookie = name + "=; Max-Age=0; path=/" + domain;
+        });
+      });
+      // A loaded Google tag can send an Ads ping even with denied consent.
+      // End that document instead of sending an advertising consent ping.
+      if (googleOn) location.reload();
+      return;
+    }
+    if (googleOn) return;
+    googleOn = true;
+    window.gtag("consent", "update", googleConsent(true));
     window.gtag("js", new Date());
     window.gtag("config", GA_ID);
-    var s = document.createElement("script");
-    s.async = true;
-    s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID;
-    document.head.appendChild(s);
+    window.gtag("config", ADS_ID);
+    var tag = document.createElement("script");
+    tag.async = true;
+    tag.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID;
+    document.head.appendChild(tag);
   }
 
-  function stopAnalytics() {
-    window["ga-disable-" + GA_ID] = true;
-    var host = location.hostname.replace(/^www\./, "");
-    document.cookie.split(";").forEach(function (c) {
-      var name = c.split("=")[0].trim();
-      if (!/^_ga/.test(name)) return;
-      ["", "; domain=" + location.hostname, "; domain=." + host].forEach(function (d) {
-        document.cookie = name + "=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/" + d;
-      });
-    });
-  }
+  if (ployPage) document.addEventListener("mr:lead-accepted", function (event) {
+    if (!googleOn || activeChoice !== "all" || !event.detail || !event.detail.formName) return;
+    var params = { send_to: GA_ID, form_name: event.detail.formName };
+    if (new URLSearchParams(location.search).get("mr_debug") === "1") params.debug_mode = true;
+    window.gtag("event", "generate_lead", params);
+  });
 
   /* First visit: the tagged link's source, medium and campaign, the linking site's host name, the
      first page seen here and when. Kept in this browser under "mr-first" and never replaced, so a
      later visit does not overwrite it; it leaves the browser only with a YOLO waitlist signup
-     (site/waitlist.js sends it). It is kept for 90 days where analytics may run (the same rule as
-     above); where we must ask first and the visitor has not accepted, only until the tab closes. */
+     (site/waitlist.js sends it). It is kept for 90 days, only where analytics may run. */
   var FIRST = "mr-first", FIRST_MS = 90 * 864e5;
   function box(name) { try { return window[name] || null; } catch (e) { return null; } }
   function firstRead(name) {
@@ -69,7 +108,8 @@
   function cut(v, n) {
     return (v || "").replace(/[\u0000-\u001f\u007f]/g, "").slice(0, n).replace(/[\ud800-\udbff]$/, "");
   }
-  function firstVisit() {
+  function firstVisit(v) {
+    if (v === "denied") { firstDrop("localStorage"); firstDrop("sessionStorage"); return; }
     var o = firstRead("localStorage") || firstRead("sessionStorage");
     if (!o) {
       var q = {}, host = "", page = location.pathname;
@@ -86,64 +126,102 @@
         r: host.slice(0, 120), l: cut(page, 200), t: Date.now()
       };
     }
-    var v = read();
-    if (v === "granted" || (!v && !mustAsk)) { firstPut("localStorage", o); firstDrop("sessionStorage"); }
-    else { firstPut("sessionStorage", o); firstDrop("localStorage"); }
+    firstPut("localStorage", o);
+    firstDrop("sessionStorage");
   }
-  firstVisit();
 
+  function update(v) {
+    activeChoice = effective(v);
+    remember(v);
+    firstVisit(activeChoice);
+    applyChoice(activeChoice);
+  }
+  function closePanel() {
+    document.getElementById("mr-consent")?.remove();
+    if (trigger) { trigger.focus(); trigger = undefined; }
+  }
   function choose(v) {
     save(v);
-    firstVisit();
-    if (v === "granted") loadAnalytics(); else stopAnalytics();
-    var b = document.getElementById("mr-consent");
-    if (b) b.parentNode.removeChild(b);
+    update(v);
+    document.getElementById("mr-privacy-notice")?.remove();
+    closePanel();
   }
-
+  function styles() {
+    if (document.getElementById("mr-consent-style")) return;
+    var st = document.createElement("style");
+    st.id = "mr-consent-style";
+    st.textContent =
+      "#mr-privacy-notice{box-sizing:border-box;padding:5px 16px;font:13px/1.45 system-ui,sans-serif;text-align:center;background:Canvas;color:CanvasText;border-bottom:1px solid rgba(128,128,128,.35)}" +
+      "#mr-consent{box-sizing:border-box;position:fixed;left:16px;bottom:16px;z-index:2147483000;max-width:min(25rem,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;" +
+      "display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;background:Canvas;color:CanvasText;border:1px solid currentColor;" +
+      "font:14px/1.45 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.12)}" +
+      "#mr-consent p{margin:0;flex:1 1 100%}#mr-consent a,#mr-privacy-notice a{color:inherit;text-decoration:underline;text-underline-offset:2px}" +
+      "#mr-consent button{min-height:40px;font:inherit;padding:4px 9px;background:transparent;color:inherit;border:1px solid currentColor;cursor:pointer}" +
+      "#mr-consent button:hover,#mr-consent button:focus-visible{background:CanvasText;color:Canvas}" +
+      "@media (max-width:480px){#mr-consent{left:12px;right:12px;bottom:12px;max-width:none}}";
+    document.head.appendChild(st);
+  }
   function showNotice() {
+    styles();
+    var b = document.createElement("div");
+    b.id = "mr-privacy-notice";
+    b.setAttribute("role", "region");
+    b.setAttribute("aria-label", "Privacy notice");
+    b.innerHTML = (globalPrivacy ? "Your browser opted out of advertising." : "Google Analytics and Google Ads are on.") +
+      ' <a href="/privacy/#cookies" data-cookie-choice>Your privacy choices</a>';
+    var main = document.querySelector("main");
+    if (main && main.parentNode === document.body) main.before(b);
+    else document.body.prepend(b);
+  }
+  function showPanel() {
     if (document.getElementById("mr-consent")) return;
-    if (!document.getElementById("mr-consent-style")) {
-      var st = document.createElement("style");
-      st.id = "mr-consent-style";
-      st.textContent =
-        "#mr-consent{position:fixed;left:16px;bottom:16px;z-index:2147483000;max-width:21rem;" +
-        "display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 14px;" +
-        "background:Canvas;color:CanvasText;border:1px solid rgba(128,128,128,.45);" +
-        "font:inherit;font-size:14px;line-height:1.4;box-shadow:0 6px 24px rgba(0,0,0,.12)}" +
-        "#mr-consent p{margin:0;flex:1 1 100%}" +
-        "#mr-consent a{color:inherit;text-decoration:underline;text-underline-offset:2px}" +
-        "#mr-consent button{font:inherit;font-size:14px;padding:5px 14px;background:transparent;" +
-        "color:inherit;border:1px solid currentColor;border-radius:0;cursor:pointer}" +
-        "#mr-consent button:hover,#mr-consent button:focus-visible{background:CanvasText;color:Canvas}" +
-        "@media (max-width:480px){#mr-consent{left:12px;right:12px;bottom:12px;max-width:none}}";
-      document.head.appendChild(st);
-    }
+    styles();
     var b = document.createElement("div");
     b.id = "mr-consent";
     b.setAttribute("role", "region");
-    b.setAttribute("aria-label", "Cookie choice");
-    b.innerHTML =
-      '<p>May we use Google Analytics cookies to count visits? <a href="/privacy/#cookies">Privacy</a></p>' +
-      '<button type="button" data-v="granted">Accept</button>' +
-      '<button type="button" data-v="denied">Decline</button>';
+    b.setAttribute("aria-label", "Your privacy choices");
+    var status = activeChoice === "all" ? "Analytics and advertising are on."
+      : activeChoice === "granted" ? "Advertising is off. Site analytics are on where available."
+      : "Optional analytics and advertising are off.";
+    b.innerHTML = globalPrivacy
+      ? '<p>Your browser has opted out of advertising. We keep the linked Google tags off and do not use Ploy to identify your visit. <a href="/privacy/#cookies">Privacy policy</a></p><button type="button" data-close>Close</button>'
+      : '<p>' + (optIn && !read() ? 'May we use site analytics and Google tracking for analytics and advertising?' : status) +
+        ' <a href="/privacy/#cookies">Privacy policy</a></p>' +
+        '<button type="button" data-v="all">Accept all</button>' +
+        '<button type="button" data-v="granted">' + (optIn ? "Site analytics only" : "Opt out of ads") + '</button>' +
+        '<button type="button" data-v="denied">' + (optIn && !read() ? "Decline" : "Turn off both") + '</button>' +
+        (trigger ? '<button type="button" data-close>Close</button>' : '');
     b.addEventListener("click", function (e) {
-      var v = e.target && e.target.getAttribute && e.target.getAttribute("data-v");
+      var v = e.target.getAttribute("data-v");
       if (v) choose(v);
+      else if (e.target.hasAttribute("data-close")) closePanel();
     });
+    b.addEventListener("keydown", function (e) { if (e.key === "Escape" && trigger) closePanel(); });
     document.body.appendChild(b);
   }
-
-  function start() {
-    var v = read();
-    if (v === "granted" || (!v && !mustAsk)) loadAnalytics();
-    else if (!v) showNotice();
-
-    var links = document.querySelectorAll("[data-cookie-choice]");
-    for (var i = 0; i < links.length; i++) {
-      links[i].addEventListener("click", function (e) { e.preventDefault(); showNotice(); });
-    }
+  function privacyControls() {
+    document.querySelectorAll("[data-cookie-choice]").forEach(function (link) {
+      link.textContent = "Your privacy choices";
+    });
+    if (globalPrivacy || (!optIn && !read())) showNotice();
+    else if (optIn && !read()) showPanel();
+    if (location.pathname === "/privacy/" && location.hash === "#choices") showPanel();
   }
-
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
-  else start();
+  document.addEventListener("click", function (event) {
+    var link = event.target.closest?.("[data-cookie-choice]");
+    if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    trigger = link;
+    showPanel();
+    document.querySelector("#mr-consent button")?.focus();
+  });
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted && effective(read()) !== activeChoice) location.reload();
+  });
+  window.addEventListener("storage", function (event) {
+    if (event.key === KEY && effective(read()) !== activeChoice) location.reload();
+  });
+  update(read());
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", privacyControls);
+  else privacyControls();
 })();

@@ -101,7 +101,7 @@ def signup(*, endpoint=ENDPOINT, preview=False, software=False):
         '{{ERROR_INVALID}}': c.ERROR_INVALID,
         '{{ERROR_RATE}}': c.ERROR_RATE,
         '{{ERROR_FAILED}}': c.ERROR_FAILED,
-        '{{FORM_NOTE}}': '',
+        '{{FORM_NOTE}}': '<p class="facts">By joining you agree to be emailed about YOLO. <a class="ulink" href="/privacy/">Privacy</a></p>',
     }
     if preview:
         values.update({
@@ -156,7 +156,7 @@ def page(*, preview=False):
       '{{SPENDING_TITLE}}':c.SPENDING_TITLE,
       '{{SCANNER_TITLE}}':c.SCANNER_TITLE,
       '{{UNDO_TITLE}}':c.UNDO_TITLE,
-      '{{RULES_TITLE}}':c.RULES_TITLE,'{{WORKS_TITLE}}':c.WORKS_TITLE,'{{AGENT_DEFS}}':agent_defs(),
+      '{{RULES_TITLE}}':c.RULES_TITLE,
       '{{CLOSING_HEADING}}':words(c.CLOSING_HEADING),'{{CLOSING_PLAIN}}':html.escape(c.CLOSING_HEADING,quote=True),
       '{{CLOSING_LINE}}':closing_line,
       '{{MARK}}':MARK,'{{MARK_L}}':MARK_L,'{{MARK_R}}':MARK_R,

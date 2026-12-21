@@ -4,7 +4,7 @@
 // careers, guides and explainers); people still get the HTML.
 // A plain rewrite in vercel.json passes the visitor's Origin header along, and
 // Ploy quietly drops form messages whose Origin is not its own address, so this
-// forwards the request without it. Everything else on the site is untouched.
+// forwards the request without it, and keeps the privacy choice consistent.
 // See https://docs.ploy.ai/custom-domains/behind-your-own-proxy
 
 const PLOY_ORIGIN = "https://my-site-ad5ba772.ploy.build";
@@ -12,17 +12,24 @@ const PLOY_ORIGIN = "https://my-site-ad5ba772.ploy.build";
 export const config = {
   matcher: [
     "/_ploy/:path*",
+    "/_p/:path*",
+    "/_ploy_static/:path*",
+    "/site/privacy-region.js",
     "/",
     "/yolo",
     "/yolo/",
+    "/yolo/index.html",
+    "/software/yolo/:path*",
+    "/enterprise/:path*",
+    "/contact/:path*",
     "/fellowship",
     "/fellowship/",
     "/careers/:path*",
     "/guides",
     "/guides/:path*",
-    "/about",
-    "/financial-services",
-    "/provable-guardrails",
+    "/about/:path*",
+    "/financial-services/:path*",
+    "/provable-guardrails/:path*",
   ],
 };
 
@@ -53,6 +60,7 @@ async function agentMarkdown(request, url) {
       method: request.method === "HEAD" ? "HEAD" : "GET",
       headers: { accept: "text/markdown", "x-forwarded-host": url.host },
       redirect: "manual",
+      signal: AbortSignal.timeout(4000),
     });
     const type = upstream.headers.get("content-type") || "";
     if (!upstream.ok || !type.includes("text/markdown")) return undefined;
@@ -72,39 +80,152 @@ async function agentMarkdown(request, url) {
   }
 }
 
-const DROP_REQUEST_HEADERS = ["origin", "host", "connection", "content-length"];
-const DROP_RESPONSE_HEADERS = ["content-encoding", "content-length", "transfer-encoding", "connection"];
+const DROP_REQUEST_HEADERS = new Set([
+  "origin", "host", "connection", "content-length", "cookie", "authorization",
+  "proxy-authorization", "forwarded", "true-client-ip", "cf-connecting-ip",
+  "cf-connecting-ipv6", "x-real-ip", "x-client-ip", "x-forwarded-for", "x-vercel-forwarded-for",
+]);
+const DROP_RESPONSE_HEADERS = [
+  "content-encoding", "content-length", "transfer-encoding", "connection", "set-cookie",
+  "cdn-cache-control", "vercel-cdn-cache-control", "cloudflare-cdn-cache-control",
+];
+const PLOY_PAGES = /^\/(?:enterprise|contact|about|financial-services|provable-guardrails|guides(?:\/[a-z0-9-]+)?)\/$/;
+const PLOY_HTML = /^\/(?:enterprise|contact|about|financial-services|provable-guardrails|guides(?:\/[^/.]+)?)$/;
+const PLOY_FILE = /^\/(?:_p|_ploy_static)\//;
+const PLOY_COOKIE_NAMES = new Set(["ploy_anon_id", "ploy_consent"]);
+const PRIVACY_COOKIE = "mr-privacy";
+// Expand only after the privacy requirements for the additional market are checked.
+const DEFAULT_ON_COUNTRIES = new Set(["US"]);
+
+function cookiesFrom(header) {
+  return (header || "").split(";").map((entry) => entry.trim()).filter((entry) => entry.includes("="));
+}
+function cookieName(entry) { return entry.split("=", 1)[0]; }
+
+function privacyFor(request) {
+  const country = request.headers.get("x-vercel-ip-country")?.trim().toUpperCase();
+  const optIn = !DEFAULT_ON_COUNTRIES.has(country);
+  const gpc = request.headers.get("sec-gpc") === "1";
+  const cookies = cookiesFrom(request.headers.get("cookie"));
+  const choice = cookies.find((cookie) => cookieName(cookie) === PRIVACY_COOKIE)?.split("=")[1];
+  const analytics = !gpc && !cookies.includes("mr-gpc=1") && (choice === "all" || choice === "granted" || (!optIn && choice === "default"));
+  return { optIn, gpc, analytics, cookies };
+}
+
+function visitorIp(request) {
+  // Vercel sets this trusted value at ingress. Never copy a user-supplied chain.
+  const ip = request.headers.get("x-vercel-forwarded-for")?.trim();
+  if (!ip || !/^(?:[0-9]+(?:\.[0-9]+){3}|[0-9a-f.]*:[0-9a-f:.]*)$/i.test(ip) || ip.length > 45) return null;
+  try { return new URL(ip.includes(":") ? `http://[${ip}]` : `http://${ip}`).hostname.replace(/^\[|\]$/g, ""); }
+  catch { return null; }
+}
+
+function installSharedPrivacy(html, privacy) {
+  const script = `<script src="/site/consent.js?v=regional-1" data-ploy-page data-opt-in="${Number(privacy.optIn)}" data-gpc="${Number(privacy.gpc)}"></script>`;
+  let replaced = false;
+  const page = html.replace(/<script\b[^>]*\bdata-mr-(?:google-tag|consent)(?:="")?(?=\s|>)[^>]*>[\s\S]*?<\/script>/gi, () => {
+    if (replaced) return "";
+    replaced = true;
+    return script;
+  });
+  return replaced ? page : page.replace(/<\/head>/i, `${script}</head>`);
+}
+
+const YOLO_ALIASES = new Set(["/yolo", "/yolo/index.html", "/software/yolo", "/software/yolo/", "/software/yolo/index.html"]);
+
+function canonicalPage(path) {
+  if (YOLO_ALIASES.has(path)) return "/yolo/";
+  if (PLOY_PAGES.test(path)) return path.slice(0, -1);
+  return null;
+}
 
 export default async function middleware(request) {
   const url = new URL(request.url);
-  if (!url.pathname.startsWith("/_ploy/")) {
-    // Pages: only an agent asking for Markdown is answered here. Returning
-    // nothing lets the request continue to the HTML page.
-    const isRead = request.method === "GET" || request.method === "HEAD";
-    if (!isRead || !prefersMarkdown(request.headers.get("accept") || "")) return undefined;
-    return agentMarkdown(request, url);
+  const isRead = request.method === "GET" || request.method === "HEAD";
+  const canonical = isRead && canonicalPage(url.pathname);
+  if (canonical) {
+    return new Response(null, { status: 301, headers: { Location: canonical + url.search } });
   }
+  if (url.pathname === "/site/privacy-region.js") {
+    if (!isRead) return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
+    const { optIn, gpc } = privacyFor(request);
+    return new Response(request.method === "HEAD" ? null : `window.mrPrivacyRegion=${JSON.stringify({ optIn, gpc })};`, {
+      headers: {
+        "Content-Type": "text/javascript; charset=utf-8",
+        "Cross-Origin-Resource-Policy": "same-origin",
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  }
+  const action = url.pathname.startsWith("/_ploy/");
+  const file = isRead && PLOY_FILE.test(url.pathname);
+  const page = isRead && PLOY_HTML.test(url.pathname);
+  if (!action && !file && isRead && prefersMarkdown(request.headers.get("accept"))) {
+    const markdown = await agentMarkdown(request, url);
+    if (markdown || !page) return markdown;
+  }
+  if (!page && !action && !file) return undefined;
+
+  const privacy = privacyFor(request);
   const headers = new Headers(request.headers);
-  for (const name of DROP_REQUEST_HEADERS) headers.delete(name);
-
-  const hasBody = request.method !== "GET" && request.method !== "HEAD";
-  const upstream = await fetch(PLOY_ORIGIN + url.pathname + url.search, {
-    method: request.method,
-    headers,
-    body: hasBody ? await request.arrayBuffer() : undefined,
-    redirect: "manual",
-  });
-
-  const responseHeaders = new Headers(upstream.headers);
-  for (const name of DROP_RESPONSE_HEADERS) responseHeaders.delete(name);
-  const location = responseHeaders.get("location");
-  if (location && location.startsWith(PLOY_ORIGIN)) {
-    responseHeaders.set("location", location.slice(PLOY_ORIGIN.length) || "/");
+  for (const name of [...headers.keys()]) {
+    if (DROP_REQUEST_HEADERS.has(name) || name.startsWith("x-vercel-") || name.startsWith("cf-") || name.startsWith("x-forwarded-")) headers.delete(name);
+  }
+  // Assets need no visitor identifiers. Preserve the referrer for pages/events
+  // and send only the documented Ploy cookies, never login or Google cookies.
+  if (file) headers.delete("referer");
+  else {
+    const allowedCookies = privacy.cookies.filter((entry) =>
+      PLOY_COOKIE_NAMES.has(cookieName(entry)) && (privacy.analytics || cookieName(entry) === "ploy_consent"));
+    if (allowedCookies.length) headers.set("cookie", allowedCookies.join("; "));
+    const ip = privacy.analytics ? visitorIp(request) : null;
+    if (ip) {
+      // The receiving platform must independently be configured to trust this proxy.
+      headers.set("x-forwarded-for", ip);
+      headers.set("x-real-ip", ip);
+    }
   }
 
-  return new Response(upstream.body, {
-    status: upstream.status,
-    statusText: upstream.statusText,
-    headers: responseHeaders,
-  });
+  try {
+    const upstream = await fetch(PLOY_ORIGIN + url.pathname + url.search, {
+      method: request.method,
+      headers,
+      body: isRead ? undefined : await request.arrayBuffer(),
+      redirect: "manual",
+      signal: AbortSignal.timeout(4000),
+    });
+    const responseHeaders = new Headers(upstream.headers);
+    for (const name of DROP_RESPONSE_HEADERS) responseHeaders.delete(name);
+    // Some runtimes expose only a combined header. Expires dates contain a
+    // comma, but a comma before another cookie name starts a new cookie.
+    const splitCookies = () => (upstream.headers.get("set-cookie") || "").split(/,(?=\s*[^;,=\s]+=)/);
+    const cookies = upstream.headers.getSetCookie?.() ?? splitCookies();
+    if (!file) for (const raw of cookies) {
+      const cookie = raw.trimStart();
+      const name = cookieName(cookie);
+      if (PLOY_COOKIE_NAMES.has(name) && (privacy.analytics || name === "ploy_consent" || /;\s*max-age=0(?:;|$)/i.test(cookie))) {
+        // Scope upstream Ploy cookies to this public host, not to ploy.build.
+        responseHeaders.append("Set-Cookie", cookie.replace(/;\s*domain=[^;]*/gi, ""));
+      }
+    }
+    if (page || action) responseHeaders.set("Cache-Control", "private, no-store");
+    const location = responseHeaders.get("location");
+    if (location && location.startsWith(`${PLOY_ORIGIN}/`)) {
+      responseHeaders.set("location", location.slice(PLOY_ORIGIN.length));
+    }
+    if (page && responseHeaders.get("content-type")?.includes("text/html")) {
+      responseHeaders.delete("etag");
+      responseHeaders.delete("last-modified");
+      if (request.method === "HEAD") return new Response(null, { status: upstream.status, headers: responseHeaders });
+      return new Response(installSharedPrivacy(await upstream.text(), privacy), { status: upstream.status, headers: responseHeaders });
+    }
+    return new Response(upstream.body, { status: upstream.status, headers: responseHeaders });
+  } catch {
+    // Don't retry form writes or acknowledge data we couldn't deliver.
+    return new Response(isRead && request.method === "HEAD" ? null : "Temporarily unavailable. Please try again.", {
+      status: 503,
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "Retry-After": "5" },
+    });
+  }
 }

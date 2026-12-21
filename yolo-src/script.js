@@ -2,25 +2,17 @@
   if (!window.fetch || !window.URLSearchParams || !document.documentElement.classList) return;
   var d = document, root = d.documentElement;
   root.classList.add("js");
-  // The opening (a proposal, 2026-12-11): decided here, before the first paint, so the page never
-  // shows first and then goes dark. Not after a link to a section, not with reduced motion. Whatever
-  // happens later, it lifts within sixteen seconds.
-  // It plays once per browser, and not for a visitor who arrives from an ad: they came for the
-  // waitlist, so the form is there at once. The name still comes in as usual.
+  // The background log plays once per browser. The headline and waitlist never wait for it.
   var INTRO_KEY = "yolo-intro-seen";
   var seenIntro = false;
   try { seenIntro = localStorage.getItem(INTRO_KEY) === "1"; } catch (e) {}
   var fromAd = /[?&](gclid|gbraid|wbraid|fbclid|msclkid|li_fat_id|ttclid|twclid|rdt_cid)=|[?&]utm_medium=(cpc|ppc|paid|paid[_-]?social|paidsocial|display|ads?)(&|$)/i.test(location.search);
   var introOn = !location.hash && !seenIntro && !fromAd && window.matchMedia && window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
   if (introOn) { try { localStorage.setItem(INTRO_KEY, "1"); } catch (e) {} }
-  var introWaiting = [];
-  function whenIntroDone(fn) { if (root.classList.contains("intro-on")) introWaiting.push(fn); else fn(); }
   function endIntro(skip) {
     if (!root.classList.contains("intro-on")) return;
     if (skip) root.classList.add("intro-skip");
     root.classList.remove("intro-on");
-    var waiting = introWaiting; introWaiting = [];
-    waiting.forEach(function (fn) { try { fn(); } catch (e) {} });
   }
   if (introOn) { root.classList.add("intro-on"); setTimeout(function () { endIntro(true); }, 16000); }
   // What the agent asks for in the opening, as one session in auto mode: routine work that YOLO approves
@@ -190,17 +182,11 @@
       mark.classList.add("can-morph");
       motion.addEventListener("change", finishMark);
       morph.addEventListener("endEvent", finishMark, { once: true });
-      whenIntroDone(function () { requestAnimationFrame(function () {
-        requestAnimationFrame(function () {
-          if (!morph.isConnected) return;
-          // Keep the original lettering readable before the two o's turn into brackets; after the
-          // opening, wait for the name's own fade from the blur too.
-          holdTimer = setTimeout(function () {
-            mark.classList.add("in");
-            morph.beginElement();
-          }, introOn ? 1100 : 480);
-        });
-      }); });
+      holdTimer = setTimeout(function () {
+        if (!morph.isConnected) return;
+        mark.classList.add("in");
+        morph.beginElement();
+      }, 480);
     }
 
     var heard = false;
@@ -238,4 +224,40 @@
       } catch (e) {}
     }
   });
+})();
+
+
+(function () {
+  function initMenu() {
+    var nav = document.querySelector('.nav');
+    if (!nav) return;
+    var toggle = nav.querySelector('.nav__toggle');
+    var links = nav.querySelector('.nav__links');
+    if (!toggle || !links) return;
+    function setOpen(open, restoreFocus) {
+      nav.toggleAttribute('data-menu-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      if (restoreFocus) toggle.focus();
+    }
+    nav.setAttribute('data-menu-ready', '');
+    toggle.addEventListener('click', function () { setOpen(toggle.getAttribute('aria-expanded') !== 'true'); });
+    nav.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && nav.hasAttribute('data-menu-open')) {
+        event.preventDefault();
+        setOpen(false, true);
+      } else if (event.key === 'ArrowDown' && event.target === toggle) {
+        event.preventDefault();
+        setOpen(true);
+        links.querySelector('a').focus();
+      }
+    });
+    document.addEventListener('click', function (event) {
+      if (nav.hasAttribute('data-menu-open') && (!nav.contains(event.target) || links.contains(event.target))) setOpen(false);
+    });
+    window.addEventListener('resize', function () {
+      if (nav.hasAttribute('data-menu-open') && !toggle.getClientRects().length) setOpen(false);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initMenu);
+  else initMenu();
 })();

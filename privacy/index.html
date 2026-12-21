@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-<script src="/site/consent.js" defer></script>
+<script src="/site/privacy-region.js" defer></script>
+  <script src="/site/consent.js?v=regional-1" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="How Millennium Research collects and uses personal data.">
@@ -27,11 +28,13 @@
   <header class="masthead folio">
     <a class="masthead__name" href="/">Millennium Research</a>
     <nav aria-label="Main">
-      <a href="/software/yolo/">YOLO</a>
+      <a href="/yolo/">YOLO</a>
       <a href="/careers/">Careers</a>
       <a href="/fellowship/">Fellowship</a>
       <a href="/enterprise">Enterprise</a>
+      <a href="/guides">Guides</a>
       <a href="/contact">Contact</a>
+      <a href="/research/">Research</a>
     </nav>
   </header>
   <main class="folio interior legal-page" id="main">
@@ -49,20 +52,32 @@
 <ul>
 <li><b>Site logs</b> (IP address, browser): to run and secure the site. Legitimate interest. Kept no longer than our host&rsquo;s log period.</li>
 <li><b>YOLO waitlist</b> (email address, signup details, including how your first visit reached our site): to email you about YOLO. Consent. Kept until you leave the list or it closes.</li>
-<li><b>YOLO accounts</b> (email address; payments go through our payment provider): to provide your account. Contract. Kept while the account is open.</li>
 <li><b>Applications</b> (contact details, answers, CV): to consider your application. Steps before a contract. Kept up to 12 months after we decide.</li>
 <li><b>Emails you send us</b>: to reply. Legitimate interest. Kept as long as needed to reply.</li>
 </ul>
 
-<h2 id="cookies">Cookies</h2>
-<p>One strictly necessary cookie keeps you signed in to YOLO. We use no other cookies, analytics or advertising, and do not track you across sites, so Do Not Track signals change nothing.</p>
-<p>The only exceptions are Google Analytics and, on our Enterprise and Contact pages, Ploy analytics, which count visits and may set cookies to do so. Visitors in Europe are asked first, and anyone can <a href="#cookies" data-cookie-choice>change their choice</a>.</p>
-<p>Our pages also note in your browser how your first visit reached us: the linking site, any campaign tag in the link, and the first page you saw. It stays in your browser and reaches us only if you join the YOLO waitlist, as part of your signup. It is kept for 90 days, or only until you close the tab if we asked about cookies and you have not accepted.</p>
+<h2 id="cookies">Analytics, advertising and your choices</h2>
+<p>In the United States, Google Analytics and Google Ads normally start when you open the site. We ask first everywhere else, including the EU, EEA, UK and Switzerland, and when we cannot tell where you are. We use your approximate country, not your precise location, to decide whether to ask.</p>
+<p id="choices">You can open <a href="#choices" data-cookie-choice>Your privacy choices</a> to opt out of advertising, or turn off optional analytics and advertising. We honor Global Privacy Control as an opt-out of targeted advertising and of sharing for advertising. When the signal is on, we also turn off Ploy's visitor identification. The Google tags are linked, so if you say no to either Google analytics or advertising, we keep both Google tags off. Google may still estimate some ad results from other data it has, but we do not send Google a visit when you decline or use Global Privacy Control.</p>
+<ul>
+<li><b>Google Analytics</b> measures which pages you open, how you reached the site, your browser and device, approximate location, and certain actions such as a successful briefing request. It receives your IP address when you connect and can use a cookie to recognize repeat visits. We do not send form answers or email addresses to Google through this setup.</li>
+<li><b>Google Ads</b> uses cookies, page and ad-click information, browser and device details, and IP address to measure ad results and support advertising, including personalized ads. This can be considered sharing for targeted advertising under some US privacy laws. See <a href="https://policies.google.com/technologies/partner-sites">how Google uses data from sites that use its services</a>.</li>
+<li><b>Ploy</b> provides site analytics on Enterprise, Contact, About, Guides, Provable Guardrails and Financial Services. The pages receive the referring page or site, if your browser supplies it, along with pages visited and campaign tags. When the settings allow visitor identification, our proxy also forwards the visitor IP address for analytics and to help Ploy identify a visiting company or, where available, a visitor. Ploy can count visits and referrals without a persistent visitor ID cookie before you choose or after you turn optional analytics off. It does not use the visit to identify a company when you turn optional analytics off.</li>
+</ul>
+<p>If optional analytics is on, we save how your first visit reached us: the linking site, any campaign tag in the link, and the first page you saw. We keep this in your browser for up to 90 days. We get it only if you join the YOLO waitlist, as part of your signup.</p>
 
 <h2 id="sharing">Sharing</h2>
-<p>Service providers that host, store, email and take payments process data for us. We do not sell it. Data is processed in the United States.</p>
+<ul>
+<li>Vercel hosts the main site and processes requests and site logs.</li>
+<li>Supabase stores YOLO waitlist signups and uses a hashed network address for rate limiting, kept for two days.</li>
+<li>Resend sends email, including waitlist confirmations.</li>
+<li>Google Analytics measures visits. Google Ads helps us advertise and measure ad results.</li>
+<li>Ploy serves the pages listed above, handles their forms, and measures visits to those pages.</li>
+</ul>
+<p>Your browser can store <code>mr-consent</code> and <code>mr-privacy</code> to remember your choices, <code>mr-gpc</code> for the Global Privacy Control signal in the current browser session, <code>mr-first</code> for how you found us, and <code>yolo-intro-seen</code> so the YOLO intro does not replay. Ploy uses <code>ploy_anon_id</code> for its visitor ID and <code>ploy_consent</code> to remember refusal. Google may use cookies with names starting <code>_ga</code> for analytics and <code>_gcl</code> for ad measurement.</p>
 
 <h2 id="your-rights">Your rights</h2>
+<p>Where US state privacy laws apply, use <a href="#choices" data-cookie-choice>Your privacy choices</a> to opt out of targeted advertising or sharing for advertising. You can also contact us about access, correction or deletion rights that apply to you.</p>
 <p>In the EEA and the UK you may access, correct, delete, restrict or move your data, object to its use, withdraw consent, and complain to your data protection authority. Write to <a href="mailto:privacy@millenniumresearch.ai">privacy@millenniumresearch.ai</a>.</p>
 
 <h2 id="changes">Changes</h2>
@@ -71,11 +86,12 @@
     </div>
   </main>
   <footer class="folio footer">
-    <p>&copy; 2026 Millennium Research, Inc.</p>
+    <p>&copy; 2026 Millennium Research</p>
     <nav class="footer__legal" aria-label="Footer">
       <a href="/guides">Guides</a>
       <a href="/privacy/" aria-current="page">Privacy</a>
       <a href="/terms/">Terms</a>
+      <a href="/privacy/#cookies" data-cookie-choice>Your privacy choices</a>
     </nav>
   </footer>
 </body>

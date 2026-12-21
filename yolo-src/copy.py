@@ -2,16 +2,16 @@
 # Each product claim here is taken from the owner's description of the app (work/yolo-facts.md).
 PRODUCT_NAME = "YOLO"
 TAGLINE = "You only live once. Don’t spend it blindly clicking “Approve.”"
-VALUE = "YOLO lets your coding agent run the tests, blocks it from reading your keys, and asks you before a force push."
+VALUE = "With supported sessions, YOLO can approve tests, block recognized credential reads and hold a force push for you."
 REQUIREMENTS = "Apple silicon · macOS 14 or later"
 # The line under the name in the hero (the owner, 2026-12-11), the same words as the link preview's title.
-HERO_LINE = "Auto mode, made safe"
+HERO_LINE = "More control in auto mode"
 # One plain line under it on what YOLO does, and the price model (the owner, 2026-12-22: free, with a
 # paid Pro version; no Pro price or opening date yet, so state neither).
-HERO_SUB = "It stops your AI coding agent from reaching your keys, SSH files and private code, and lets you cap what it spends."
+HERO_SUB = "With protection on, YOLO blocks recognized credential files, such as keys and SSH files, in supported sessions. You can set a limit based on reported usage."
 PRICE_NOTE = "Free, with a paid Pro version"
 SUCCESS_HEADING = "You’re on the list."
-SUCCESS_BODY = "We’ll send one email to <span data-email>your address</span> when YOLO opens up."
+SUCCESS_BODY = "We’ll send you one more email when YOLO opens up."
 SUCCESS_MORE = "<a class=\"ulink\" href=\"{again}\" data-add-another>Add another address</a><span class=\"js-only\"><button class=\"ulink\" type=\"button\" data-copy=\"https://www.millenniumresearch.ai/yolo/?utm_source=share\" data-copied=\"Link copied\">Copy the link for a friend</button></span>"
 ERROR_INVALID = "Check your email address for typos, including the part after @, and try again."
 ERROR_RATE = "Too many attempts right now. Try again later."
@@ -23,18 +23,17 @@ STEPS = [
   ("Approvals", "Run the project tests.", "With routine approvals on, YOLO lets Claude run npm test in this project.", "Approvals: show a routine command being approved"),
   ("Key protection", "Block the credential read.", "Claude asks to open .env. YOLO blocks it and records the request. YOLO blocks access to recognized credential files in supported sessions while protection is active.", "Key protection: show a blocked credential read"),
   ("Chat handoff", "Keep the work in one chat.", "The planner suggests a retry test. YOLO returns that prompt to the Claude chat you paired. You choose which chats can exchange replies.", "Chat handoff: follow a result out and the next prompt back"),
-  ("Review and Undo", "Review what changed.", "Inspect the two files Claude edited. Undo an edit if the file still matches the version YOLO recorded.", "Review and Undo: show the two edited files"),
+  ("Review and Undo", "See the edits YOLO recorded", "Inspect the two files Claude edited. Undo an edit if the file still matches the version YOLO recorded.", "Review and Undo: show the two edited files"),
 ]
 SPENDING_TITLE = "Stop your agent from overspending"
 SCANNER_TITLE = "Spot hidden instructions in a skill"
 UNDO_TITLE = "Reverse file edits"
-RULES_TITLE = "Your rules, for every agent"
-WORKS_TITLE = "Works with"
+RULES_TITLE = "Your rules for supported agents"
 CLOSING_HEADING = "Keep control of your code."
 CLOSING_LINE = "Join the YOLO for Mac waitlist."
-META_TITLE = "YOLO · Auto mode, made safe"
-META_DESCRIPTION = "YOLO for Mac runs your coding agent in auto mode, safely. It blocks reads of recognized credential files, approves routine project work and pauses risky requests for you. Free, with a paid Pro version. Join the waitlist."
-OG_ALT = "YOLO. Auto mode, made safe. In an agent's session, reads of a private SSH key, an .env file and cloud credentials are blocked, the tests and a commit are approved, and a force push waits for you."
+META_TITLE = "YOLO · More control in auto mode"
+META_DESCRIPTION = "YOLO for Mac gives you more control over supported coding agents in auto mode. It blocks reads of recognized credential files, approves routine project work and pauses risky requests for you. Free, with a paid Pro version. Join the waitlist."
+OG_ALT = "YOLO. More control in auto mode. In an agent's session, reads of a private SSH key, an .env file and cloud credentials are blocked, the tests and a commit are approved, and a force push waits for you."
 
 # ---- the remove-me page
 LEAVE_TITLE = "Leave the YOLO waitlist"
