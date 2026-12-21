@@ -35,6 +35,11 @@
     var MSG = { invalid: text("check-email"), rate: text("slow-down"), failed: text("try-again") };
 
     function done(form, email) {
+      // Count the signup in Google Analytics, but only when it is running: the cookie notice
+      // (site/consent.js) decides that. The address itself is never sent.
+      if (typeof window.gtag === "function") {
+        try { window.gtag("event", "sign_up", { method: "yolo_waitlist" }); } catch (e) {}
+      }
       [].forEach.call(d.querySelectorAll("[data-email]"), function (el) {
         var b = d.createElement("b");
         b.textContent = email;
