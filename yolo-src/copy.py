@@ -8,7 +8,7 @@ REQUIREMENTS = "Apple silicon · macOS 14 or later"
 HERO_LINE = "Auto mode, made safe"
 # One plain line under it on what YOLO does, and the price model (the owner, 2026-12-22: free, with a
 # paid Pro version; no Pro price or opening date yet, so state neither).
-HERO_SUB = "It stops your AI coding agent from reaching your keys, SSH files and private code, and lets you cap what it spends."
+HERO_SUB = "It blocks your AI coding agent from reading recognized credential files, such as keys and SSH files, and lets you set a spending limit."
 PRICE_NOTE = "Free, with a paid Pro version"
 SUCCESS_HEADING = "You’re on the list."
 SUCCESS_BODY = "We’ll send one email to <span data-email>your address</span> when YOLO opens up."
