@@ -1077,6 +1077,10 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   .takeback__row { padding-block: 18px; }
 }
 @media (max-width: 560px) { .hero__line { margin-top: 10px; font-size: 1.3rem; } .hero__sub { font-size: 1rem; } }
+/* A phone held sideways (a short window) or a tablet held upright, where the session scene is stacked and
+   runs past one screen: like a phone held upright, the page scrolls freely, so a section taller than the
+   screen is never held at a snap stop. */
+@media (max-height: 499px), (max-width: 859px) { html { scroll-snap-type: none; } }
 
 /* The closing screens: one set of rules every agent follows, then the agents YOLO works with
    (their logos come from part-agents.html). */

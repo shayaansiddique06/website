@@ -99,8 +99,10 @@
       var fitStage = function () {
         stageEl.style.zoom = "";
         // On a phone the scene is drawn tall and narrow; scaled to one screen its words would be too small
-        // to read, so there the section is allowed to run past one screen.
-        if (window.innerWidth < 600) return;
+        // to read, so there the section is allowed to run past one screen. The same wherever the scene is
+        // stacked (below 860 wide, tablets held upright) and on a phone held sideways (a short window):
+        // scaling to the height would shrink the words below reading size.
+        if (window.innerWidth < 860 || window.innerHeight < 500) return;
         var pad = window.getComputedStyle(sessionEl), wrap = sessionEl.firstElementChild;
         // Everything on the screen but the scene: the padding, the steps and the space between them.
         var rest = parseFloat(pad.paddingTop) + parseFloat(pad.paddingBottom) + wrap.offsetHeight - stageEl.offsetHeight;
