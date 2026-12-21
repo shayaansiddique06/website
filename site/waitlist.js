@@ -103,6 +103,7 @@
         clear();
         // Addresses pasted from chat apps can carry characters nobody can see.
         var email = input.value.replace(/^[\s\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]+|[\s\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]+$/g, "");
+        if (!email) { fail("Enter your email address to join the waitlist.", true); return; }
         if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { fail(MSG.invalid, true); return; }
         var domain = email.slice(email.lastIndexOf("@") + 1);
         var suggestedDomain = domain.replace(/\.(?:con|cmo|ocm)$/i, ".com");
