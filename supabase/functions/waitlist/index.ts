@@ -755,6 +755,21 @@ Deno.serve(async (req: Request): Promise<Response> => {
     // is cut short, the scheduler sends them on its next run. An address that was already on the
     // list gets nothing new, and the caller is told exactly the same thing either way.
     if (out.status === "joined" && out.signup) {
+      // Where this person's first visit came from, as their browser noted it, and the page they
+      // joined on. Stored after the answer, like the emails; if it fails, the signup is unaffected.
+      const seen = Number(body.first_seen_ms);
+      inBackground(rpc("waitlist_first_visit", {
+        p_id: out.signup.id,
+        p_meta: {
+          first_utm_source: note(body.first_utm_source, 80),
+          first_utm_medium: note(body.first_utm_medium, 80),
+          first_utm_campaign: note(body.first_utm_campaign, 120),
+          first_ref_host: note(body.first_ref_host, 120),
+          first_landing_page: note(body.first_landing_page, 200),
+          first_seen_ms: Number.isFinite(seen) ? Math.round(seen) : null,
+          signup_page: note(body.signup_page, 200),
+        },
+      }));
       inBackground(deliver(rt, out.send ? [out.signup] : [], out.alert ?? null));
       console.log(JSON.stringify({ event: "joined", id: out.signup.id }));
     }

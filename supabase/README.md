@@ -15,6 +15,11 @@ one Supabase Edge Function and four SQL files. Nothing here is served by the web
    owner, both through Resend. Anything that could not be sent is retried by a job that runs
    every ten minutes.
 
+The page also sends where the visitor's first visit came from (a link's campaign tags, the linking
+site, the first page seen, noted in the browser by `site/consent.js`) and the page they joined on.
+Right after a new signup is stored, the function writes these once with `public.waitlist_first_visit`
+into the `first_*` and `signup_page` columns (migration `20261221170000_waitlist_first_visit.sql`).
+
 Every confirmation carries a "Remove this address" link. Following it deletes the row. The
 Unsubscribe button that mail apps show next to the sender does the same, in one step.
 

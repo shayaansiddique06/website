@@ -93,11 +93,14 @@
     var introLog = d.querySelector(".intro__log");
     if (introLog && root.classList.contains("intro-on")) runIntro(introLog); else endIntro(true);
     // Screen two holds the session scene and its four steps on one screen: the scene is scaled (CSS
-    // zoom, which shrinks its box too) to the height the window leaves it, never below 45%.
+    // zoom, which shrinks its box too) to the height the window leaves it, never below 85%: smaller, its
+    // smallest words drop under reading size (a tablet held sideways would reach 64%). Where 85% still runs
+    // past one screen, the page stops snapping (class stage-tall), so the taller section scrolls freely.
     var stageEl = d.querySelector(".stage"), stepsEl = d.querySelector(".demo__steps"), sessionEl = d.querySelector(".session");
     if (stageEl && stepsEl && sessionEl && "zoom" in stageEl.style) {
       var fitStage = function () {
         stageEl.style.zoom = "";
+        root.classList.remove("stage-tall");
         // On a phone the scene is drawn tall and narrow; scaled to one screen its words would be too small
         // to read, so there the section is allowed to run past one screen. The same wherever the scene is
         // stacked (below 860 wide, tablets held upright) and on a phone held sideways (a short window):
@@ -106,7 +109,8 @@
         var pad = window.getComputedStyle(sessionEl), wrap = sessionEl.firstElementChild;
         // Everything on the screen but the scene: the padding, the steps and the space between them.
         var rest = parseFloat(pad.paddingTop) + parseFloat(pad.paddingBottom) + wrap.offsetHeight - stageEl.offsetHeight;
-        var fit = Math.max(.45, Math.min(1, (window.innerHeight - rest - 2) / stageEl.offsetHeight));
+        var fit = Math.min(1, (window.innerHeight - rest - 2) / stageEl.offsetHeight);
+        if (fit < .85) { fit = .85; root.classList.add("stage-tall"); }
         if (fit < .995) stageEl.style.zoom = String(fit);
       };
       fitStage();
