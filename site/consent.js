@@ -11,6 +11,8 @@
   var globalPrivacy = navigator.globalPrivacyControl === true ||
     (ployPage ? script.dataset.gpc === "1" : region && region.gpc === true);
   var googleOn = false;
+  // Automated browser checks are not visitors. Add ?mr_debug=1 to test Google measurement.
+  var automated = navigator.webdriver === true && !/[?&]mr_debug=1(?:&|$)/.test(location.search);
   var KEY = "mr-consent", COOKIE = "mr-privacy";
   var activeChoice;
 
@@ -71,7 +73,7 @@
       if (googleOn) location.reload();
       return;
     }
-    if (googleOn) return;
+    if (googleOn || automated) return;
     googleOn = true;
     window.gtag("consent", "update", googleConsent(true));
     window.gtag("js", new Date());
