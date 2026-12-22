@@ -28,7 +28,6 @@ STEPS = [
 SPENDING_TITLE = "Stop your agent from overspending"
 SCANNER_TITLE = "Spot hidden instructions in a skill"
 UNDO_TITLE = "Reverse file edits"
-RULES_TITLE = "Your rules for supported agents"
 CLOSING_HEADING = "Keep control of your code."
 CLOSING_LINE = "Join the YOLO for Mac waitlist."
 META_TITLE = "YOLO · More control in auto mode"
