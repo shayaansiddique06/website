@@ -12,7 +12,7 @@
     (ployPage ? script.dataset.gpc === "1" : region && region.gpc === true);
   var googleOn = false;
   var KEY = "mr-consent", COOKIE = "mr-privacy";
-  var trigger, activeChoice;
+  var activeChoice;
 
   function read() {
     try {
@@ -136,85 +136,34 @@
     firstVisit(activeChoice);
     applyChoice(activeChoice);
   }
-  function closePanel() {
-    document.getElementById("mr-consent")?.remove();
-    if (trigger) { trigger.focus(); trigger = undefined; }
-  }
-  function choose(v) {
-    save(v);
-    update(v);
-    document.getElementById("mr-privacy-notice")?.remove();
-    closePanel();
-  }
-  function styles() {
-    if (document.getElementById("mr-consent-style")) return;
-    var st = document.createElement("style");
-    st.id = "mr-consent-style";
-    st.textContent =
-      "#mr-privacy-notice{box-sizing:border-box;padding:5px 16px;font:13px/1.45 system-ui,sans-serif;text-align:center;background:Canvas;color:CanvasText;border-bottom:1px solid rgba(128,128,128,.35)}" +
-      "#mr-consent{box-sizing:border-box;position:fixed;left:16px;bottom:16px;z-index:2147483000;max-width:min(25rem,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;" +
-      "display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;background:Canvas;color:CanvasText;border:1px solid currentColor;" +
-      "font:14px/1.45 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.12)}" +
-      "#mr-consent p{margin:0;flex:1 1 100%}#mr-consent a,#mr-privacy-notice a{color:inherit;text-decoration:underline;text-underline-offset:2px}" +
-      "#mr-consent button{min-height:40px;font:inherit;padding:4px 9px;background:transparent;color:inherit;border:1px solid currentColor;cursor:pointer}" +
-      "#mr-consent button:hover,#mr-consent button:focus-visible{background:CanvasText;color:Canvas}" +
-      "@media (max-width:480px){#mr-consent{left:12px;right:12px;bottom:12px;max-width:none}}";
-    document.head.appendChild(st);
-  }
-  function showNotice() {
-    styles();
-    var b = document.createElement("div");
-    b.id = "mr-privacy-notice";
-    b.setAttribute("role", "region");
-    b.setAttribute("aria-label", "Privacy notice");
-    b.innerHTML = (globalPrivacy ? "Your browser opted out of advertising." : "Google Analytics and Google Ads are on.") +
-      ' <a href="/privacy/#cookies" data-cookie-choice>Your privacy choices</a>';
-    var main = document.querySelector("main");
-    if (main && main.parentNode === document.body) main.before(b);
-    else document.body.prepend(b);
-  }
-  function showPanel() {
-    if (document.getElementById("mr-consent")) return;
-    styles();
-    var b = document.createElement("div");
-    b.id = "mr-consent";
-    b.setAttribute("role", "region");
-    b.setAttribute("aria-label", "Your privacy choices");
-    var status = activeChoice === "all" ? "Analytics and advertising are on."
-      : activeChoice === "granted" ? "Advertising is off. Site analytics are on where available."
-      : "Optional analytics and advertising are off.";
-    b.innerHTML = globalPrivacy
-      ? '<p>Your browser has opted out of advertising. We keep the linked Google tags off and do not use Ploy to identify your visit. <a href="/privacy/#cookies">Privacy policy</a></p><button type="button" data-close>Close</button>'
-      : '<p>' + (optIn && !read() ? 'May we use site analytics and Google tracking for analytics and advertising?' : status) +
-        ' <a href="/privacy/#cookies">Privacy policy</a></p>' +
-        '<button type="button" data-v="all">Accept all</button>' +
-        '<button type="button" data-v="granted">' + (optIn ? "Site analytics only" : "Opt out of ads") + '</button>' +
-        '<button type="button" data-v="denied">' + (optIn && !read() ? "Decline" : "Turn off both") + '</button>' +
-        (trigger ? '<button type="button" data-close>Close</button>' : '');
-    b.addEventListener("click", function (e) {
-      var v = e.target.getAttribute("data-v");
-      if (v) choose(v);
-      else if (e.target.hasAttribute("data-close")) closePanel();
+  /* No banner or pop-up on any page (the owner, 2026-12-21). Where the law asks for a yes first,
+     tracking simply stays off. The one on/off control is on the privacy page. */
+  function privacyControl() {
+    var box = document.getElementById("mr-privacy-control");
+    if (!box) return;
+    var on = activeChoice === "all";
+    var text = document.createElement("span");
+    text.textContent = globalPrivacy
+      ? "Your browser sends Global Privacy Control, so analytics and advertising are off."
+      : on ? "Analytics and advertising are on in this browser."
+      : activeChoice === "granted" ? "Advertising is off in this browser. Site analytics are on."
+      : "Analytics and advertising are off in this browser.";
+    box.replaceChildren(text);
+    if (globalPrivacy) return;
+    (on ? ["Turn off"] : activeChoice === "granted" ? ["Turn off analytics", "Turn on both"] : ["Turn on"]).forEach(function (label) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.addEventListener("click", function () {
+        var v = label.indexOf("Turn off") === 0 ? "denied" : "all";
+        save(v);
+        update(v);
+        privacyControl();
+        box.querySelector("button")?.focus();
+      });
+      box.append(" ", button);
     });
-    b.addEventListener("keydown", function (e) { if (e.key === "Escape" && trigger) closePanel(); });
-    document.body.appendChild(b);
   }
-  function privacyControls() {
-    document.querySelectorAll("[data-cookie-choice]").forEach(function (link) {
-      link.textContent = "Your privacy choices";
-    });
-    if (globalPrivacy || (!optIn && !read())) showNotice();
-    else if (optIn && !read()) showPanel();
-    if (location.pathname === "/privacy/" && location.hash === "#choices") showPanel();
-  }
-  document.addEventListener("click", function (event) {
-    var link = event.target.closest?.("[data-cookie-choice]");
-    if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    trigger = link;
-    showPanel();
-    document.querySelector("#mr-consent button")?.focus();
-  });
   window.addEventListener("pageshow", function (event) {
     if (event.persisted && effective(read()) !== activeChoice) location.reload();
   });
@@ -222,6 +171,6 @@
     if (event.key === KEY && effective(read()) !== activeChoice) location.reload();
   });
   update(read());
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", privacyControls);
-  else privacyControls();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", privacyControl);
+  else privacyControl();
 })();

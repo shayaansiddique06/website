@@ -30,6 +30,12 @@ export const config = {
     "/about/:path*",
     "/financial-services/:path*",
     "/provable-guardrails/:path*",
+    "/research",
+    "/research/",
+    "/research/index.html",
+    "/lab",
+    "/lab/",
+    "/lab/index.html",
   ],
 };
 
@@ -121,7 +127,7 @@ function visitorIp(request) {
 }
 
 function installSharedPrivacy(html, privacy) {
-  const script = `<script src="/site/consent.js?v=regional-1" data-ploy-page data-opt-in="${Number(privacy.optIn)}" data-gpc="${Number(privacy.gpc)}"></script>`;
+  const script = `<script src="/site/consent.js?v=quiet-1" data-ploy-page data-opt-in="${Number(privacy.optIn)}" data-gpc="${Number(privacy.gpc)}"></script>`;
   let replaced = false;
   const page = html.replace(/<script\b[^>]*\bdata-mr-(?:google-tag|consent)(?:="")?(?=\s|>)[^>]*>[\s\S]*?<\/script>/gi, () => {
     if (replaced) return "";
@@ -133,6 +139,10 @@ function installSharedPrivacy(html, privacy) {
 
 const YOLO_ALIASES = new Set(["/yolo", "/yolo/index.html", "/software/yolo", "/software/yolo/", "/software/yolo/index.html"]);
 
+// Folded into other pages: the papers are on the homepage, the lab is part of About.
+const MOVED_PAGES = /^\/(research|lab)(?:\/(?:index\.html)?)?$/;
+const MOVED_TO = { research: "/", lab: "/about" };
+
 function canonicalPage(path) {
   if (YOLO_ALIASES.has(path)) return "/yolo/";
   if (PLOY_PAGES.test(path)) return path.slice(0, -1);
@@ -142,6 +152,11 @@ function canonicalPage(path) {
 export default async function middleware(request) {
   const url = new URL(request.url);
   const isRead = request.method === "GET" || request.method === "HEAD";
+  const moved = isRead && url.pathname.match(MOVED_PAGES);
+  if (moved) {
+    const hash = moved[1] === "research" ? "#research" : "";
+    return new Response(null, { status: 301, headers: { Location: MOVED_TO[moved[1]] + url.search + hash } });
+  }
   const canonical = isRead && canonicalPage(url.pathname);
   if (canonical) {
     return new Response(null, { status: 301, headers: { Location: canonical + url.search } });

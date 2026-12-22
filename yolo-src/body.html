@@ -3,20 +3,11 @@
   <header class="nav">
     <div class="wrap">
       <a class="nav__brand" href="/">Millennium Research</a>
-      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="yolo-site-menu">
-        <svg class="nav__open-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
-        <svg class="nav__close-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m5 5 14 14M19 5 5 19"/></svg>
-        <span class="nav__menu-label">Menu</span>
-        <span class="nav__close-label">Close</span>
-      </button>
-      <nav class="nav__links" id="yolo-site-menu" aria-label="Main">
+      <nav class="nav__links" aria-label="Main">
         <a href="/yolo/" aria-current="page">YOLO</a>
-        <a href="/guides">Guides</a>
-        <a href="/research/">Research</a>
+        <a href="/enterprise">Enterprise</a>
         <a href="/careers/">Careers</a>
         <a href="/fellowship/">Fellowship</a>
-        <a href="/enterprise">Enterprise</a>
-        <a href="/about">About</a>
         <a href="/contact">Contact</a>
       </nav>
     </div>
@@ -49,11 +40,10 @@
             </svg>
           </h1>
           <p class="hero__line">{{HERO_LINE}}</p>
-          <p class="hero__sub">{{HERO_SUB}}</p>
 
           <div class="hero__cta">
 {{SIGNUP}}
-            <p class="facts">{{PRICE_NOTE}} · {{REQUIREMENTS}} · <a class="ulink" href="/privacy/">Privacy</a></p>
+            <p class="facts">{{PRICE_NOTE}} · {{REQUIREMENTS}}</p>
           </div>
         </div>
       </div>
@@ -61,6 +51,7 @@
 
     <section class="session snap" aria-label="YOLO in a session">
       <div class="wrap">
+        <p class="session__lead">{{SESSION_LEAD}}</p>
         <div class="demo" role="group" aria-label="What YOLO does, as an illustration">
 
           <div class="stage" role="img" aria-label="{{STAGE_LABEL}}">
@@ -272,12 +263,8 @@
   <footer class="footer">
     <div class="wrap">
       <div class="footer__row">
-        <span>YOLO for Mac</span>
-        <a class="link" href="https://www.millenniumresearch.ai/" target="_blank" rel="noopener">Millennium Research <svg aria-hidden="true"><use href="#i-out"/></svg><span class="vh"> (opens in a new tab)</span></a>
-      </div>
-      <div class="footer__row">
         <span>&copy; 2026 Millennium Research</span>
-        <nav class="footer__legal" aria-label="Footer"><a class="link" href="/guides">Guides</a><a class="link" href="/privacy/">Privacy</a><a class="link" href="/terms/">Terms</a><a class="link" href="/privacy/#cookies" data-cookie-choice>Your privacy choices</a></nav>
+        <nav class="footer__legal" aria-label="Footer"><a class="link" href="/about">About</a><a class="link" href="/guides">Guides</a><a class="link" href="/provable-guardrails">Provable guardrails</a><a class="link" href="/financial-services">Financial services</a><a class="link" href="/privacy/">Privacy</a><a class="link" href="/terms/">Terms</a></nav>
       </div>
     </div>
   </footer>

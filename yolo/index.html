@@ -6,7 +6,7 @@
   <!-- The policy below names the page's own script by its hash. If you edit that script, put its new
        sha256 here, or the browser will skip it; the form still works without it, as a plain form post.
        It also allows the site's privacy controls and the Google tags when the regional rules and visitor's choices allow them. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ka6KOIodeigkK425FgMLQcrwWX2JX6lR2dPqYjYQEXE=' 'self' https://www.googletagmanager.com https://googleads.g.doubleclick.net/pagead/viewthroughconversion/18648666610/; style-src 'unsafe-inline'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com https://*.googlesyndication.com https://*.googleadservices.com https://*.doubleclick.net https://www.google.com https://pagead2.google.com; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.googlesyndication.com https://*.googleadservices.com https://*.doubleclick.net https://www.google.com https://pagead2.google.com; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oQEteEuoLBabrIkTDk6UQTeLNdkfAmCz9g1s3oJBHYY=' 'self' https://www.googletagmanager.com https://googleads.g.doubleclick.net/pagead/viewthroughconversion/18648666610/; style-src 'unsafe-inline'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com https://*.googlesyndication.com https://*.googleadservices.com https://*.doubleclick.net https://www.google.com https://pagead2.google.com; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.googlesyndication.com https://*.googleadservices.com https://*.doubleclick.net https://www.google.com https://pagead2.google.com; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#000000">
   <title>YOLO for Mac: auto mode for coding agents, made safe</title>
@@ -253,42 +253,6 @@
   });
 })();
 
-
-(function () {
-  function initMenu() {
-    var nav = document.querySelector('.nav');
-    if (!nav) return;
-    var toggle = nav.querySelector('.nav__toggle');
-    var links = nav.querySelector('.nav__links');
-    if (!toggle || !links) return;
-    function setOpen(open, restoreFocus) {
-      nav.toggleAttribute('data-menu-open', open);
-      toggle.setAttribute('aria-expanded', String(open));
-      if (restoreFocus) toggle.focus();
-    }
-    nav.setAttribute('data-menu-ready', '');
-    toggle.addEventListener('click', function () { setOpen(toggle.getAttribute('aria-expanded') !== 'true'); });
-    nav.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && nav.hasAttribute('data-menu-open')) {
-        event.preventDefault();
-        setOpen(false, true);
-      } else if (event.key === 'ArrowDown' && event.target === toggle) {
-        event.preventDefault();
-        setOpen(true);
-        links.querySelector('a').focus();
-      }
-    });
-    document.addEventListener('click', function (event) {
-      if (nav.hasAttribute('data-menu-open') && (!nav.contains(event.target) || links.contains(event.target))) setOpen(false);
-    });
-    window.addEventListener('resize', function () {
-      if (nav.hasAttribute('data-menu-open') && !toggle.getClientRects().length) setOpen(false);
-    });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initMenu);
-  else initMenu();
-})();
-
 (function () {
   if (!window.fetch || !window.URLSearchParams || !document.documentElement.classList) return;
   var d = document, root = d.documentElement;
@@ -475,7 +439,7 @@
   });
 })();</script>
   <script src="/site/privacy-region.js" defer></script>
-  <script src="/site/consent.js?v=regional-1" defer></script>
+  <script src="/site/consent.js?v=quiet-1" defer></script>
   <style>
 @font-face { font-family: "IBM Plex Sans"; src: url("/yolo/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
 @font-face { font-family: "IBM Plex Sans"; src: url("/yolo/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); font-style: normal; font-weight: 500; font-display: swap; }
@@ -607,26 +571,11 @@ button, input, textarea { font: inherit; color: inherit; }
 .nav__links { display: flex; align-items: center; gap: clamp(14px, 1.7vw, 28px); font-size: 1.0625rem; }
 .nav__links a { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
 .nav__brand:hover, .nav__links a:hover, .nav__links a[aria-current="page"] { text-decoration: underline; text-underline-offset: 5px; }
-.nav__toggle { display: none; }
-.nav__close-icon, .nav__close-label,
-.nav__toggle[aria-expanded="true"] .nav__open-icon, .nav__toggle[aria-expanded="true"] .nav__menu-label { display: none; }
-.nav__toggle[aria-expanded="true"] .nav__close-icon, .nav__toggle[aria-expanded="true"] .nav__close-label { display: block; }
-@media (max-width: 63.999rem), (max-height: 30rem) and (orientation: landscape) {
-  .nav .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(calc(var(--nav) - 1px), auto); gap: 0 12px; }
-  .nav__links { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; border-top: 1px solid var(--line-2); padding: 4px 0; }
-  .nav__links a { width: 100%; min-height: 44px; }
-  .nav[data-menu-ready] .nav__toggle {
-    display: inline-flex; align-items: center; justify-content: flex-end; gap: 7px;
-    min-height: 44px; min-width: 70px; padding: 0; border: 0; background: none; cursor: pointer;
-  }
-  .nav__toggle svg { width: 20px; height: 20px; }
-  .nav[data-menu-ready]:not([data-menu-open]) .nav__links { display: none; }
-}
-@media (min-width: 36rem) and (max-width: 63.999rem), (min-width: 36rem) and (max-height: 30rem) and (orientation: landscape) {
-  .nav__links { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-@media (min-width: 47.5rem) and (max-height: 30rem) and (orientation: landscape) {
-  .nav__links { grid-template-columns: repeat(8, auto); justify-content: space-between; }
+/* Phones: the name, then the same five links as every other page, on one row. */
+@media (max-width: 36rem) {
+  :root { --nav: 104px; }
+  .nav .wrap { flex-direction: column; align-items: stretch; justify-content: center; gap: 0; padding-top: 10px; }
+  .nav__links { justify-content: space-between; gap: 0 6px; font-size: .97rem; }
 }
 .link {
   background: linear-gradient(currentColor, currentColor) 0 calc(100% - 5px) / 0 1px no-repeat;
@@ -708,6 +657,7 @@ button, input, textarea { font: inherit; color: inherit; }
   @keyframes permission-in { from { opacity: .45; transform: translateY(3px); } }
 }
 .session { padding: clamp(52px, 7vw, 100px) 0 var(--section); }
+.session__lead { max-width: 54rem; margin: 0 auto clamp(20px, 3.4vh, 40px); color: var(--ink-2); font-size: clamp(1.0625rem, 2.2vh, 1.3rem); line-height: 1.45; text-align: center; text-wrap: balance; }
 .section-title { font-size: clamp(2rem, 4.6vw, 4rem); line-height: 1.05; letter-spacing: -.05em; }
 /* ---------- the signup ---------- */
 .hero__intro, .signup { min-width: 0; max-width: 520px; }
@@ -727,8 +677,6 @@ button, input, textarea { font: inherit; color: inherit; }
 /* The line under the name: what YOLO is, in the page's sans, quieter than the name and well clear of it.
    The wordmark above leaves 80 pixels more of the first screen for it. */
 .hero__line { margin-top: clamp(8px, 1.6vh, 20px); color: var(--ink-2); font-size: clamp(1.25rem, 3vh, 2.1rem); font-weight: 400; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
-/* One plain sentence under that line: what YOLO does. Quieter again, and kept to a readable width. */
-.hero__sub { max-width: 34rem; margin: clamp(6px, 1.2vh, 14px) auto 0; color: var(--ink-3); font-size: clamp(1rem, 1.9vh, 1.15rem); line-height: 1.45; text-wrap: balance; }
 .wordmark svg { transform: translate(5.3%, -2.7%); }
 .hero__cta { width: min(100%, 32rem); margin-top: clamp(28px, 5vh, 56px); }
 .hero .signup { max-width: none; }
@@ -1210,7 +1158,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 
 /* ---------- phone ---------- */
 @media (max-width: 719px) {
-  :root { --gutter: 20px; --section: var(--s9); --nav: 64px; }
+  :root { --gutter: 20px; --section: var(--s9); }
   body { font-size: 1rem; }
   .hero { padding-top: var(--s2); }
   .value { margin-top: var(--s5); font-size: 1.1875rem; }
@@ -1618,7 +1566,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   .takeback__head { margin-bottom: 16px; }
   .takeback__row { padding-block: 18px; }
 }
-@media (max-width: 560px) { .hero__line { margin-top: 10px; font-size: 1.3rem; } .hero__sub { font-size: 1rem; } }
+@media (max-width: 560px) { .hero__line { margin-top: 10px; font-size: 1.3rem; } }
 /* A phone held sideways (a short window) or a tablet held upright, where the session scene is stacked and
    runs past one screen: like a phone held upright, the page scrolls freely, so a section taller than the
    screen is never held at a snap stop. */
@@ -1746,7 +1694,6 @@ html.stage-tall { scroll-snap-type: none; }
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
-      <symbol id="i-out" viewBox="0 0 10 10"><path d="M2 8 8 2M3.5 2H8v4.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="i-check" viewBox="0 0 10 10"><path d="M2 5.3 4.2 7.5 8.2 2.8" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="i-pause" viewBox="0 0 10 10"><path d="M3 1.5v7M7 1.5v7" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></symbol>
       <symbol id="i-next" viewBox="0 0 14 14"><path d="M2.5 7h8.5M7.5 3.5 11 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -1760,20 +1707,11 @@ html.stage-tall { scroll-snap-type: none; }
   <header class="nav">
     <div class="wrap">
       <a class="nav__brand" href="/">Millennium Research</a>
-      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="yolo-site-menu">
-        <svg class="nav__open-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
-        <svg class="nav__close-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m5 5 14 14M19 5 5 19"/></svg>
-        <span class="nav__menu-label">Menu</span>
-        <span class="nav__close-label">Close</span>
-      </button>
-      <nav class="nav__links" id="yolo-site-menu" aria-label="Main">
+      <nav class="nav__links" aria-label="Main">
         <a href="/yolo/" aria-current="page">YOLO</a>
-        <a href="/guides">Guides</a>
-        <a href="/research/">Research</a>
+        <a href="/enterprise">Enterprise</a>
         <a href="/careers/">Careers</a>
         <a href="/fellowship/">Fellowship</a>
-        <a href="/enterprise">Enterprise</a>
-        <a href="/about">About</a>
         <a href="/contact">Contact</a>
       </nav>
     </div>
@@ -1806,7 +1744,6 @@ html.stage-tall { scroll-snap-type: none; }
             </svg>
           </h1>
           <p class="hero__line">More control in auto mode</p>
-          <p class="hero__sub">With protection on, YOLO blocks recognized credential files, such as keys and SSH files, in supported sessions. You can set a limit based on reported usage.</p>
 
           <div class="hero__cta">
             <div class="signup" id="join" data-signup>
@@ -1828,10 +1765,10 @@ html.stage-tall { scroll-snap-type: none; }
                   <button class="btn" type="submit" data-busy="Joining…">Join the waitlist</button>
                 </div>
                 <div class="hp" aria-hidden="true"><label>Leave this empty <textarea name="comment" tabindex="-1" autocomplete="off" rows="1"></textarea></label></div>
-                <p class="join__err" id="err-1" role="alert" hidden></p><p class="facts">By joining you agree to be emailed about YOLO. <a class="ulink" href="/privacy/">Privacy</a></p>
+                <p class="join__err" id="err-1" role="alert" hidden></p><p class="facts">By joining you agree to be emailed about YOLO.</p>
               </form>
             </div>
-            <p class="facts">Free, with a paid Pro version · Apple silicon · macOS 14 or later · <a class="ulink" href="/privacy/">Privacy</a></p>
+            <p class="facts">Free, with a paid Pro version · Apple silicon · macOS 14 or later</p>
           </div>
         </div>
       </div>
@@ -1839,6 +1776,7 @@ html.stage-tall { scroll-snap-type: none; }
 
     <section class="session snap" aria-label="YOLO in a session">
       <div class="wrap">
+        <p class="session__lead">With protection on, YOLO blocks recognized credential files, such as keys and SSH files, in supported sessions. You can set a limit based on reported usage.</p>
         <div class="demo" role="group" aria-label="What YOLO does, as an illustration">
 
           <div class="stage" role="img" aria-label="An illustration of one session while the developer is away. A coding agent asks to run npm test and YOLO approves it. The agent asks to read .env and YOLO blocks it. The task finishes, YOLO sends the result to a planning chat and brings the next prompt back to the same Claude chat. The agent then asks to force-push, and YOLO leaves that for the developer. Two hours later the developer is back: YOLO lists the two files the agent edited, each with an Undo button.">
@@ -2072,12 +2010,8 @@ html.stage-tall { scroll-snap-type: none; }
   <footer class="footer">
     <div class="wrap">
       <div class="footer__row">
-        <span>YOLO for Mac</span>
-        <a class="link" href="https://www.millenniumresearch.ai/" target="_blank" rel="noopener">Millennium Research <svg aria-hidden="true"><use href="#i-out"/></svg><span class="vh"> (opens in a new tab)</span></a>
-      </div>
-      <div class="footer__row">
         <span>&copy; 2026 Millennium Research</span>
-        <nav class="footer__legal" aria-label="Footer"><a class="link" href="/guides">Guides</a><a class="link" href="/privacy/">Privacy</a><a class="link" href="/terms/">Terms</a><a class="link" href="/privacy/#cookies" data-cookie-choice>Your privacy choices</a></nav>
+        <nav class="footer__legal" aria-label="Footer"><a class="link" href="/about">About</a><a class="link" href="/guides">Guides</a><a class="link" href="/provable-guardrails">Provable guardrails</a><a class="link" href="/financial-services">Financial services</a><a class="link" href="/privacy/">Privacy</a><a class="link" href="/terms/">Terms</a></nav>
       </div>
     </div>
   </footer>
