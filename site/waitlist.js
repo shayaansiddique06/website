@@ -16,16 +16,14 @@
     } catch (e) { return ""; }
   }
   // Where this browser's first visit came from, as the cookie script noted it (site/consent.js,
-  // "mr-first"). If it noted nothing (blocked, or storage off), this page stands in as the first.
+  // "mr-first"). It notes nothing where analytics is off, and then nothing about it is sent.
   function firstVisit() {
     var o = null;
     ["localStorage", "sessionStorage"].some(function (name) {
       try { o = JSON.parse(window[name].getItem("mr-first")); } catch (e) { o = null; }
       return o && typeof o.l === "string";
     });
-    if (!o || typeof o.l !== "string") {
-      o = { s: meta.utm_source, m: meta.utm_medium, c: meta.utm_campaign, r: meta.ref_host, l: location.pathname, t: Date.now() };
-    }
+    if (!o || typeof o.l !== "string") o = {};
     var str = function (v, n) { return typeof v === "string" ? clip(v, n) : ""; };
     return {
       first_utm_source: str(o.s, 80),

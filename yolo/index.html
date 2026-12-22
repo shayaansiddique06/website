@@ -6,7 +6,7 @@
   <!-- The policy below names the page's own script by its hash. If you edit that script, put its new
        sha256 here, or the browser will skip it; the form still works without it, as a plain form post.
        It also allows the site's privacy controls and the Google tags when the regional rules and visitor's choices allow them. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oQEteEuoLBabrIkTDk6UQTeLNdkfAmCz9g1s3oJBHYY=' 'self' https://www.googletagmanager.com https://googleads.g.doubleclick.net/pagead/viewthroughconversion/18648666610/; style-src 'unsafe-inline'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com https://*.googlesyndication.com https://*.googleadservices.com https://*.doubleclick.net https://www.google.com https://pagead2.google.com; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.googlesyndication.com https://*.googleadservices.com https://*.doubleclick.net https://www.google.com https://pagead2.google.com; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7yCy2S/pGO0rfbqZafUtV4PQuu4qOncqaK3St/xTDEU=' 'self' https://www.googletagmanager.com https://googleads.g.doubleclick.net/pagead/viewthroughconversion/18648666610/; style-src 'unsafe-inline'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com https://*.googlesyndication.com https://*.googleadservices.com https://*.doubleclick.net https://www.google.com https://pagead2.google.com; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.googlesyndication.com https://*.googleadservices.com https://*.doubleclick.net https://www.google.com https://pagead2.google.com; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#000000">
   <title>YOLO for Mac: auto mode for coding agents, made safe</title>
@@ -271,16 +271,14 @@
     } catch (e) { return ""; }
   }
   // Where this browser's first visit came from, as the cookie script noted it (site/consent.js,
-  // "mr-first"). If it noted nothing (blocked, or storage off), this page stands in as the first.
+  // "mr-first"). It notes nothing where analytics is off, and then nothing about it is sent.
   function firstVisit() {
     var o = null;
     ["localStorage", "sessionStorage"].some(function (name) {
       try { o = JSON.parse(window[name].getItem("mr-first")); } catch (e) { o = null; }
       return o && typeof o.l === "string";
     });
-    if (!o || typeof o.l !== "string") {
-      o = { s: meta.utm_source, m: meta.utm_medium, c: meta.utm_campaign, r: meta.ref_host, l: location.pathname, t: Date.now() };
-    }
+    if (!o || typeof o.l !== "string") o = {};
     var str = function (v, n) { return typeof v === "string" ? clip(v, n) : ""; };
     return {
       first_utm_source: str(o.s, 80),
