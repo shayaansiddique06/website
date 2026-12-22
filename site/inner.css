@@ -150,3 +150,8 @@
 
 /* The lab's standalone links: a taller tap area on phones and tablets (24px or more) without moving the text. */
 .lab-page .interior__prose p > a:only-child { padding-block: 3px; }
+
+/* The analytics and advertising switch on the privacy page. */
+.privacy-control { padding-block: 14px; border-block: 1px solid var(--rule); font-weight: 600; }
+.privacy-control button { min-height: 44px; margin-left: 10px; padding: 4px 14px; border: 1px solid currentColor; background: none; color: inherit; font: inherit; cursor: pointer; }
+.privacy-control button:hover, .privacy-control button:focus-visible { background: var(--ink); color: #fff; }

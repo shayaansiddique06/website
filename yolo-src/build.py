@@ -101,7 +101,7 @@ def signup(*, endpoint=ENDPOINT, preview=False, software=False):
         '{{ERROR_INVALID}}': c.ERROR_INVALID,
         '{{ERROR_RATE}}': c.ERROR_RATE,
         '{{ERROR_FAILED}}': c.ERROR_FAILED,
-        '{{FORM_NOTE}}': '<p class="facts">By joining you agree to be emailed about YOLO. <a class="ulink" href="/privacy/">Privacy</a></p>',
+        '{{FORM_NOTE}}': '<p class="facts">By joining you agree to be emailed about YOLO.</p>',
     }
     if preview:
         values.update({
@@ -149,14 +149,13 @@ def page(*, preview=False):
     closing_line=('            <p class="get__line rv" style="--i:4">%s</p>\n'%c.CLOSING_LINE) if c.CLOSING_LINE else ''
     rep={
       '{{HOOK}}':html.escape(c.PRODUCT_NAME),
-      '{{TAGLINE}}':html.escape(c.TAGLINE),'{{HERO_LINE}}':html.escape(c.HERO_LINE),'{{HERO_SUB}}':html.escape(c.HERO_SUB),'{{PRICE_NOTE}}':html.escape(c.PRICE_NOTE),'{{VALUE}}':html.escape(c.VALUE),'{{REQUIREMENTS}}':c.REQUIREMENTS,
+      '{{TAGLINE}}':html.escape(c.TAGLINE),'{{HERO_LINE}}':html.escape(c.HERO_LINE),'{{SESSION_LEAD}}':html.escape(c.SESSION_LEAD),'{{PRICE_NOTE}}':html.escape(c.PRICE_NOTE),'{{VALUE}}':html.escape(c.VALUE),'{{REQUIREMENTS}}':c.REQUIREMENTS,
       '{{SIGNUP}}':indent(signup(endpoint=endpoint, preview=preview), ' ' * 12),
       '{{STAGE_LABEL}}':html.escape(c.STAGE_LABEL,quote=True),'{{DEMO_OVERVIEW}}':c.DEMO_OVERVIEW,
       '{{MB}}':mb,'{{STEPS}}':steps(),'{{AGENTS}}':R('part-agents.html').strip(),
       '{{SPENDING_TITLE}}':c.SPENDING_TITLE,
       '{{SCANNER_TITLE}}':c.SCANNER_TITLE,
       '{{UNDO_TITLE}}':c.UNDO_TITLE,
-      '{{RULES_TITLE}}':c.RULES_TITLE,
       '{{CLOSING_HEADING}}':words(c.CLOSING_HEADING),'{{CLOSING_PLAIN}}':html.escape(c.CLOSING_HEADING,quote=True),
       '{{CLOSING_LINE}}':closing_line,
       '{{MARK}}':MARK,'{{MARK_L}}':MARK_L,'{{MARK_R}}':MARK_R,

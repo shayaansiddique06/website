@@ -120,26 +120,11 @@ button, input, textarea { font: inherit; color: inherit; }
 .nav__links { display: flex; align-items: center; gap: clamp(14px, 1.7vw, 28px); font-size: 1.0625rem; }
 .nav__links a { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; }
 .nav__brand:hover, .nav__links a:hover, .nav__links a[aria-current="page"] { text-decoration: underline; text-underline-offset: 5px; }
-.nav__toggle { display: none; }
-.nav__close-icon, .nav__close-label,
-.nav__toggle[aria-expanded="true"] .nav__open-icon, .nav__toggle[aria-expanded="true"] .nav__menu-label { display: none; }
-.nav__toggle[aria-expanded="true"] .nav__close-icon, .nav__toggle[aria-expanded="true"] .nav__close-label { display: block; }
-@media (max-width: 63.999rem), (max-height: 30rem) and (orientation: landscape) {
-  .nav .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: minmax(calc(var(--nav) - 1px), auto); gap: 0 12px; }
-  .nav__links { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; border-top: 1px solid var(--line-2); padding: 4px 0; }
-  .nav__links a { width: 100%; min-height: 44px; }
-  .nav[data-menu-ready] .nav__toggle {
-    display: inline-flex; align-items: center; justify-content: flex-end; gap: 7px;
-    min-height: 44px; min-width: 70px; padding: 0; border: 0; background: none; cursor: pointer;
-  }
-  .nav__toggle svg { width: 20px; height: 20px; }
-  .nav[data-menu-ready]:not([data-menu-open]) .nav__links { display: none; }
-}
-@media (min-width: 36rem) and (max-width: 63.999rem), (min-width: 36rem) and (max-height: 30rem) and (orientation: landscape) {
-  .nav__links { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
-@media (min-width: 47.5rem) and (max-height: 30rem) and (orientation: landscape) {
-  .nav__links { grid-template-columns: repeat(8, auto); justify-content: space-between; }
+/* Phones: the name, then the same five links as every other page, on one row. */
+@media (max-width: 36rem) {
+  :root { --nav: 104px; }
+  .nav .wrap { flex-direction: column; align-items: stretch; justify-content: center; gap: 0; padding-top: 10px; }
+  .nav__links { justify-content: space-between; gap: 0 6px; font-size: .97rem; }
 }
 .link {
   background: linear-gradient(currentColor, currentColor) 0 calc(100% - 5px) / 0 1px no-repeat;
@@ -221,6 +206,7 @@ button, input, textarea { font: inherit; color: inherit; }
   @keyframes permission-in { from { opacity: .45; transform: translateY(3px); } }
 }
 .session { padding: clamp(52px, 7vw, 100px) 0 var(--section); }
+.session__lead { max-width: 54rem; margin: 0 auto clamp(20px, 3.4vh, 40px); color: var(--ink-2); font-size: clamp(1.0625rem, 2.2vh, 1.3rem); line-height: 1.45; text-align: center; text-wrap: balance; }
 .section-title { font-size: clamp(2rem, 4.6vw, 4rem); line-height: 1.05; letter-spacing: -.05em; }
 /* ---------- the signup ---------- */
 .hero__intro, .signup { min-width: 0; max-width: 520px; }
@@ -240,8 +226,6 @@ button, input, textarea { font: inherit; color: inherit; }
 /* The line under the name: what YOLO is, in the page's sans, quieter than the name and well clear of it.
    The wordmark above leaves 80 pixels more of the first screen for it. */
 .hero__line { margin-top: clamp(8px, 1.6vh, 20px); color: var(--ink-2); font-size: clamp(1.25rem, 3vh, 2.1rem); font-weight: 400; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
-/* One plain sentence under that line: what YOLO does. Quieter again, and kept to a readable width. */
-.hero__sub { max-width: 34rem; margin: clamp(6px, 1.2vh, 14px) auto 0; color: var(--ink-3); font-size: clamp(1rem, 1.9vh, 1.15rem); line-height: 1.45; text-wrap: balance; }
 .wordmark svg { transform: translate(5.3%, -2.7%); }
 .hero__cta { width: min(100%, 32rem); margin-top: clamp(28px, 5vh, 56px); }
 .hero .signup { max-width: none; }
@@ -723,7 +707,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
 
 /* ---------- phone ---------- */
 @media (max-width: 719px) {
-  :root { --gutter: 20px; --section: var(--s9); --nav: 64px; }
+  :root { --gutter: 20px; --section: var(--s9); }
   body { font-size: 1rem; }
   .hero { padding-top: var(--s2); }
   .value { margin-top: var(--s5); font-size: 1.1875rem; }
@@ -1111,7 +1095,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   .takeback__head { margin-bottom: 16px; }
   .takeback__row { padding-block: 18px; }
 }
-@media (max-width: 560px) { .hero__line { margin-top: 10px; font-size: 1.3rem; } .hero__sub { font-size: 1rem; } }
+@media (max-width: 560px) { .hero__line { margin-top: 10px; font-size: 1.3rem; } }
 /* A phone held sideways (a short window) or a tablet held upright, where the session scene is stacked and
    runs past one screen: like a phone held upright, the page scrolls freely, so a section taller than the
    screen is never held at a snap stop. */
@@ -1120,32 +1104,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
    one screen; the page then scrolls freely rather than holding the section at a snap stop. */
 html.stage-tall { scroll-snap-type: none; }
 
-/* The closing screens: one set of rules every agent follows, then the agents YOLO works with
-   (their logos come from part-agents.html). */
-.guard__head { display: flex; justify-content: space-between; gap: var(--s4); margin-bottom: var(--s4); color: var(--ink-3); font-size: .875rem; }
-.guard__rows { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line-2); }
-.guard__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s4); padding-block: 17px; border-bottom: 1px solid var(--line-2); }
-.guard__what { color: var(--ink); font-size: 1rem; line-height: 1.4; }
-.guard__tag { justify-self: end; padding: .15em .65em; border-radius: 3px; font-size: .8125rem; font-weight: 500; line-height: 1.5; letter-spacing: .02em; white-space: nowrap; }
-.guard__tag--blocked { background: var(--ink); color: #000; }
-.guard__tag--held { color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
-.guard__tag--approved { color: var(--ink-3); font-weight: 400; }
-@media (max-width: 639px) {
-  .guard__head span + span { display: none; }
-  .guard__row { padding-block: 14px; }
-  .guard__what { font-size: .9375rem; }
-}
-/* The verdicts stamp one by one when the screen comes into view (with motion only). */
-@media (prefers-reduced-motion: no-preference) {
-  .scene--guard .guard__tag { transition: opacity .3s ease, transform .3s ease; }
-  html.js .scene--guard:not(.is-playing) .guard__tag { opacity: 0; transform: scale(.92); }
-  .scene--guard .guard__row:nth-child(1) .guard__tag { transition-delay: .5s; }
-  .scene--guard .guard__row:nth-child(2) .guard__tag { transition-delay: .9s; }
-  .scene--guard .guard__row:nth-child(3) .guard__tag { transition-delay: 1.3s; }
-  .scene--guard .guard__row:nth-child(4) .guard__tag { transition-delay: 1.7s; }
-  .scene--guard .guard__row:nth-child(5) .guard__tag { transition-delay: 2.1s; }
-  .scene--guard .guard__row:nth-child(6) .guard__tag { transition-delay: 2.5s; }
-}
+/* The closing screen: the agents YOLO works with (their logos come from part-agents.html). */
 .works { text-align: center; }
 .works__label { margin: 0 0 clamp(36px, 6vh, 64px); font-size: clamp(1.75rem, 3.4vw, 2.75rem); font-weight: 400; line-height: 1.06; letter-spacing: -.035em; }
 .works__grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(32px, 6vh, 60px) clamp(12px, 2vw, 32px); max-width: 960px; margin: 0 auto; padding: 0; list-style: none; }

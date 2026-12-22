@@ -6,9 +6,9 @@ VALUE = "With supported sessions, YOLO can approve tests, block recognized crede
 REQUIREMENTS = "Apple silicon · macOS 14 or later"
 # The line under the name in the hero (the owner, 2026-12-11), the same words as the link preview's title.
 HERO_LINE = "More control in auto mode"
-# One plain line under it on what YOLO does, and the price model (the owner, 2026-12-22: free, with a
-# paid Pro version; no Pro price or opening date yet, so state neither).
-HERO_SUB = "With protection on, YOLO blocks recognized credential files, such as keys and SSH files, in supported sessions. You can set a limit based on reported usage."
+# One plain sentence on what YOLO does. It opens the section below the hero (the owner, 2026-12-21).
+SESSION_LEAD = "With protection on, YOLO blocks recognized credential files, such as keys and SSH files, in supported sessions. You can set a limit based on reported usage."
+# The price model: no Pro price or opening date yet, so state neither.
 PRICE_NOTE = "Free, with a paid Pro version"
 SUCCESS_HEADING = "You’re on the list."
 SUCCESS_BODY = "We’ll send you one more email when YOLO opens up."
@@ -28,7 +28,6 @@ STEPS = [
 SPENDING_TITLE = "Stop your agent from overspending"
 SCANNER_TITLE = "Spot hidden instructions in a skill"
 UNDO_TITLE = "Reverse file edits"
-RULES_TITLE = "Your rules for supported agents"
 CLOSING_HEADING = "Keep control of your code."
 CLOSING_LINE = "Join the YOLO for Mac waitlist."
 META_TITLE = "YOLO · More control in auto mode"

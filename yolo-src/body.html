@@ -3,20 +3,11 @@
   <header class="nav">
     <div class="wrap">
       <a class="nav__brand" href="/">Millennium Research</a>
-      <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="yolo-site-menu">
-        <svg class="nav__open-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
-        <svg class="nav__close-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m5 5 14 14M19 5 5 19"/></svg>
-        <span class="nav__menu-label">Menu</span>
-        <span class="nav__close-label">Close</span>
-      </button>
-      <nav class="nav__links" id="yolo-site-menu" aria-label="Main">
+      <nav class="nav__links" aria-label="Main">
         <a href="/yolo/" aria-current="page">YOLO</a>
-        <a href="/guides">Guides</a>
-        <a href="/research/">Research</a>
+        <a href="/enterprise">Enterprise</a>
         <a href="/careers/">Careers</a>
         <a href="/fellowship/">Fellowship</a>
-        <a href="/enterprise">Enterprise</a>
-        <a href="/about">About</a>
         <a href="/contact">Contact</a>
       </nav>
     </div>
@@ -49,11 +40,10 @@
             </svg>
           </h1>
           <p class="hero__line">{{HERO_LINE}}</p>
-          <p class="hero__sub">{{HERO_SUB}}</p>
 
           <div class="hero__cta">
 {{SIGNUP}}
-            <p class="facts">{{PRICE_NOTE}} · {{REQUIREMENTS}} · <a class="ulink" href="/privacy/">Privacy</a></p>
+            <p class="facts">{{PRICE_NOTE}} · {{REQUIREMENTS}}</p>
           </div>
         </div>
       </div>
@@ -61,6 +51,7 @@
 
     <section class="session snap" aria-label="YOLO in a session">
       <div class="wrap">
+        <p class="session__lead">{{SESSION_LEAD}}</p>
         <div class="demo" role="group" aria-label="What YOLO does, as an illustration">
 
           <div class="stage" role="img" aria-label="{{STAGE_LABEL}}">
@@ -245,39 +236,13 @@
       </div>
     </section>
 
-    <section class="snap scene scene--guard" data-scene aria-labelledby="guard-title">
-      <div class="wrap scene__grid">
-          <div class="scene__say">
-            <h2 id="guard-title">{{RULES_TITLE}}</h2>
-            <p>Choose what runs on its own, what gets blocked and what waits for you. Supported agents follow the same rules.</p>
-          </div>
-          <div class="scene__stage">
-            <div class="guard" role="img" aria-label="An illustration of YOLO's rules. Running tests and builds and editing project files are approved. Reading recognized credential files is blocked. A force-push or a branch delete waits for you. New tasks past your monthly limit are paused. Supported agents follow the same rules.">
-              <p class="guard__head"><span>Your rules</span><span>Supported agents on this Mac</span></p>
-              <ul class="guard__rows">
-                <li class="guard__row"><span class="guard__what">Run tests and builds</span><span class="guard__tag guard__tag--approved">Approved</span></li>
-                <li class="guard__row"><span class="guard__what">Edit files in the project</span><span class="guard__tag guard__tag--approved">Approved</span></li>
-                <li class="guard__row"><span class="guard__what">Read recognized credential files</span><span class="guard__tag guard__tag--blocked">Blocked</span></li>
-                <li class="guard__row"><span class="guard__what">Force-push or delete a branch</span><span class="guard__tag guard__tag--held">Needs you</span></li>
-                <li class="guard__row"><span class="guard__what">Start new tasks past your monthly limit</span><span class="guard__tag guard__tag--held">Paused</span></li>
-              </ul>
-            </div>
-          </div>
-      </div>
-    </section>
-
-
   </main>
 
   <footer class="footer">
     <div class="wrap">
       <div class="footer__row">
-        <span>YOLO for Mac</span>
-        <a class="link" href="https://www.millenniumresearch.ai/" target="_blank" rel="noopener">Millennium Research <svg aria-hidden="true"><use href="#i-out"/></svg><span class="vh"> (opens in a new tab)</span></a>
-      </div>
-      <div class="footer__row">
         <span>&copy; 2026 Millennium Research</span>
-        <nav class="footer__legal" aria-label="Footer"><a class="link" href="/guides">Guides</a><a class="link" href="/privacy/">Privacy</a><a class="link" href="/terms/">Terms</a><a class="link" href="/privacy/#cookies" data-cookie-choice>Your privacy choices</a></nav>
+        <nav class="footer__legal" aria-label="Footer"><a class="link" href="/about">About</a><a class="link" href="/guides">Guides</a><a class="link" href="/provable-guardrails">Provable guardrails</a><a class="link" href="/financial-services">Financial services</a><a class="link" href="/privacy/">Privacy</a><a class="link" href="/terms/">Terms</a></nav>
       </div>
     </div>
   </footer>

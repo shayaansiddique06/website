@@ -225,39 +225,3 @@
     }
   });
 })();
-
-
-(function () {
-  function initMenu() {
-    var nav = document.querySelector('.nav');
-    if (!nav) return;
-    var toggle = nav.querySelector('.nav__toggle');
-    var links = nav.querySelector('.nav__links');
-    if (!toggle || !links) return;
-    function setOpen(open, restoreFocus) {
-      nav.toggleAttribute('data-menu-open', open);
-      toggle.setAttribute('aria-expanded', String(open));
-      if (restoreFocus) toggle.focus();
-    }
-    nav.setAttribute('data-menu-ready', '');
-    toggle.addEventListener('click', function () { setOpen(toggle.getAttribute('aria-expanded') !== 'true'); });
-    nav.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && nav.hasAttribute('data-menu-open')) {
-        event.preventDefault();
-        setOpen(false, true);
-      } else if (event.key === 'ArrowDown' && event.target === toggle) {
-        event.preventDefault();
-        setOpen(true);
-        links.querySelector('a').focus();
-      }
-    });
-    document.addEventListener('click', function (event) {
-      if (nav.hasAttribute('data-menu-open') && (!nav.contains(event.target) || links.contains(event.target))) setOpen(false);
-    });
-    window.addEventListener('resize', function () {
-      if (nav.hasAttribute('data-menu-open') && !toggle.getClientRects().length) setOpen(false);
-    });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initMenu);
-  else initMenu();
-})();
