@@ -6,7 +6,7 @@
   <!-- The policy below names the page's own script by its hash. If you edit that script, put its new
        sha256 here, or the browser will skip it; the form still works without it, as a plain form post.
        It also allows the site's privacy controls and the Google tags when the regional rules and visitor's choices allow them. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+acs/kkReYKN+qoKl9o8gWcPRLZH7F1PJ7ut1BlVBbk=' 'self' https://www.googletagmanager.com https://googleads.g.doubleclick.net/pagead/viewthroughconversion/18648666610/ https://www.redditstatic.com; style-src 'unsafe-inline'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com https://*.googlesyndication.com https://*.googleadservices.com https://*.doubleclick.net https://www.google.com https://pagead2.google.com https://alb.reddit.com; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.googlesyndication.com https://*.googleadservices.com https://*.doubleclick.net https://www.google.com https://pagead2.google.com https://pixel-config.reddit.com https://ads.reddit.com https://www.redditstatic.com https://alb.reddit.com; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-leK57v/F1qV5+or3hHKTNEg68c+tZQDnbUmCKQH5twI=' 'self' https://www.googletagmanager.com https://googleads.g.doubleclick.net/pagead/viewthroughconversion/18648666610/ https://www.redditstatic.com; style-src 'unsafe-inline'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com https://*.googlesyndication.com https://*.googleadservices.com https://*.doubleclick.net https://www.google.com https://pagead2.google.com https://alb.reddit.com; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.googlesyndication.com https://*.googleadservices.com https://*.doubleclick.net https://www.google.com https://pagead2.google.com https://pixel-config.reddit.com https://ads.reddit.com https://www.redditstatic.com https://alb.reddit.com; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#000000">
   <title>YOLO for Mac: auto mode for coding agents, made safe</title>
@@ -33,7 +33,7 @@
   var INTRO_KEY = "yolo-intro-seen";
   var seenIntro = false;
   try { seenIntro = localStorage.getItem(INTRO_KEY) === "1"; } catch (e) {}
-  var fromAd = /[?&](gclid|gbraid|wbraid|fbclid|msclkid|li_fat_id|ttclid|twclid|rdt_cid)=|[?&]utm_medium=(cpc|ppc|paid|paid[_-]?social|paidsocial|display|ads?)(&|$)/i.test(location.search);
+  var fromAd = /[?&](gclid|gbraid|wbraid|fbclid|msclkid|li_fat_id|ttclid|twclid|rdt_cid)=|[?&]utm_medium=(cpc|ppc|paid|paid[_-]?(?:social|display)|display|ads?)(&|$)/i.test(location.search);
   var introOn = !location.hash && !seenIntro && !fromAd && window.matchMedia && window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
   if (introOn) { try { localStorage.setItem(INTRO_KEY, "1"); } catch (e) {} }
   function endIntro(skip) {
@@ -739,10 +739,11 @@ button, input, textarea { font: inherit; color: inherit; }
    1000 by 380; about 300 pixels go to the waitlist and the padding), never narrower than 16rem
    and never wider than 1600 pixels. */
 .hero .wrap { width: min(100vw - 2 * var(--gutter), 100%); }
-.wordmark { width: min(100%, 62rem); width: clamp(min(100%, 16rem), calc((100svh - var(--nav) - 380px) * 2.632), min(100%, 1600px)); }
+.wordmark { width: min(100%, 62rem); width: clamp(min(100%, 16rem), calc((100svh - var(--nav) - 446px) * 2.632), min(100%, 1600px)); }
 /* The line under the name: what YOLO is, in the page's sans, quieter than the name and well clear of it.
    The wordmark above leaves 80 pixels more of the first screen for it. */
 .hero__line { margin-top: clamp(8px, 1.6vh, 20px); color: var(--ink-2); font-size: clamp(1.25rem, 3vh, 2.1rem); font-weight: 400; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+.hero__promise { max-width: 33em; margin-top: clamp(8px, 1.2vh, 14px); color: var(--ink); font-size: clamp(1rem, 1.9vh, 1.125rem); line-height: 1.45; text-wrap: balance; }
 .wordmark svg { transform: translate(5.3%, -2.7%); }
 .hero__cta { width: min(100%, 32rem); margin-top: clamp(28px, 5vh, 56px); }
 .hero .signup { max-width: none; }
@@ -925,7 +926,7 @@ html:has(#join:target, #join .state:target) { scroll-snap-type: none; }
    than under it, and the page never snaps past them. */
 @media (min-width: 860px) {
   html:has(.hero .agentq:not([hidden])) { scroll-snap-type: none; }
-  .hero:has(.agentq:not([hidden])) .wordmark { width: clamp(16rem, calc((100svh - var(--nav) - 610px) * 2.632), min(100%, 1600px)); }
+  .hero:has(.agentq:not([hidden])) .wordmark { width: clamp(16rem, calc((100svh - var(--nav) - 676px) * 2.632), min(100%, 1600px)); }
   .hero:has(.agentq:not([hidden])) .hero__cta { margin-top: clamp(16px, 2.4vh, 32px); }
 }
 html:not(.js) .js-only { display: none; }
@@ -1808,6 +1809,7 @@ html.stage-tall { scroll-snap-type: none; }
             </svg>
           </h1>
           <p class="hero__line">More control in auto mode</p>
+          <p class="hero__promise">With protection on, YOLO for Mac blocks Claude Code from reading recognized key files in supported sessions.</p>
 
           <div class="hero__cta">
             <div class="signup" id="join" data-signup>
