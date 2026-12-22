@@ -46,9 +46,42 @@
   window.gtag("consent", "default", googleConsent(false));
   window.gtag("set", "ads_data_redaction", true);
 
+  /* Reddit tag, on the YOLO pages only: a page visit here and "SignUp" from site/waitlist.js once
+     someone joins. It follows the advertising choice and never gets the email address. */
+  var REDDIT_ID = "a2_k87darykcln7", redditOn = false;
+  function redditTag(ads) {
+    if (!ads) {
+      var host = location.hostname.replace(/^www\./, "");
+      document.cookie.split(";").forEach(function (cookie) {
+        var name = cookie.split("=")[0].trim();
+        if (!/^_rdt_/.test(name)) return;
+        ["", "; domain=" + location.hostname, "; domain=." + host].forEach(function (domain) {
+          document.cookie = name + "=; Max-Age=0; path=/" + domain;
+        });
+      });
+      try { localStorage.removeItem("mr-rdt-signup"); } catch (e) {}
+      if (redditOn) location.reload();
+      return;
+    }
+    if (redditOn || ployPage || navigator.webdriver === true && !/[?&]mr_debug=1(?:&|$)/.test(location.search)) return;
+    if (!/^\/(?:software\/)?yolo\/?(?:index\.html)?$/.test(location.pathname)) return;
+    redditOn = true;
+    var rdt = window.rdt = window.rdt || function () {
+      if (rdt.sendEvent) rdt.sendEvent.apply(rdt, arguments); else rdt.callQueue.push(arguments);
+    };
+    rdt.callQueue = rdt.callQueue || [];
+    rdt("init", REDDIT_ID);
+    rdt("track", "PageVisit");
+    var tag = document.createElement("script");
+    tag.async = true;
+    tag.src = "https://www.redditstatic.com/ads/pixel.js?pixel_id=" + REDDIT_ID;
+    document.head.appendChild(tag);
+  }
+
   function applyChoice(value) {
     var ads = value === "all";
     var analytics = value === "all" || value === "granted";
+    redditTag(ads);
     if (ployPage) {
       var p = (window.ploy = window.ploy || []);
       var choice = analytics ? { analytics: true, ads: ads } : "denied";

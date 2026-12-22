@@ -6,7 +6,7 @@
   <!-- The policy below names the page's own script by its hash. If you edit that script, put its new
        sha256 here, or the browser will skip it; the form still works without it, as a plain form post.
        It also allows the site's privacy controls and the Google tags when the regional rules and visitor's choices allow them. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ERU0cH+1pfj+bTN6X0qi8Wi/p6aebL0TZ4V1OduPZWc=' 'self' https://www.googletagmanager.com https://googleads.g.doubleclick.net/pagead/viewthroughconversion/18648666610/; style-src 'unsafe-inline'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com https://*.googlesyndication.com https://*.googleadservices.com https://*.doubleclick.net https://www.google.com https://pagead2.google.com; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.googlesyndication.com https://*.googleadservices.com https://*.doubleclick.net https://www.google.com https://pagead2.google.com; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+acs/kkReYKN+qoKl9o8gWcPRLZH7F1PJ7ut1BlVBbk=' 'self' https://www.googletagmanager.com https://googleads.g.doubleclick.net/pagead/viewthroughconversion/18648666610/ https://www.redditstatic.com; style-src 'unsafe-inline'; img-src 'self' https://*.google-analytics.com https://*.googletagmanager.com https://*.googlesyndication.com https://*.googleadservices.com https://*.doubleclick.net https://www.google.com https://pagead2.google.com https://alb.reddit.com; font-src 'self'; connect-src https://dhwpmfcxmvignksdsssk.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.googlesyndication.com https://*.googleadservices.com https://*.doubleclick.net https://www.google.com https://pagead2.google.com https://pixel-config.reddit.com https://ads.reddit.com https://www.redditstatic.com https://alb.reddit.com; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; base-uri 'none'">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#000000">
   <title>YOLO for Mac: auto mode for coding agents, made safe</title>
@@ -371,6 +371,14 @@
       // (site/consent.js) decides that. The address itself is never sent.
       if (typeof window.gtag === "function") {
         try { window.gtag("event", "sign_up", { method: "yolo_waitlist" }); } catch (e) {}
+      }
+      // The Reddit tag is only here when advertising is on. It is told that someone joined, not who.
+      // The waitlist answers a bot or a repeat address the same way as a new one, so a filled hidden
+      // field is left out and one browser counts once.
+      if (typeof window.rdt === "function" && !form.elements.comment.value) {
+        var told = false;
+        try { told = localStorage.getItem("mr-rdt-signup") === "1"; localStorage.setItem("mr-rdt-signup", "1"); } catch (e) {}
+        if (!told) try { window.rdt("track", "SignUp"); } catch (e) {}
       }
       [].forEach.call(d.querySelectorAll("[data-email]"), function (el) {
         var b = d.createElement("b");
