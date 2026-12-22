@@ -11,6 +11,8 @@
   var globalPrivacy = navigator.globalPrivacyControl === true ||
     (ployPage ? script.dataset.gpc === "1" : region && region.gpc === true);
   var googleOn = false;
+  // Automated browser checks are not visitors. Add ?mr_debug=1 to test Google measurement.
+  var automated = navigator.webdriver === true && !/[?&]mr_debug=1(?:&|$)/.test(location.search);
   var KEY = "mr-consent", COOKIE = "mr-privacy";
   var activeChoice;
 
@@ -44,9 +46,42 @@
   window.gtag("consent", "default", googleConsent(false));
   window.gtag("set", "ads_data_redaction", true);
 
+  /* Reddit tag, on the YOLO pages only: a page visit here and "SignUp" from site/waitlist.js once
+     someone joins. It follows the advertising choice and never gets the email address. */
+  var REDDIT_ID = "a2_k87darykcln7", redditOn = false;
+  function redditTag(ads) {
+    if (!ads) {
+      var host = location.hostname.replace(/^www\./, "");
+      document.cookie.split(";").forEach(function (cookie) {
+        var name = cookie.split("=")[0].trim();
+        if (!/^_rdt_/.test(name)) return;
+        ["", "; domain=" + location.hostname, "; domain=." + host].forEach(function (domain) {
+          document.cookie = name + "=; Max-Age=0; path=/" + domain;
+        });
+      });
+      try { localStorage.removeItem("mr-rdt-signup"); } catch (e) {}
+      if (redditOn) location.reload();
+      return;
+    }
+    if (redditOn || ployPage || navigator.webdriver === true && !/[?&]mr_debug=1(?:&|$)/.test(location.search)) return;
+    if (!/^\/(?:software\/)?yolo\/?(?:index\.html)?$/.test(location.pathname)) return;
+    redditOn = true;
+    var rdt = window.rdt = window.rdt || function () {
+      if (rdt.sendEvent) rdt.sendEvent.apply(rdt, arguments); else rdt.callQueue.push(arguments);
+    };
+    rdt.callQueue = rdt.callQueue || [];
+    rdt("init", REDDIT_ID);
+    rdt("track", "PageVisit");
+    var tag = document.createElement("script");
+    tag.async = true;
+    tag.src = "https://www.redditstatic.com/ads/pixel.js?pixel_id=" + REDDIT_ID;
+    document.head.appendChild(tag);
+  }
+
   function applyChoice(value) {
     var ads = value === "all";
     var analytics = value === "all" || value === "granted";
+    redditTag(ads);
     if (ployPage) {
       var p = (window.ploy = window.ploy || []);
       var choice = analytics ? { analytics: true, ads: ads } : "denied";
@@ -71,7 +106,7 @@
       if (googleOn) location.reload();
       return;
     }
-    if (googleOn) return;
+    if (googleOn || automated) return;
     googleOn = true;
     window.gtag("consent", "update", googleConsent(true));
     window.gtag("js", new Date());
@@ -93,7 +128,8 @@
   /* First visit: the tagged link's source, medium and campaign, the linking site's host name, the
      first page seen here and when. Kept in this browser under "mr-first" and never replaced, so a
      later visit does not overwrite it; it leaves the browser only with a YOLO waitlist signup
-     (site/waitlist.js sends it). It is kept for 90 days, only where analytics may run. */
+     (site/waitlist.js sends it) or an Enterprise request (mrVisit below). It is kept for 90 days,
+     only where analytics may run. */
   var FIRST = "mr-first", FIRST_MS = 90 * 864e5;
   function box(name) { try { return window[name] || null; } catch (e) { return null; } }
   function firstRead(name) {
@@ -123,6 +159,7 @@
       } catch (e) {}
       o = {
         s: cut(q.get("utm_source"), 80), m: cut(q.get("utm_medium"), 80), c: cut(q.get("utm_campaign"), 120),
+        k: cut(q.get("utm_term"), 120), n: cut(q.get("utm_content"), 120),
         r: host.slice(0, 120), l: cut(page, 200), t: Date.now()
       };
     }
@@ -130,10 +167,99 @@
     firstDrop("sessionStorage");
   }
 
+  /* This visit: the pages opened in order, the linking site, campaign tags and Google's ad click ID.
+     Kept in this browser under "mr-visit", only where analytics may run (the click ID only where
+     advertising may too). A visit ends after 30 minutes without a page; the click ID is kept for
+     90 days. It leaves the browser only with an Enterprise request: the form reads mrVisit(). */
+  var VISIT = "mr-visit", IDLE_MS = 18e5;
+  function visitRead() {
+    try {
+      var o = JSON.parse(localStorage.getItem(VISIT));
+      return o && Array.isArray(o.p) && typeof o.a === "number" ? o : null;
+    } catch (e) { return null; }
+  }
+  function visitNote(v) {
+    try {
+      if (v === "denied") { localStorage.removeItem(VISIT); return; }
+      var now = Date.now(), old = visitRead(), q = new URLSearchParams(location.search), o, g, host = "", from = "";
+      try {
+        var ref = new URL(document.referrer), bare = function (h) { return h.replace(/^www\./, ""); };
+        if (bare(ref.hostname) === bare(location.hostname)) from = ref.pathname; else host = ref.hostname;
+      } catch (e) {}
+      ["gclid", "gbraid", "wbraid"].forEach(function (k) {
+        if (!g && q.get(k)) g = { k: k, v: cut(q.get(k), 300), t: now };
+      });
+      var tagged = !!g || ["utm_source", "utm_medium", "utm_campaign"].some(function (k) { return q.get(k); });
+      var fresh = !old || now - old.a > IDLE_MS || now < old.a - 6e4 ||
+        (tagged && old.q !== location.search.slice(0, 300));
+      o = fresh ? {
+        t: now, p: from ? [cut(from, 120)] : [], q: tagged ? location.search.slice(0, 300) : "", r: host.slice(0, 120),
+        s: cut(q.get("utm_source"), 80), m: cut(q.get("utm_medium"), 80), c: cut(q.get("utm_campaign"), 120),
+        k: cut(q.get("utm_term"), 120), n: cut(q.get("utm_content"), 120)
+      } : old;
+      o.g = g || (old && old.g);
+      if (v !== "all" || !o.g || now - o.g.t > FIRST_MS) delete o.g;
+      if (v !== "all") o.q = "";
+      var page = cut(location.pathname, 120);
+      if (o.p[o.p.length - 1] !== page) o.p.push(page);
+      if (o.p.length > 20) o.p.splice(1, o.p.length - 20);
+      o.a = now;
+      localStorage.setItem(VISIT, JSON.stringify(o));
+    } catch (e) {}
+  }
+  function device() {
+    var ua = navigator.userAgent;
+    if (/iPad|Tablet|Android(?!.*Mobile)/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return "tablet";
+    return /Mobi|iPhone|Android/i.test(ua) ? "phone" : "computer";
+  }
+  // Null where analytics is off. "from" is the last page before Enterprise, or "" when there was none.
+  window.mrVisit = function () {
+    var o = activeChoice && activeChoice !== "denied" ? visitRead() : null;
+    if (!o) return null;
+    var first = firstRead("localStorage") || {}, secs = Math.max(0, Math.round((Date.now() - o.t) / 1000));
+    var from = o.p.filter(function (p) { return !/^\/enterprise\/?$/.test(p); }).pop() || "";
+    var all = {
+      pages_viewed: o.p.join(" > "),
+      link_site: o.r, utm_source: o.s, utm_medium: o.m, utm_campaign: o.c, utm_term: o.k, utm_content: o.n,
+      ad_click_id: activeChoice === "all" && o.g ? o.g.k + ": " + o.g.v : "",
+      device_type: device(),
+      time_to_send: (secs >= 60 ? Math.floor(secs / 60) + " min " : "") + (secs % 60) + " s",
+      first_page: first.l,
+      first_visit_on: first.t ? new Date(first.t).toISOString().slice(0, 10) : "",
+      first_link_site: first.r,
+      first_campaign: [first.s, first.m, first.c, first.k, first.n].filter(Boolean).join(" / ")
+    }, fields = {};
+    for (var k in all) if (all[k]) fields[k] = String(all[k]);
+    return { from: from, fields: fields };
+  };
+
+  /* Clicks through to Enterprise from the pages in this repo, sent to Google Analytics where it may
+     run. Pages Ploy serves send the same event themselves (src/lib/lead-source.ts there). */
+  var NAMES = { "/": "Homepage", "/yolo": "YOLO", "/careers": "Careers", "/fellowship": "Fellowship", "/privacy": "Privacy", "/terms": "Terms" };
+  function enterpriseClick(event) {
+    if (!googleOn || activeChoice !== "all" || (event.type === "auxclick" && event.button !== 1)) return;
+    var link = event.target && event.target.closest && event.target.closest("a[href]");
+    if (!link || link.hostname !== location.hostname || !/^\/enterprise\/?$/.test(link.pathname)) return;
+    var path = location.pathname.replace(/\/+$/, "") || "/";
+    window.gtag("event", "enterprise_form_click", {
+      send_to: GA_ID,
+      came_from: NAMES[path] || path.slice(0, 100),
+      came_from_path: path,
+      goes_to: /^#(contact|briefing)$/.test(link.hash) ? "form" : "page",
+      link_place: link.closest("nav") || (link.closest("header") && !link.closest("main")) ? "menu" : link.closest("footer") ? "footer" : "page",
+      link_text: (link.textContent || "").replace(/\s+/g, " ").trim().slice(0, 80)
+    });
+  }
+  if (!ployPage) {
+    document.addEventListener("click", enterpriseClick, true);
+    document.addEventListener("auxclick", enterpriseClick, true);
+  }
+
   function update(v) {
     activeChoice = effective(v);
     remember(v);
     firstVisit(activeChoice);
+    visitNote(activeChoice);
     applyChoice(activeChoice);
   }
   /* No banner or pop-up on any page (the owner, 2026-12-21). Where the law asks for a yes first,

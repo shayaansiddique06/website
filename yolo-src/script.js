@@ -6,7 +6,7 @@
   var INTRO_KEY = "yolo-intro-seen";
   var seenIntro = false;
   try { seenIntro = localStorage.getItem(INTRO_KEY) === "1"; } catch (e) {}
-  var fromAd = /[?&](gclid|gbraid|wbraid|fbclid|msclkid|li_fat_id|ttclid|twclid|rdt_cid)=|[?&]utm_medium=(cpc|ppc|paid|paid[_-]?social|paidsocial|display|ads?)(&|$)/i.test(location.search);
+  var fromAd = /[?&](gclid|gbraid|wbraid|fbclid|msclkid|li_fat_id|ttclid|twclid|rdt_cid)=|[?&]utm_medium=(cpc|ppc|paid|paid[_-]?(?:social|display)|display|ads?)(&|$)/i.test(location.search);
   var introOn = !location.hash && !seenIntro && !fromAd && window.matchMedia && window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
   if (introOn) { try { localStorage.setItem(INTRO_KEY, "1"); } catch (e) {} }
   function endIntro(skip) {

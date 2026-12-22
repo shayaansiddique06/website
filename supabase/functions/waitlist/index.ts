@@ -1,6 +1,7 @@
 // YOLO waitlist endpoint.
 //
 //   POST {email, ...}              add an address, send its confirmation, tell the owner
+//   POST {action: "answer", key, agent}   the optional question asked after joining
 //   POST {action: "leave", token}  delete an address (also accepts one-click unsubscribe posts)
 //   POST {action: "flush"}         scheduler only: send whatever is still unsent
 //
@@ -210,6 +211,10 @@ async function domainMailRoute(domain: string): Promise<MailRoute> {
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// The answers the page offers to "Which coding agent do you use most?" (ASK_CHOICES in
+// yolo-src/copy.py). Nothing else is stored.
+const AGENT_ANSWERS = new Set(["claude-code", "codex", "gemini-cli", "github-copilot", "grok-build", "opencode", "other", "none"]);
 
 function clip(v: unknown, max: number): string {
   return typeof v === "string" ? v.trim().slice(0, max) : "";
@@ -711,6 +716,18 @@ Deno.serve(async (req: Request): Promise<Response> => {
       return json({ ok: true }, 200);   // same answer whether or not the address was there
     }
 
+    // -- answer ------------------------------------------------------------------------------
+    // The key was made by the browser that joined and is stored only with a new signup. The answer
+    // here is the same whether or not a signup has that key, so it tells nobody who is on the list.
+    if (action === "answer") {
+      if (!origin) return json({ ok: false, error: "forbidden" }, 403);
+      const key = clip(body.key, 60);
+      const agent = clip(body.agent, 32);
+      if (!UUID.test(key) || !AGENT_ANSWERS.has(agent)) return json({ ok: false, error: "bad_request" }, 400);
+      await rpc("waitlist_answer", { p_key: key, p_agent: agent });
+      return json({ ok: true }, 200);
+    }
+
     // -- join --------------------------------------------------------------------------------
     if (action !== "join") return json({ ok: false, error: "bad_request" }, 400);
     if (!origin) return isForm ? back("try-again") : json({ ok: false, error: "forbidden" }, 403);
@@ -770,6 +787,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
           signup_page: note(body.signup_page, 200),
         },
       }));
+      // The key for the optional question the page asks next. Same rule: a failure changes nothing.
+      const key = clip(body.answer_key, 60);
+      if (UUID.test(key)) inBackground(rpc("waitlist_answer_key", { p_id: out.signup.id, p_key: key }));
       inBackground(deliver(rt, out.send ? [out.signup] : [], out.alert ?? null));
       console.log(JSON.stringify({ event: "joined", id: out.signup.id }));
     }

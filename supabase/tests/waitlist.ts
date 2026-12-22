@@ -21,6 +21,7 @@ const state = {
   } as Record<string, string>,
   resendHeaders: [] as Record<string, string>[],   // extra headers for the queued fake Resend responses
   lastToday: false,
+  answersDown: false,                               // when set, storing the optional answer fails
   joinStatus: "",                                   // when set, waitlist_join answers with this status
   leaveDown: false,                                 // when set, waitlist_leave fails as an unreachable database would
 };
@@ -79,6 +80,7 @@ Deno.serve({ port: 54399, onListen: () => {} }, async (req) => {
     state.signups.set(key, s);
     return j({ status: "joined", send: !state.hold, signup: s, alert: state.alertDue ? { through_id: s.id, count: 1, total: state.signups.size, last_today: state.lastToday, signups: [{ id: s.id, email: s.email, created_at: "2026-12-06T17:00:00+00:00", source: body.p_meta.source, ref_host: body.p_meta.ref_host || null, utm_source: body.p_meta.utm_source || null, utm_medium: null, utm_campaign: body.p_meta.utm_campaign || null }] } : null });
   }
+  if (fn === "waitlist_answer_key" || fn === "waitlist_answer") return state.answersDown ? new Response("{}", { status: 503 }) : new Response(null, { status: 204 });
   if (fn === "waitlist_claim") return j({ confirms: state.hold ? [] : state.pending.splice(0), alert: null, hold_until: state.hold ? "2026-12-06T18:00:00Z" : null });
   if (fn === "waitlist_report") { state.reports.push(body); if (body.p_hold) state.hold = true; return new Response(null, { status: 204 }); }
   if (fn === "waitlist_leave" && state.leaveDown) return new Response(JSON.stringify({ message: "upstream connect error" }), { status: 503 });
@@ -152,6 +154,37 @@ check("report recorded the send", state.reports.at(-1)?.p_confirms?.[0]?.outcome
 const joinCall = calls.filter((c) => c.path.endsWith("waitlist_join")).at(-1)!;
 check("network address is hashed, metadata passed", /^[0-9a-f]{32}$/.test(joinCall.body.p_ip_hash) || joinCall.body.p_ip_hash === "", joinCall.body);
 check("metadata reaches the database", joinCall.body.p_meta.utm_source === "hn" && joinCall.body.p_meta.source === "yolo" && joinCall.body.p_meta.ref_host === "news.ycombinator.com", joinCall.body.p_meta);
+
+// --- the optional question after joining
+{
+  const key = uuid();
+  const callsTo = (fn: string) => calls.filter((c) => c.path.endsWith("/" + fn));
+  r = await post({ email: "asked@example.com", answer_key: key }); await bg();
+  check("joining with a key gets the same answer as without", JSON.stringify([r.status, r.data]) === firstAnswer, r);
+  check("the key is stored with the new signup", callsTo("waitlist_answer_key").at(-1)?.body.p_key === key && callsTo("waitlist_answer_key").at(-1)?.body.p_id === state.signups.get("asked@example.com")?.id);
+  r = await post({ email: "asked@example.com", answer_key: uuid() }); await bg();
+  check("an address already on the list gets no key, and the same answer", callsTo("waitlist_answer_key").length === 1 && JSON.stringify([r.status, r.data]) === firstAnswer, r);
+  r = await post({ email: "badkey@example.com", answer_key: "nope" }); await bg();
+  check("a malformed key is ignored and the signup stored", r.status === 200 && state.signups.has("badkey@example.com") && callsTo("waitlist_answer_key").length === 1, r);
+  const mails = state.sentMail.length;
+  r = await post({ action: "answer", key, agent: "codex" });
+  check("an answer is stored by its key and sends no email", r.status === 200 && r.data.ok === true && callsTo("waitlist_answer").at(-1)?.body.p_key === key && callsTo("waitlist_answer").at(-1)?.body.p_agent === "codex" && state.sentMail.length === mails, r);
+  r = await post({ action: "answer", key: uuid(), agent: "none" });
+  check("an unknown key gets the same answer", r.status === 200 && JSON.stringify(r.data) === '{"ok":true}', r);
+  const n = callsTo("waitlist_answer").length;
+  for (const bad of [{ key, agent: "something else" }, { key, agent: "" }, { key, agent: ["codex"] }, { key: "x", agent: "codex" }, { agent: "codex" }]) {
+    r = await post({ action: "answer", ...bad });
+    check("refuses " + JSON.stringify(bad).slice(-34), r.status === 400 && callsTo("waitlist_answer").length === n, r);
+  }
+  r = await post({ action: "answer", key, agent: "codex" }, { origin: "https://evil.example" });
+  check("an answer from another site is refused", r.status === 403 && callsTo("waitlist_answer").length === n, r);
+  state.rate.clear(); state.answersDown = true; const m = state.sentMail.length;
+  r = await post({ email: "keyfails@example.com", answer_key: uuid() }); await bg();
+  check("when the key cannot be stored the signup and its email still go through", JSON.stringify([r.status, r.data]) === firstAnswer && state.signups.has("keyfails@example.com") && state.sentMail.length === m + 1, r);
+  r = await post({ action: "answer", key, agent: "codex" });
+  check("an answer that cannot be stored says so", r.status === 500 && r.data.ok === false, r);
+  state.answersDown = false; state.rate.clear();
+}
 
 const before = state.sentMail.length;
 r = await post({ email: "DEV@example.com" }); await bg();

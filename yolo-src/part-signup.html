@@ -7,6 +7,16 @@
       <p class="state__more">{{SUCCESS_MORE}}</p>
     </div>
   </div>
+  <div class="agentq" role="group" aria-labelledby="ask-title" aria-describedby="ask-note" data-ask hidden>
+    <p class="agentq__title" id="ask-title">{{ASK_QUESTION}}</p>
+    <p class="agentq__note" id="ask-note">{{ASK_NOTE}}</p>
+    <div class="agentq__choices">
+{{ASK_CHOICES}}
+    </div>
+    <p class="agentq__err" role="alert" data-ask-error hidden>{{ASK_FAILED}}</p>
+    <button class="agentq__skip ulink" type="button" data-ask-skip>{{ASK_SKIP}}</button>
+  </div>
+  <p class="agentq__thanks" role="status" tabindex="-1" data-ask-thanks hidden>{{ASK_THANKS}}</p>
   <p class="state state--err" id="check-email">{{ERROR_INVALID}}</p>
   <p class="state state--err" id="slow-down">{{ERROR_RATE}}</p>
   <p class="state state--err" id="try-again">{{ERROR_FAILED}}</p>

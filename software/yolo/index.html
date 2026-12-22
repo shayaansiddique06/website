@@ -21,9 +21,9 @@
   <link rel="preload" href="/site/fonts/cormorant-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/site/home.css?v=20261222c">
   <link rel="stylesheet" href="/site/inner.css?v=20261222c">
-  <link rel="stylesheet" href="/site/yolo-page.css?v=20261212f">
+  <link rel="stylesheet" href="/site/yolo-page.css?v=14fdfcf60">
   <script src="/site/slides.js?v=20261212d" defer></script>
-  <script src="/site/waitlist.js?v=4550490efec6" defer></script>
+  <script src="/site/waitlist.js?v=fe931a971603" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -67,6 +67,23 @@
                 <p class="state__more"><a class="ulink" href="/software/yolo/" data-add-another>Add another address</a><span class="js-only"><button class="ulink" type="button" data-copy="https://www.millenniumresearch.ai/yolo/?utm_source=share" data-copied="Link copied">Copy the link for a friend</button></span></p>
               </div>
             </div>
+            <div class="agentq" role="group" aria-labelledby="ask-title" aria-describedby="ask-note" data-ask hidden>
+              <p class="agentq__title" id="ask-title">Which coding agent do you use most?</p>
+              <p class="agentq__note" id="ask-note">Optional. It tells us what people use, not what YOLO supports.</p>
+              <div class="agentq__choices">
+                <button class="agentq__choice" type="button" data-answer="claude-code">Claude Code</button>
+                <button class="agentq__choice" type="button" data-answer="codex">Codex</button>
+                <button class="agentq__choice" type="button" data-answer="gemini-cli">Gemini CLI</button>
+                <button class="agentq__choice" type="button" data-answer="github-copilot">GitHub Copilot</button>
+                <button class="agentq__choice" type="button" data-answer="grok-build">Grok Build (was Cursor)</button>
+                <button class="agentq__choice" type="button" data-answer="opencode">OpenCode</button>
+                <button class="agentq__choice" type="button" data-answer="other">Another agent</button>
+                <button class="agentq__choice" type="button" data-answer="none">None yet</button>
+              </div>
+              <p class="agentq__err" role="alert" data-ask-error hidden>That didn’t save. You’re still on the list.</p>
+              <button class="agentq__skip ulink" type="button" data-ask-skip>Skip</button>
+            </div>
+            <p class="agentq__thanks" role="status" tabindex="-1" data-ask-thanks hidden>Thanks for telling us.</p>
             <p class="state state--err" id="check-email">Check your email address for typos, including the part after @, and try again.</p>
             <p class="state state--err" id="slow-down">Too many attempts right now. Try again later.</p>
             <p class="state state--err" id="try-again">Something went wrong. Try again in a moment.</p>

@@ -6,6 +6,9 @@ VALUE = "With supported sessions, YOLO can approve tests, block recognized crede
 REQUIREMENTS = "Apple silicon · macOS 14 or later"
 # The line under the name in the hero (the owner, 2026-12-11), the same words as the link preview's title.
 HERO_LINE = "More control in auto mode"
+# Under it, the thing the ads promise, so the first screen of a phone says it too. The same claim, with the
+# same limits, as SESSION_LEAD and the key protection step below.
+HERO_PROMISE = "With protection on, YOLO for Mac blocks Claude Code from reading recognized key files in supported sessions."
 # One plain sentence on what YOLO does. It opens the section below the hero (the owner, 2026-12-21).
 SESSION_LEAD = "With protection on, YOLO blocks recognized credential files, such as keys and SSH files, in supported sessions. You can set a limit based on reported usage."
 # The price model: no Pro price or opening date yet, so state neither.
@@ -35,6 +38,16 @@ META_DESCRIPTION = "YOLO for Mac gives you more control over supported coding ag
 OG_ALT = "YOLO. More control in auto mode. In an agent's session, reads of a private SSH key, an .env file and cloud credentials are blocked, the tests and a commit are approved, and a force push waits for you."
 
 # ---- the remove-me page
+# The one optional question, shown only once the address is saved. The agents are in alphabetical
+# order; the short names are what is stored (AGENT_ANSWERS in supabase/functions/waitlist/index.ts).
+ASK_QUESTION = "Which coding agent do you use most?"
+ASK_NOTE = "Optional. It tells us what people use, not what YOLO supports."
+ASK_CHOICES = [("claude-code", "Claude Code"), ("codex", "Codex"), ("gemini-cli", "Gemini CLI"),
+               ("github-copilot", "GitHub Copilot"), ("grok-build", "Grok Build (was Cursor)"),
+               ("opencode", "OpenCode"), ("other", "Another agent"), ("none", "None yet")]
+ASK_SKIP = "Skip"
+ASK_THANKS = "Thanks for telling us."
+ASK_FAILED = "That didn’t save. You’re still on the list."
 LEAVE_TITLE = "Leave the YOLO waitlist"
 LEAVE_HEADING = "Leave the YOLO waitlist?"
 LEAVE_BODY = "Remove this address and you won’t get the email when YOLO opens up, or anything else from this list."

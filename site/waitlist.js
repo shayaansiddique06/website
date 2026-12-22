@@ -35,6 +35,16 @@
       signup_page: clip(location.pathname, 200)
     };
   }
+  // A random key made for one signup, so that the optional answer given after it can be kept with it
+  // and nobody else can write one. "" where the browser cannot make one: then nothing is asked.
+  function newKey() {
+    try {
+      var b = window.crypto.getRandomValues(new Uint8Array(16));
+      b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+      return [].map.call(b, function (n) { return (n < 16 ? "0" : "") + n.toString(16); }).join("")
+        .replace(/^(.{8})(.{4})(.{4})(.{4})/, "$1-$2-$3-$4-");
+    } catch (e) { return ""; }
+  }
   // Where the visitor came from, kept with the signup: the linking site's hostname and any utm tags.
   var q = new URLSearchParams(location.search);
   var meta = {
@@ -54,11 +64,66 @@
     function text(id) { var el = d.getElementById(id); return el ? el.textContent : ""; }
     var MSG = { invalid: text("check-email"), rate: text("slow-down"), failed: text("try-again") };
 
-    function done(form, email) {
+    // One optional question, asked only once the address is saved. Nothing here can undo or hold up
+    // the signup: an answer that does not go through says so and leaves the page as it was.
+    function ask(form, key) {
+      var box = form.parentNode.querySelector("[data-ask]");
+      var thanks = form.parentNode.querySelector("[data-ask-thanks]");
+      if (!box || !thanks || !key) return;
+      var error = box.querySelector("[data-ask-error]");
+      var sending = false;
+      box.addEventListener("click", function (e) {
+        var b = e.target.closest ? e.target.closest("button") : null;
+        if (!b) return;
+        // Skip works at any time, also while an answer is on its way.
+        if (b.hasAttribute("data-ask-skip")) {
+          box.hidden = true;
+          var joined = form.parentNode.querySelector(".state--done");
+          if (joined) joined.focus();
+          return;
+        }
+        if (sending) return;
+        sending = true;
+        error.hidden = true;
+        b.setAttribute("aria-busy", "true");
+        var ctl = window.AbortController ? new AbortController() : null;
+        var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 10000);
+        fetch(form.action, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ action: "answer", key: key, agent: b.getAttribute("data-answer") }),
+          credentials: "omit",
+          signal: ctl ? ctl.signal : undefined
+        }).then(function (res) {
+          if (!res.ok) throw new Error("not saved");
+          if (box.hidden) return;
+          box.hidden = true;
+          thanks.hidden = false;
+          thanks.focus();
+        }).catch(function () {
+          error.hidden = false;
+        }).then(function () {
+          clearTimeout(timer);
+          sending = false;
+          b.removeAttribute("aria-busy");
+        });
+      });
+      box.hidden = false;
+    }
+
+    function done(form, email, key) {
       // Count the signup in Google Analytics, but only when it is running: the cookie notice
       // (site/consent.js) decides that. The address itself is never sent.
       if (typeof window.gtag === "function") {
         try { window.gtag("event", "sign_up", { method: "yolo_waitlist" }); } catch (e) {}
+      }
+      // The Reddit tag is only here when advertising is on. It is told that someone joined, not who.
+      // The waitlist answers a bot or a repeat address the same way as a new one, so a filled hidden
+      // field is left out and one browser counts once.
+      if (typeof window.rdt === "function" && !form.elements.comment.value) {
+        var told = false;
+        try { told = localStorage.getItem("mr-rdt-signup") === "1"; localStorage.setItem("mr-rdt-signup", "1"); } catch (e) {}
+        if (!told) try { window.rdt("track", "SignUp"); } catch (e) {}
       }
       [].forEach.call(d.querySelectorAll("[data-email]"), function (el) {
         var b = d.createElement("b");
@@ -73,6 +138,7 @@
       root.setAttribute("data-joined", "");
       var box = form.parentNode.querySelector(".state--done");
       if (box) box.focus();
+      try { ask(form, key); } catch (e) {}
     }
 
     [].forEach.call(d.querySelectorAll("[data-copy]"), function (button) {
@@ -148,6 +214,8 @@
         for (var k in meta) body[k] = meta[k];
         var first = firstVisit();
         for (var f in first) body[f] = first[f];
+        var key = newKey();
+        if (key) body.answer_key = key;
 
         fetch(form.action, {
           method: "POST",
@@ -157,7 +225,7 @@
           signal: ctl ? ctl.signal : undefined
         }).then(function (res) {
           return res.json().catch(function () { return {}; }).then(function (data) {
-            if (res.ok && data.ok) return done(form, email);
+            if (res.ok && data.ok) return done(form, email, key);
             if (res.status === 422 && data.error === "invalid_email_domain") {
               return fail("We couldn’t find a mail server for " + domain + ". Check the spelling or use another email address.", true);
             }

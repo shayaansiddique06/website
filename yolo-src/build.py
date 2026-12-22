@@ -98,6 +98,12 @@ def signup(*, endpoint=ENDPOINT, preview=False, software=False):
         '{{SUCCESS_HEADING}}': c.SUCCESS_HEADING,
         '{{SUCCESS_BODY}}': c.SUCCESS_BODY,
         '{{SUCCESS_MORE}}': c.SUCCESS_MORE.format(again=again),
+        '{{ASK_QUESTION}}': c.ASK_QUESTION,
+        '{{ASK_NOTE}}': c.ASK_NOTE,
+        '{{ASK_CHOICES}}': '\n'.join('      <button class="agentq__choice" type="button" data-answer="%s">%s</button>' % pair for pair in c.ASK_CHOICES),
+        '{{ASK_FAILED}}': c.ASK_FAILED,
+        '{{ASK_SKIP}}': c.ASK_SKIP,
+        '{{ASK_THANKS}}': c.ASK_THANKS,
         '{{ERROR_INVALID}}': c.ERROR_INVALID,
         '{{ERROR_RATE}}': c.ERROR_RATE,
         '{{ERROR_FAILED}}': c.ERROR_FAILED,
@@ -149,7 +155,7 @@ def page(*, preview=False):
     closing_line=('            <p class="get__line rv" style="--i:4">%s</p>\n'%c.CLOSING_LINE) if c.CLOSING_LINE else ''
     rep={
       '{{HOOK}}':html.escape(c.PRODUCT_NAME),
-      '{{TAGLINE}}':html.escape(c.TAGLINE),'{{HERO_LINE}}':html.escape(c.HERO_LINE),'{{SESSION_LEAD}}':html.escape(c.SESSION_LEAD),'{{PRICE_NOTE}}':html.escape(c.PRICE_NOTE),'{{VALUE}}':html.escape(c.VALUE),'{{REQUIREMENTS}}':c.REQUIREMENTS,
+      '{{TAGLINE}}':html.escape(c.TAGLINE),'{{HERO_LINE}}':html.escape(c.HERO_LINE),'{{HERO_PROMISE}}':html.escape(c.HERO_PROMISE),'{{SESSION_LEAD}}':html.escape(c.SESSION_LEAD),'{{PRICE_NOTE}}':html.escape(c.PRICE_NOTE),'{{VALUE}}':html.escape(c.VALUE),'{{REQUIREMENTS}}':c.REQUIREMENTS,
       '{{SIGNUP}}':indent(signup(endpoint=endpoint, preview=preview), ' ' * 12),
       '{{STAGE_LABEL}}':html.escape(c.STAGE_LABEL,quote=True),'{{DEMO_OVERVIEW}}':c.DEMO_OVERVIEW,
       '{{MB}}':mb,'{{STEPS}}':steps(),'{{AGENTS}}':R('part-agents.html').strip(),

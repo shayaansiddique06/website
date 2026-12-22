@@ -86,6 +86,37 @@ html[data-joined] .yolo-join .join,
 html:not(.js) .yolo-join #joined:target ~ .join,
 html:not(.js) .yolo-join .js-only { display: none; }
 html:not(.js) .yolo-join .state--err:target { display: block; }
+/* the one optional question under the confirmation */
+.yolo-join .agentq { margin-top: 18px; }
+.yolo-join .agentq__title { font: 400 1.35rem/1.25 var(--serif); }
+.yolo-join .agentq__note { margin-top: 4px; color: var(--muted); font-size: 1rem; }
+.yolo-join .agentq__choices { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.yolo-join .agentq__choice {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #bdbdbd;
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.02rem/1.2 var(--serif);
+  cursor: pointer;
+}
+.yolo-join .agentq__choice:hover, .yolo-join .agentq__choice[aria-busy="true"] { border-color: var(--ink); }
+.yolo-join .agentq__choice[aria-busy="true"] { cursor: progress; }
+.yolo-join .agentq__skip {
+  min-height: 44px;
+  margin: 4px 0 0 -10px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 1rem/1.2 var(--serif);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.yolo-join .agentq__err { margin-top: 10px; color: #a1000b; }
+.yolo-join .agentq__thanks { margin-top: 14px; }
+.yolo-join .agentq__thanks:focus { outline: none; }
 .join__facts { margin-top: 16px; color: var(--muted); font-size: 1rem; }
 .join__facts a { color: inherit; }
 

@@ -1,7 +1,7 @@
 # YOLO waitlist backend
 
 The page at `/yolo/` collects email addresses. This folder is everything behind the form:
-one Supabase Edge Function and four SQL files. Nothing here is served by the website.
+one Supabase Edge Function and six SQL files. Nothing here is served by the website.
 
 ## What happens when someone joins
 
@@ -19,6 +19,18 @@ The page also sends where the visitor's first visit came from (a link's campaign
 site, the first page seen, noted in the browser by `site/consent.js`) and the page they joined on.
 Right after a new signup is stored, the function writes these once with `public.waitlist_first_visit`
 into the `first_*` and `signup_page` columns (migration `20261221170000_waitlist_first_visit.sql`).
+
+Once the address is saved, the page asks one optional question, "Which coding agent do you use
+most?". The answer is stored in `coding_agent` on that signup (migration
+`20261222210000_waitlist_coding_agent.sql`). It is empty when someone skipped it. Someone who was
+already on the list sees the question too, but their answer is not stored: the page cannot say
+that they had joined before. Removing an address removes its answer.
+
+```sql
+-- What people use
+select coalesce(coding_agent, '(no answer)') as agent, count(*)
+  from waitlist.signups where utm_source is distinct from 'release-qa' group by 1 order by 2 desc;
+```
 
 Every confirmation carries a "Remove this address" link. Following it deletes the row. The
 Unsubscribe button that mail apps show next to the sender does the same, in one step.
@@ -199,7 +211,7 @@ the form off the page, and delete the Supabase project and the `yolo-waitlist` A
 
 ## Changing things
 
-The four SQL files in `migrations/` are the whole database side, as it is live. On a new
+The six SQL files in `migrations/` are the whole database side, as it is live. On a new
 project, run them in order. The function has no dependencies. With the Supabase CLI:
 
 ```bash

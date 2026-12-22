@@ -66,7 +66,9 @@ class PreviewHandler(SimpleHTTPRequestHandler):
             self.send_error(400)
             return
         email = email.strip() if isinstance(email, str) else ""
-        valid = len(email) <= 254 and re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]{2,}", email) is not None
+        # the optional question after joining: accepted here, stored nowhere
+        answer = content_type == "application/json" and isinstance(data, dict) and data.get("action") == "answer"
+        valid = answer or len(email) <= 254 and re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]{2,}", email) is not None
         if content_type == "application/x-www-form-urlencoded":
             self.send_response(303)
             self.send_header("Location", "/yolo/#" + ("joined" if valid else "check-email"))
