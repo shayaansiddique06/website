@@ -22,6 +22,22 @@ const ROLES: Record<string, string> = {
   "sales": "Sales",
 };
 
+// Where an applicant came from: fixed labels only, never the caller's own text.
+const TAG_SOURCES = new Map([
+  ["handshake", "Handshake"],
+  ["linkedin", "LinkedIn"],
+  ["hacker-news", "Hacker News"],
+  ["fvjobs", "FVjobs"],
+  ["aistackjobs", "AI Stack Jobs"],
+  ["google", "Google"],
+]);
+const HEARD_SOURCES = new Map([
+  ...TAG_SOURCES,
+  ["referral", "Someone told me"],
+  ["other", "Somewhere else"],
+  ["unknown", "Not sure"],
+]);
+
 // The fellowship has its own page and its own reader: applications go to the owner, not to careers.
 const FELLOWSHIP = { role: "fellowship", title: "Fellowship", to: "ibby@millenniumresearch.ai", page: "/fellowship/" };
 
@@ -253,6 +269,12 @@ async function handle(req: Request): Promise<Response> {
     ["GitHub", github],
     ["Website", website],
   ];
+  if (!fellowship) {
+    rows.push(
+      ["Source from link", TAG_SOURCES.get(oneLine(form.get("career_source"), 24)) ?? ""],
+      ["Where did you first hear about this role?", HEARD_SOURCES.get(oneLine(form.get("heard_from"), 24)) ?? ""],
+    );
+  }
   // The written answers, in the order the page asks them.
   const sections: [string, string][] = (fellowship
     ? [["The research", research], ["Why it matters", why], ["Anything else", extra]]

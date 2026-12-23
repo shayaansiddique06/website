@@ -3,7 +3,33 @@
   // emails it with the resume or CV (jobs to careers@, the fellowship to ibby@). Without scripts
   // the form posts as a plain form and the endpoint sends the browser back here with ?sent=1 or
   // ?error=....
+  // Keep a small source label in the application only. Never copy raw tags, referrers,
+  // click IDs or browser attribution storage into the application payload.
+  const params = new URLSearchParams(location.search);
+  const sourceTags = new Map([
+    ['handshake', 'handshake'],
+    ['linkedin', 'linkedin'],
+    ['hn', 'hacker-news'],
+    ['hackernews', 'hacker-news'],
+    ['hacker-news', 'hacker-news'],
+    ['fvjobs', 'fvjobs'],
+    ['aistackjobs', 'aistackjobs'],
+    ['google', 'google'],
+    ['google_jobs_apply', 'google'],
+  ]);
+  const tags = params.getAll('utm_source');
+  const source = tags.length === 1 ? sourceTags.get(tags[0].trim().toLowerCase()) : undefined;
+  if (source) {
+    // A tagged link may land on the index rather than on an individual role.
+    for (const link of document.querySelectorAll('.career-role-list .career-role-row')) {
+      const url = new URL(link.href);
+      if (url.origin !== location.origin) continue;
+      url.searchParams.set('utm_source', source);
+      link.href = url.href;
+    }
+  }
   const form = document.querySelector('form.apply-form');
+  if (source && form?.elements.career_source) form.elements.career_source.value = source;
   if (!form) return;
   const status = form.querySelector('.apply-status');
   const button = form.querySelector('button[type="submit"]');
@@ -48,7 +74,6 @@
 
   // Coming back from a plain form post. The answer is taken out of the address, so a reload
   // shows the form again rather than the same message.
-  const params = new URLSearchParams(location.search);
   if (params.get('sent') === '1') done();
   else if (params.get('error')) say(explain(params.get('error')), 'error');
   if (params.has('sent') || params.has('error')) history.replaceState(null, '', location.pathname);

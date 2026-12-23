@@ -1,5 +1,8 @@
 /* The roles sit straight under the intro, with no title over them. */
-.career-roles { padding-block: 0 clamp(56px, 7vw, 100px); }
+.career-roles { padding-block: 0 clamp(40px, 5vw, 64px); }
+.career-process { display: grid; gap: 12px; padding-block-end: clamp(56px, 7vw, 100px); }
+.career-process h2 { font: 400 clamp(1.7rem, 2.6vw, 2.2rem)/1.15 var(--serif); letter-spacing: -.02em; }
+.career-process p { font: 400 clamp(1.08rem, 1rem + .3vw, 1.23rem)/1.45 var(--serif); }
 .career-role-list {
   list-style: none;
   margin: 0;

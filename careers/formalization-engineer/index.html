@@ -21,9 +21,9 @@
   <link rel="preload" href="/site/fonts/cormorant-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/site/home.css?v=20261222c">
   <link rel="stylesheet" href="/site/inner.css?v=20261222c">
-  <link rel="stylesheet" href="/site/apply.css?v=20261212d">
-  <script src="/site/apply.js?v=20261212d" defer></script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "JobPosting", "title": "Formalization Engineer", "description": "<p>Turn informal mathematics, specifications, and protocols into exact statements in Lean 4 and Mathlib. Build the training corpus and identify places where a statement compiles but still fails to capture the intended claim.<\/p><h3>Requirements<\/h3><ul><li>Experience writing proofs in Lean 4 with Mathlib, or in another proof assistant such as Coq, Isabelle or Agda.<\/li><li>Depth in mathematics: a degree, research or equivalent work.<\/li><li>You can read a paper or a specification and state its claims exactly.<\/li><li>You check that a formal statement says what the original claim means, not just that it compiles.<\/li><\/ul><p>Full-time. In person in New York, or remote from anywhere. Pay $120,000 to $250,000, plus equity.<\/p>", "datePosted": "2026-12-11", "employmentType": "FULL_TIME", "directApply": true, "hiringOrganization": {"@type": "Organization", "name": "Millennium Research", "sameAs": "https://www.millenniumresearch.ai/", "logo": "https://www.millenniumresearch.ai/site/icon.png"}, "jobLocation": {"@type": "Place", "address": {"@type": "PostalAddress", "addressLocality": "New York", "addressRegion": "NY", "addressCountry": "US"}}, "jobLocationType": "TELECOMMUTE", "baseSalary": {"@type": "MonetaryAmount", "currency": "USD", "value": {"@type": "QuantitativeValue", "minValue": 120000, "maxValue": 250000, "unitText": "YEAR"}}, "url": "https://www.millenniumresearch.ai/careers/formalization-engineer/"}</script>
+  <link rel="stylesheet" href="/site/apply.css?v=20261223-careers-4">
+  <script src="/site/apply.js?v=20261223-careers-2" defer></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "JobPosting", "title": "Formalization Engineer", "description": "<p>Turn informal mathematics, specifications, and protocols into exact statements in Lean 4 and Mathlib. Build the training corpus and identify places where a statement compiles but still fails to capture the intended claim.<\/p><h3>Requirements<\/h3><ul><li>Experience writing proofs in Lean 4 with Mathlib, or in another proof assistant such as Coq, Isabelle or Agda.<\/li><li>Depth in mathematics: a degree, research or equivalent work.<\/li><li>You can read a paper or a specification and state its claims exactly.<\/li><li>You check that a formal statement says what the original claim means, not just that it compiles.<\/li><\/ul><p>This is a full-time job paying $120,000 to $250,000 a year, plus equity. In person in New York, or remote from anywhere.<\/p><p>For each role, we invite a small group of finalists to a paid month working on a proposal. About half stop after two weeks and are paid for that time. We then choose one person for the full-time job.<\/p>", "datePosted": "2026-12-11", "employmentType": "FULL_TIME", "directApply": true, "hiringOrganization": {"@type": "Organization", "name": "Millennium Research", "sameAs": "https://www.millenniumresearch.ai/", "logo": "https://www.millenniumresearch.ai/site/icon.png"}, "jobLocation": {"@type": "Place", "address": {"@type": "PostalAddress", "addressLocality": "New York", "addressRegion": "NY", "addressCountry": "US"}}, "jobLocationType": "TELECOMMUTE", "baseSalary": {"@type": "MonetaryAmount", "currency": "USD", "value": {"@type": "QuantitativeValue", "minValue": 120000, "maxValue": 250000, "unitText": "YEAR"}}, "url": "https://www.millenniumresearch.ai/careers/formalization-engineer/"}</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -56,43 +56,48 @@
             <li>You check that a formal statement says what the original claim means, not just that it compiles.</li>
           </ul>
         </div>
-        <div class="apply-reqs">
-          <h3>The job</h3>
-          <ul>
-            <li>Full-time.</li>
-            <li>In person in New York, or remote from anywhere.</li>
-            <li>Pay $120,000 to $250,000, plus equity.</li>
-          </ul>
-        </div>
       </div>
-      <form class="apply-form" action="https://dhwpmfcxmvignksdsssk.supabase.co/functions/v1/apply" method="post" enctype="multipart/form-data">
+      <form class="apply-form" id="application" tabindex="-1" aria-labelledby="apply-title" action="https://dhwpmfcxmvignksdsssk.supabase.co/functions/v1/apply" method="post" enctype="multipart/form-data">
         <input type="hidden" name="role" value="formalization-engineer">
-        <fieldset>
-          <legend class="apply-trap">About you</legend>
-          <div class="apply-pair">
-            <label>Full name <input type="text" name="name" autocomplete="name" maxlength="120" required></label>
-            <label>Email <input type="email" name="email" autocomplete="email" maxlength="254" required></label>
-          </div>
-          <div class="apply-pair">
-            <label>Phone <small>Optional</small> <input type="tel" name="phone" autocomplete="tel" maxlength="40"></label>
-            <label>Location <small>Optional · City and country</small> <input type="text" name="location" autocomplete="address-level2" maxlength="120"></label>
-          </div>
-          <div class="apply-pair">
-            <label>LinkedIn <small>Optional</small> <input type="text" name="linkedin" inputmode="url" maxlength="300" placeholder="linkedin.com/in/..."></label>
-            <label>GitHub <small>Optional</small> <input type="text" name="github" inputmode="url" maxlength="300" placeholder="github.com/..."></label>
-          </div>
-          <label>Website or portfolio <small>Optional</small> <input type="text" name="website" inputmode="url" maxlength="300"></label>
-        </fieldset>
-        <label>Resume <small>PDF or Word, up to 5 MB</small>
-          <input type="file" name="resume" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required>
+        <input type="hidden" name="career_source" value="">
+        <div class="apply-pair">
+          <label><span>Full name</span><input type="text" name="name" autocomplete="name" maxlength="120" required></label>
+          <label><span>Email</span><input type="email" name="email" autocomplete="email" maxlength="254" required></label>
+        </div>
+        <div class="apply-upload">
+          <label for="apply-resume"><span>Resume</span></label>
+          <p id="apply-resume-help" class="apply-hint">PDF or Word, up to 5 MB.</p>
+          <input id="apply-resume" type="file" name="resume" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-describedby="apply-resume-help" required>
+        </div>
+        <label for="apply-why">Why you?</label>
+        <div class="apply-answer">
+          <p id="apply-why-help" class="apply-hint">Tell us about something you have done that you are proud of. It can be from work, school or your own time.</p>
+          <textarea id="apply-why" name="why" rows="6" maxlength="4000" aria-describedby="apply-why-help" required></textarea>
+        </div>
+        <div class="apply-pair">
+          <label><span>LinkedIn <small>Optional</small></span><input type="text" name="linkedin" inputmode="url" maxlength="300" placeholder="linkedin.com/in/..."></label>
+          <label><span>GitHub <small>Optional</small></span><input type="text" name="github" inputmode="url" maxlength="300" placeholder="github.com/..."></label>
+        </div>
+        <label><span>Website or portfolio <small>Optional</small></span><input type="text" name="website" inputmode="url" maxlength="300"></label>
+        <label><span>Where did you first hear about this role? <small>Optional</small></span>
+          <select name="heard_from">
+            <option value="">Choose one</option>
+            <option value="handshake">Handshake</option>
+            <option value="linkedin">LinkedIn</option>
+            <option value="hacker-news">Hacker News</option>
+            <option value="fvjobs">FVjobs</option>
+            <option value="aistackjobs">AI Stack Jobs</option>
+            <option value="google">Google</option>
+            <option value="referral">Someone told me</option>
+            <option value="other">Somewhere else</option>
+            <option value="unknown">Not sure</option>
+          </select>
         </label>
-        <label>Why you? <textarea name="why" maxlength="4000" required></textarea></label>
-        <label>Anything else we should know <small>Optional</small> <textarea name="extra" maxlength="4000"></textarea></label>
         <div class="apply-trap" aria-hidden="true">
           <label>Leave this empty <input type="text" name="company_website" tabindex="-1" autocomplete="off"></label>
         </div>
         <button type="submit">Send application</button>
-        <p class="apply-note">How we handle your application: <a href="/privacy/">Privacy Policy</a>.</p>
+        <p class="apply-note">Trouble applying? Email your resume to <a href="mailto:careers@millenniumresearch.ai">careers@millenniumresearch.ai</a> and name the role.</p>
         <p class="apply-status" role="status" aria-live="polite"></p>
       </form>
     </section>

@@ -60,7 +60,7 @@
 /* The fellowship's form has the page's whole width, with no column beside it. */
 .apply--wide { grid-template-columns: minmax(0, 1fr); }
 .apply--wide form { max-width: none; }
-/* The notice at the point of collection (GDPR art. 13): one line, under the button. */
+/* The email fallback under the button. The privacy policy is linked in the footer of every page. */
 .apply-note { margin-top: -6px; font-size: .98rem; color: var(--muted); }
 .apply-status { min-height: 1.4em; font-size: 1.04rem; }
 .apply-status[data-kind="error"] { color: #a1000b; }
@@ -74,3 +74,13 @@
 @media (max-width: 520px) {
   .apply .apply-pair { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* The jobs' form only; the fellowship's keeps the shared styles above. */
+#application { gap: 24px; }
+#application small { margin-inline-start: .25rem; }
+.apply-hint { color: var(--muted); font-size: 1.02rem; font-weight: 400; line-height: 1.4; }
+.apply-upload, .apply-answer { display: grid; gap: 8px; min-width: 0; }
+.apply-upload input { max-width: 100%; }
+.apply-answer { margin-top: -18px; }
+#application select { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid #bdbdbd; border-radius: 2px; background: var(--paper); color: var(--ink); font: 1.1rem/1.4 var(--serif); }
+#application select:focus { outline: 2px solid var(--ink); outline-offset: 1px; border-color: var(--ink); }
