@@ -63,14 +63,14 @@ function markdownPathFor(pathname) {
 async function agentMarkdown(request, url) {
   try {
     const upstream = await fetch(PLOY_ORIGIN + markdownPathFor(url.pathname), {
-      method: request.method === "HEAD" ? "HEAD" : "GET",
       headers: { accept: "text/markdown", "x-forwarded-host": url.host },
       redirect: "manual",
       signal: AbortSignal.timeout(4000),
     });
     const type = upstream.headers.get("content-type") || "";
     if (!upstream.ok || !type.includes("text/markdown")) return undefined;
-    return new Response(request.method === "HEAD" ? null : await upstream.text(), {
+    // Keep the body for HEAD too: the server drops it, but a null body loses Content-Type.
+    return new Response(await upstream.text(), {
       status: 200,
       headers: {
         "Content-Type": "text/markdown; charset=utf-8",

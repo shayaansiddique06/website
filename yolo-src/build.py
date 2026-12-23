@@ -144,6 +144,8 @@ def ld_json():
           "url":"https://www.millenniumresearch.ai/yolo/","description":c.META_DESCRIPTION,
           "applicationCategory":"DeveloperApplication","operatingSystem":"macOS 14 or later","processorRequirements":"Apple silicon",
           "image":"https://www.millenniumresearch.ai/yolo/og.png",
+          "offers":{"@type":"Offer","name":"YOLO for Mac, free version","price":"0","priceCurrency":"USD",
+                    "description":c.PRICE_NOTE+". Join the waitlist."},
           "publisher":{"@type":"Organization","@id":"https://www.millenniumresearch.ai/#organization","name":"Millennium Research","url":"https://www.millenniumresearch.ai/"}}
     return json.dumps(data,ensure_ascii=False).replace('</','<\\/')
 
