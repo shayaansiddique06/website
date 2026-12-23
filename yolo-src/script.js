@@ -2,7 +2,7 @@
   if (!window.fetch || !window.URLSearchParams || !document.documentElement.classList) return;
   var d = document, root = d.documentElement;
   root.classList.add("js");
-  // The background log plays once per browser. The headline and waitlist never wait for it.
+  // The background log plays once per browser. The waitlist never waits for it.
   var INTRO_KEY = "yolo-intro-seen";
   var seenIntro = false;
   try { seenIntro = localStorage.getItem(INTRO_KEY) === "1"; } catch (e) {}
@@ -173,6 +173,7 @@
         clearTimeout(holdTimer);
         outline.setAttribute("d", finalShape);
         morph.remove();
+        mark.classList.add("is-set");
         mark.classList.remove("can-morph");
         motion.removeEventListener("change", finishMark);
       }
@@ -187,7 +188,7 @@
         mark.classList.add("in");
         morph.beginElement();
       }, 480);
-    }
+    } else mark.classList.add("is-set");
 
     var heard = false;
     try {

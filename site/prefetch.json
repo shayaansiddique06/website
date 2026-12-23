@@ -1,0 +1,24 @@
+{
+  "prefetch": [
+    {
+      "where": {
+        "and": [
+          {
+            "href_matches": "/*"
+          },
+          {
+            "not": {
+              "href_matches": "/yolo/leave/*"
+            }
+          },
+          {
+            "not": {
+              "href_matches": "/*.*"
+            }
+          }
+        ]
+      },
+      "eagerness": "moderate"
+    }
+  ]
+}

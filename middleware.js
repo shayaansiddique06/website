@@ -137,6 +137,16 @@ function installSharedPrivacy(html, privacy) {
   return replaced ? page : page.replace(/<\/head>/i, `${script}</head>`);
 }
 
+// The same typeface files the other pages use, so moving between tabs never fetches
+// a second copy or shows the text in a stand-in font first.
+const SITE_FONT = `<link rel="preload" href="/site/fonts/cormorant-latin.woff2" as="font" type="font/woff2" crossorigin>`
+  + `<style>@font-face{font-family:"Cormorant Garamond";src:url("/site/fonts/cormorant-latin.woff2") format("woff2");font-display:swap;font-weight:400 600}`
+  + `@font-face{font-family:"Cormorant Garamond";src:url("/site/fonts/cormorant-latin-ext.woff2") format("woff2");font-display:swap;font-weight:400 600;unicode-range:U+0100-02BA,U+02BD-02C5,U+02CE-02D7,U+1E00-1E9F,U+1EF2-1EFF}</style>`;
+
+function installSiteFont(html) {
+  return html.replace(/<\/head>/i, () => `${SITE_FONT}</head>`);
+}
+
 const YOLO_ALIASES = new Set(["/yolo", "/yolo/index.html", "/software/yolo", "/software/yolo/", "/software/yolo/index.html"]);
 
 // Folded into other pages: the papers are on the homepage, the lab is part of About.
@@ -233,7 +243,8 @@ export default async function middleware(request) {
       responseHeaders.delete("etag");
       responseHeaders.delete("last-modified");
       if (request.method === "HEAD") return new Response(null, { status: upstream.status, headers: responseHeaders });
-      return new Response(installSharedPrivacy(await upstream.text(), privacy), { status: upstream.status, headers: responseHeaders });
+      responseHeaders.set("Speculation-Rules", '"/site/prefetch.json"');
+      return new Response(installSiteFont(installSharedPrivacy(await upstream.text(), privacy)), { status: upstream.status, headers: responseHeaders });
     }
     return new Response(upstream.body, { status: upstream.status, headers: responseHeaders });
   } catch {

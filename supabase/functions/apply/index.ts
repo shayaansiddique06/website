@@ -17,7 +17,9 @@ const FROM = "Millennium Research Careers <careers@millenniumresearch.ai>";
 const ROLES: Record<string, string> = {
   "formalization-engineer": "Formalization Engineer",
   "ml-engineer": "ML Engineer",
+  "software-engineer": "Software Engineer",
   "go-to-market": "Go-to-Market",
+  "sales": "Sales",
 };
 
 // The fellowship has its own page and its own reader: applications go to the owner, not to careers.
