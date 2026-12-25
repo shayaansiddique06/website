@@ -411,6 +411,12 @@ html:has(#join:target, #join .state:target) { scroll-snap-type: none; }
 .hero .agentq { justify-items: center; text-align: center; }
 .hero .agentq__choices { justify-content: center; }
 .hero .agentq__thanks { text-align: center; }
+/* The two quiet lines to Enterprise: under the demo, and last under the confirmation. */
+.teamnote { margin-top: clamp(14px, 2.4vh, 28px); font-family: var(--serif); font-size: 1.1rem; line-height: 1.5; color: var(--ink-2); text-align: center; text-wrap: balance; }
+.teamnote a { display: inline-block; padding: 6px 0; }
+@media (max-width: 519px) { .session .teamnote a { display: table; margin: 0 auto; } }
+.teamnote--joined { display: none; margin-top: var(--s4); font-size: 1rem; }
+html[data-joined] .teamnote--joined, html:not(.js) #joined:target ~ .teamnote--joined { display: block; }
 /* While the question is open the wordmark gives it room, so the choices are on the first screen rather
    than under it, and the page never snaps past them. */
 @media (min-width: 860px) {
