@@ -112,18 +112,17 @@
     }
 
     function done(form, email, key) {
-      // Count the signup in Google Analytics, but only when it is running: the cookie notice
-      // (site/consent.js) decides that. The address itself is never sent.
-      if (typeof window.gtag === "function") {
-        try { window.gtag("event", "sign_up", { method: "yolo_waitlist" }); } catch (e) {}
-      }
-      // The Reddit tag is only here when advertising is on. It is told that someone joined, not who.
-      // The waitlist answers a bot or a repeat address the same way as a new one, so a filled hidden
-      // field is left out and one browser counts once.
-      if (typeof window.rdt === "function" && !form.elements.comment.value) {
+      // Tell Google and Reddit that someone joined, not who, and only where advertising is on:
+      // site/consent.js decides that and then sets this flag to false. The waitlist answers a bot
+      // or a repeat address the same way as a new one, so a filled hidden field is left out and
+      // one browser counts once for both ("mr-rdt-signup", named when only Reddit used it).
+      if (window["ga-disable-G-88P2GVMZCQ"] === false && !form.elements.comment.value) {
         var told = false;
         try { told = localStorage.getItem("mr-rdt-signup") === "1"; localStorage.setItem("mr-rdt-signup", "1"); } catch (e) {}
-        if (!told) try { window.rdt("track", "SignUp"); } catch (e) {}
+        if (!told) {
+          try { window.gtag("event", "sign_up", { method: "yolo_waitlist" }); } catch (e) {}
+          if (typeof window.rdt === "function") try { window.rdt("track", "SignUp"); } catch (e) {}
+        }
       }
       [].forEach.call(d.querySelectorAll("[data-email]"), function (el) {
         var b = d.createElement("b");
