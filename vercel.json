@@ -55,7 +55,7 @@
       "headers": [{ "key": "Content-Type", "value": "application/speculationrules+json" }, { "key": "Cache-Control", "value": "public, max-age=3600" }]
     },
     {
-      "source": "/((?!site/|_|yolo/leave|.*\\.[a-z0-9]+$).*)",
+      "source": "/((?!site/|_|yolo/leave|agent-policy-checker/|agent-policy-checker$|.*\\.[a-z0-9]+$).*)",
       "headers": [{ "key": "Speculation-Rules", "value": "\"/site/prefetch.json\"" }]
     },
     {
