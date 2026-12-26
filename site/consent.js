@@ -13,6 +13,22 @@
   var googleOn = false;
   // Automated browser checks are not visitors. Add ?mr_debug=1 to test Google measurement.
   var automated = navigator.webdriver === true && !/[?&]mr_debug=1(?:&|$)/.test(location.search);
+  var formPage = ployPage && /^\/(enterprise|contact)\/?$/.test(location.pathname);
+  var formQuery = formPage ? new URLSearchParams(location.search) : null;
+  var formQA = formPage && (navigator.webdriver === true || formQuery.get("mr_debug") === "1" || formQuery.get("utm_medium") === "test" || ["release-qa", "ploy-audit"].includes(formQuery.get("utm_source")));
+  var formPageParams = {};
+  if (formPage) {
+    const campaign = new URLSearchParams();
+    for (const key of ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "gbraid", "wbraid"]) {
+      const value = formQuery.get(key);
+      if (value && value.length <= 300 && !/@|%40|[\r\n]/i.test(value)) campaign.set(key, value);
+    }
+    const suffix = campaign.toString();
+    formPageParams.page_location = location.origin + location.pathname.replace(/\/$/, "") + (suffix ? "?" + suffix : "");
+    window.mrFormCampaignLocation = formPageParams.page_location;
+    formPageParams.page_referrer = "";
+    try { formPageParams.page_referrer = new URL(document.referrer).origin; } catch (e) {}
+  }
   var KEY = "mr-consent", COOKIE = "mr-privacy";
   var activeChoice;
 
@@ -90,7 +106,7 @@
     }
     // The GA4 destination is linked to Ads. Both must stay off when advertising
     // is declined, including GPC. In opt-in regions use basic Consent Mode v2.
-    window["ga-disable-" + GA_ID] = !ads;
+    window["ga-disable-" + GA_ID] = !ads || formQA;
     if (!ads) {
       try { localStorage.removeItem("_gcl_ls"); } catch (e) {}
       var host = location.hostname.replace(/^www\./, "");
@@ -106,12 +122,18 @@
       if (googleOn) location.reload();
       return;
     }
-    if (googleOn || automated) return;
+    if (googleOn || automated || formQA) return;
     googleOn = true;
     window.gtag("consent", "update", googleConsent(true));
     window.gtag("js", new Date());
-    window.gtag("config", GA_ID);
-    window.gtag("config", ADS_ID);
+    if (formPage) {
+      window.gtag("set", formPageParams);
+      window.gtag("config", GA_ID, formPageParams);
+      window.gtag("config", ADS_ID, formPageParams);
+    } else {
+      window.gtag("config", GA_ID);
+      window.gtag("config", ADS_ID);
+    }
     var tag = document.createElement("script");
     tag.async = true;
     tag.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID;
@@ -119,7 +141,8 @@
   }
 
   if (ployPage) document.addEventListener("mr:lead-accepted", function (event) {
-    if (!googleOn || activeChoice !== "all" || !event.detail || !event.detail.formName) return;
+    // The audited forms emit one GA lead only after verified storage, never from this legacy bridge.
+    if (formPage || !googleOn || activeChoice !== "all" || !event.detail || !event.detail.formName) return;
     var params = { send_to: GA_ID, form_name: event.detail.formName };
     if (new URLSearchParams(location.search).get("mr_debug") === "1") params.debug_mode = true;
     window.gtag("event", "generate_lead", params);

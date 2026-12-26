@@ -12,6 +12,7 @@ const PLOY_ORIGIN = "https://my-site-ad5ba772.ploy.build";
 export const config = {
   matcher: [
     "/_ploy/:path*",
+    "/api/mr-inbound",
     "/_p/:path*",
     "/_ploy_static/:path*",
     "/site/privacy-region.js",
@@ -127,7 +128,7 @@ function visitorIp(request) {
 }
 
 function installSharedPrivacy(html, privacy) {
-  const script = `<script src="/site/consent.js?v=quiet-1" data-ploy-page data-opt-in="${Number(privacy.optIn)}" data-gpc="${Number(privacy.gpc)}"></script>`;
+  const script = `<script src="/site/consent.js?v=form-audit-3" data-ploy-page data-opt-in="${Number(privacy.optIn)}" data-gpc="${Number(privacy.gpc)}"></script>`;
   let replaced = false;
   const page = html.replace(/<script\b[^>]*\bdata-mr-(?:google-tag|consent)(?:="")?(?=\s|>)[^>]*>[\s\S]*?<\/script>/gi, () => {
     if (replaced) return "";
@@ -159,6 +160,58 @@ function canonicalPage(path) {
   return null;
 }
 
+// These receipts are private. Keep the four-second edge budget and forward only
+// the data the Astro endpoint needs: no cookies, IP headers, origin, or referrer.
+async function forwardInbound(request, url) {
+  const fail = (status, extra = {}) => new Response(null, { status, headers: { "Cache-Control": "private, no-store", ...extra } });
+  if (request.method !== "POST") return fail(405, { Allow: "POST" });
+  const origin = request.headers.get("origin");
+  const site = request.headers.get("sec-fetch-site");
+  // Legacy browsers lack Fetch Metadata. Only the exact public Origin can stand in.
+  if (url.search || url.origin !== "https://www.millenniumresearch.ai" ||
+      (origin !== null && origin !== url.origin) || (site !== null && site !== "same-origin") ||
+      (site === null && origin !== url.origin)) return fail(403);
+  const contentType = request.headers.get("content-type") ?? "";
+  if (contentType.split(";", 1)[0].trim().toLowerCase() !== "application/json" || request.headers.has("content-encoding")) return fail(415);
+  const limit = 32768;
+  if (Number(request.headers.get("content-length")) > limit) return fail(413);
+  const reader = request.body?.getReader();
+  if (!reader) return fail(400);
+  const body = new Uint8Array(limit);
+  let size = 0;
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (size + value.byteLength > limit) {
+        void reader.cancel().catch(() => {});
+        return fail(413);
+      }
+      body.set(value, size);
+      size += value.byteLength;
+    }
+    const upstream = await fetch(PLOY_ORIGIN + url.pathname, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-MR-Inbound-Verified-Origin": url.origin },
+      body: body.subarray(0, size),
+      redirect: "manual",
+      signal: AbortSignal.timeout(4000),
+    });
+    const headers = new Headers({ "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" });
+    for (const name of ["content-type", "retry-after"]) {
+      const value = upstream.headers.get(name);
+      if (value) headers.set(name, value);
+    }
+    if (upstream.status >= 300 && upstream.status < 400) return fail(503, { "Retry-After": "5" });
+    return new Response(upstream.body, { status: upstream.status, headers });
+  } catch {
+    // No inline retry: a timed-out request may already have committed.
+    return fail(503, { "Retry-After": "5" });
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 export default async function middleware(request) {
   const url = new URL(request.url);
   const isRead = request.method === "GET" || request.method === "HEAD";
@@ -183,7 +236,9 @@ export default async function middleware(request) {
       },
     });
   }
-  const action = url.pathname.startsWith("/_ploy/");
+  const intake = url.pathname === "/api/mr-inbound";
+  const action = intake || url.pathname.startsWith("/_ploy/");
+  if (intake) return forwardInbound(request, url);
   const file = isRead && PLOY_FILE.test(url.pathname);
   const page = isRead && PLOY_HTML.test(url.pathname);
   if (!action && !file && isRead && prefersMarkdown(request.headers.get("accept"))) {
