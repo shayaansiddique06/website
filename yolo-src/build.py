@@ -104,6 +104,8 @@ def signup(*, endpoint=ENDPOINT, preview=False, software=False):
         '{{ASK_FAILED}}': c.ASK_FAILED,
         '{{ASK_SKIP}}': c.ASK_SKIP,
         '{{ASK_THANKS}}': c.ASK_THANKS,
+        # on /yolo/ only
+        '{{JOINED_TEAM_NOTE}}': '' if software else '\n  <p class="teamnote teamnote--joined">%s</p>' % c.JOINED_TEAM_NOTE,
         '{{ERROR_INVALID}}': c.ERROR_INVALID,
         '{{ERROR_RATE}}': c.ERROR_RATE,
         '{{ERROR_FAILED}}': c.ERROR_FAILED,
@@ -161,6 +163,7 @@ def page(*, preview=False):
       '{{SIGNUP}}':indent(signup(endpoint=endpoint, preview=preview), ' ' * 12),
       '{{STAGE_LABEL}}':html.escape(c.STAGE_LABEL,quote=True),'{{DEMO_OVERVIEW}}':c.DEMO_OVERVIEW,
       '{{MB}}':mb,'{{STEPS}}':steps(),'{{AGENTS}}':R('part-agents.html').strip(),
+      '{{TEAM_NOTE}}':c.TEAM_NOTE,
       '{{SPENDING_TITLE}}':c.SPENDING_TITLE,
       '{{SCANNER_TITLE}}':c.SCANNER_TITLE,
       '{{UNDO_TITLE}}':c.UNDO_TITLE,

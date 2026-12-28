@@ -11,6 +11,10 @@ HERO_LINE = "More control in auto mode"
 HERO_PROMISE = "With protection on, YOLO for Mac blocks Claude Code from reading recognized key files in supported sessions."
 # One plain sentence on what YOLO does. It opens the section below the hero (the owner, 2026-12-21).
 SESSION_LEAD = "With protection on, YOLO blocks recognized credential files, such as keys and SSH files, in supported sessions. You can set a limit based on reported usage."
+# Two quiet ways from this page to Enterprise (the owner, 2026-12-25): one under the demo, one once an
+# address is saved. YOLO stays a product for one developer, so neither line offers YOLO for teams.
+TEAM_NOTE = "Running coding agents across a team? <a class=\"ulink\" href=\"/enterprise\">See how a shared rulebook works.</a>"
+JOINED_TEAM_NOTE = "Use coding agents at work? <a class=\"ulink\" href=\"/enterprise\">See Enterprise.</a>"
 # The price model: no Pro price or opening date yet, so state neither.
 PRICE_NOTE = "Free, with a paid Pro version"
 SUCCESS_HEADING = "You’re on the list."
