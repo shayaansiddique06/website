@@ -436,20 +436,20 @@ function confirmationEmail(rt: Runtime, to: string, token: string): Message {
 </head>
 <body style="margin:0;padding:0;background-color:#0b0a09;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0b0a09" style="background-color:#0b0a09;">
-<tr><td align="center" style="padding:0 20px;">
+<tr><td align="center" style="padding:0 12px;">
 ${msoOpen(420)}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:420px;">
-<tr><td align="center" style="padding:30px 0 15px;font-size:0;line-height:0;">
-<img src="${SITE}${PAGE}mail/nap.png" alt="YOLO" width="150" style="display:block;width:150px;max-width:100%;height:auto;border:0;${sans}font-size:16px;line-height:24px;color:#f5f3ef;">
+<tr><td align="center" style="padding:32px 0 14px;font-size:0;line-height:0;">
+<img src="${SITE}${PAGE}mail/nap.png" alt="YOLO" width="190" style="display:block;width:190px;max-width:100%;height:auto;border:0;${sans}font-size:16px;line-height:24px;color:#f5f3ef;">
 </td></tr>
 <tr><td align="center" style="padding:0 0 10px;">
-<h1 style="margin:0;padding:0;${sans}font-size:29px;font-weight:600;line-height:35px;letter-spacing:-0.65px;color:#f5f3ef;">${esc(MAIL.heading)}</h1>
+<h1 style="margin:0;padding:0;${sans}font-size:34px;font-weight:600;line-height:41px;letter-spacing:-0.75px;color:#f5f3ef;">${esc(MAIL.heading)}</h1>
 </td></tr>
 <tr><td align="center">
-<p style="margin:0;padding:0;${sans}font-size:16px;font-weight:400;line-height:24px;color:#c5c2bd;">${esc(MAIL.tagline)}<br>${esc(MAIL.price)}</p>
+<p style="margin:0;padding:0;${sans}font-size:18px;font-weight:400;line-height:27px;color:#c5c2bd;">${esc(MAIL.tagline)}<br>${esc(MAIL.price)}</p>
 </td></tr>
-<tr><td align="center" style="padding:35px 0 36px;">
-<p style="margin:0;padding:0;${sans}font-size:12px;font-weight:400;line-height:19px;color:#98958f;"><a href="${SITE}${PAGE}" style="color:#98958f;text-decoration:none;">${esc(MAIL.sign)}</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="${leave}" style="color:#98958f;text-decoration:underline;">${esc(MAIL.leaveLink)}</a>${rt.postalAddress ? `<br>${esc(rt.postalAddress)}` : ""}</p>
+<tr><td align="center" style="padding:38px 0 40px;">
+<p style="margin:0;padding:0;${sans}font-size:14px;font-weight:400;line-height:21px;color:#98958f;"><a href="${SITE}${PAGE}" style="color:#98958f;white-space:nowrap;text-decoration:none;">${esc(MAIL.sign)}</a>&nbsp; · &nbsp;<a href="${leave}" style="color:#98958f;white-space:nowrap;text-decoration:underline;">${esc(MAIL.leaveLink)}</a>${rt.postalAddress ? `<br>${esc(rt.postalAddress)}` : ""}</p>
 </td></tr>
 </table>
 ${MSO_CLOSE}

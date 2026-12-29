@@ -521,8 +521,10 @@ check("default confirmation omits the reply prompt in both formats", noReplyProm
 const removeLink = `${GOOD}/yolo/leave/?t=${confirmationToken}`;
 check("signup subject and plain text match the free edition", mail.subject === "You're on the YOLO waitlist" &&
   mail.text === `You're on the list.\n\nYour agent's best friend.\n\nYOLO is free to use.\n\nRemove this address: ${removeLink}\n\nMillennium Research\n${GOOD}/yolo/`, mail.text);
-check("signup HTML uses the responsive YOLO picture and a dark background", mail.html.includes(`src="${GOOD}/yolo/mail/nap.png" alt="YOLO" width="150"`) &&
-  mail.html.includes("width:150px;max-width:100%;height:auto;") && mail.html.includes('bgcolor="#0b0a09"'), mail.html.slice(0, 1500));
+check("signup HTML uses the responsive YOLO picture and a dark background", mail.html.includes(`src="${GOOD}/yolo/mail/nap.png" alt="YOLO" width="190"`) &&
+  mail.html.includes("width:190px;max-width:100%;height:auto;") && mail.html.includes('bgcolor="#0b0a09"'), mail.html.slice(0, 1500));
+check("signup heading, message and footer use the larger type", /<h1 [^>]*font-size:34px;/.test(mail.html) &&
+  /<p [^>]*font-size:18px;/.test(mail.html) && /<p [^>]*font-size:14px;[^>]*><a /.test(mail.html), mail.html);
 check("both formats and the one-click header remove the same signup", mail.html.includes(`href="${removeLink}"`) &&
   mail.text.includes(removeLink) && mail.headers["List-Unsubscribe"] === `<http://127.0.0.1:54399/functions/v1/waitlist?leave=${confirmationToken}>`, mail.headers);
 check("the confirmation keeps both delivery tags", mail.tags.some((t: any) => t.name === "app" && t.value === "yolo-waitlist") &&
