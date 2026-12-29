@@ -402,12 +402,10 @@ const MSO_CLOSE = "<!--[if mso]></td></tr></table><![endif]-->";
 const MAIL = {
   subject: "You're on the YOLO waitlist",
   heading: "You're on the list.",
-  next: "You'll get one more email from us when YOLO opens up. Nothing before that.",
-  what: "YOLO is a Mac menu-bar app that approves your coding agent's eligible routine actions while you're away, " +
-    "then shows what it touched, with Undo for edits. It needs an Apple silicon Mac with macOS 14 or later.",
-  leave: "You're getting this because this address joined the YOLO waitlist. Didn't sign up, or changed your mind?",
+  tagline: "Your agent's best friend.",
+  price: "YOLO is free to use.",
   leaveLink: "Remove this address",
-  sign: "YOLO, by Millennium Research",
+  sign: "Millennium Research",
 };
 
 function confirmationEmail(rt: Runtime, to: string, token: string): Message {
@@ -415,12 +413,11 @@ function confirmationEmail(rt: Runtime, to: string, token: string): Message {
   const text = [
     MAIL.heading,
     "",
-    MAIL.next,
+    MAIL.tagline,
     "",
-    MAIL.what,
+    MAIL.price,
     "",
-    `${MAIL.leave} ${MAIL.leaveLink}:`,
-    leave,
+    `${MAIL.leaveLink}: ${leave}`,
     "",
     MAIL.sign,
     `${SITE}${PAGE}`,
@@ -428,33 +425,31 @@ function confirmationEmail(rt: Runtime, to: string, token: string): Message {
   ].join("\n");
 
   const sans = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;";
-  const flat = "margin-top:0;margin-right:0;margin-left:0;";
-  const p = `style="${flat}margin-bottom:16px;${sans}font-size:16px;line-height:25px;color:#090a09;"`;
-  const small = `style="${flat}margin-bottom:4px;${sans}font-size:13px;line-height:20px;color:#6b6a64;"`;
-  const html = `<!DOCTYPE html>
+  const html = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="supported-color-schemes" content="dark">
 <title>${esc(MAIL.subject)}</title>
 </head>
-<body style="margin-top:0;margin-right:0;margin-bottom:0;margin-left:0;padding-top:0;padding-right:0;padding-bottom:0;padding-left:0;background-color:#f2f2ed;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f2f2ed" style="background-color:#f2f2ed;">
-<tr><td align="center" style="padding-top:40px;padding-right:20px;padding-bottom:40px;padding-left:20px;">
-${msoOpen(520)}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
-<tr><td style="padding-bottom:28px;font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,'Courier New',monospace;font-size:24px;line-height:24px;letter-spacing:-1.5px;color:#090a09;">yolo</td></tr>
-<tr><td>
-<h1 style="${flat}margin-bottom:16px;${sans}font-size:26px;line-height:32px;font-weight:normal;letter-spacing:-0.5px;color:#090a09;">${esc(MAIL.heading)}</h1>
-<p ${p}>${esc(MAIL.next)}</p>
-<p ${p}>${esc(MAIL.what)}</p>
+<body style="margin:0;padding:0;background-color:#0b0a09;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#0b0a09" style="background-color:#0b0a09;">
+<tr><td align="center" style="padding:0 20px;">
+${msoOpen(420)}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:420px;">
+<tr><td align="center" style="padding:30px 0 15px;font-size:0;line-height:0;">
+<img src="${SITE}${PAGE}mail/nap.png" alt="YOLO" width="150" style="display:block;width:150px;max-width:100%;height:auto;border:0;${sans}font-size:16px;line-height:24px;color:#f5f3ef;">
 </td></tr>
-<tr><td style="padding-top:20px;border-top-width:1px;border-top-style:solid;border-top-color:#d9d8d0;">
-<p ${small}>${esc(MAIL.leave)} <a href="${leave}" style="color:#090a09;text-decoration:underline;">${esc(MAIL.leaveLink)}</a>.</p>
-<p ${small}><a href="${SITE}${PAGE}" style="color:#6b6a64;text-decoration:underline;">${esc(MAIL.sign)}</a></p>
-${rt.postalAddress ? `<p ${small}>${esc(rt.postalAddress)}</p>` : ""}
+<tr><td align="center" style="padding:0 0 10px;">
+<h1 style="margin:0;padding:0;${sans}font-size:29px;font-weight:600;line-height:35px;letter-spacing:-0.65px;color:#f5f3ef;">${esc(MAIL.heading)}</h1>
+</td></tr>
+<tr><td align="center">
+<p style="margin:0;padding:0;${sans}font-size:16px;font-weight:400;line-height:24px;color:#c5c2bd;">${esc(MAIL.tagline)}<br>${esc(MAIL.price)}</p>
+</td></tr>
+<tr><td align="center" style="padding:35px 0 36px;">
+<p style="margin:0;padding:0;${sans}font-size:12px;font-weight:400;line-height:19px;color:#98958f;"><a href="${SITE}${PAGE}" style="color:#98958f;text-decoration:none;">${esc(MAIL.sign)}</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="${leave}" style="color:#98958f;text-decoration:underline;">${esc(MAIL.leaveLink)}</a>${rt.postalAddress ? `<br>${esc(rt.postalAddress)}` : ""}</p>
 </td></tr>
 </table>
 ${MSO_CLOSE}
