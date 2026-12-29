@@ -280,9 +280,9 @@ export default async function middleware(request) {
   if (!action && !file && isRead && (direct || prefersMarkdown(request.headers.get("accept")))) {
     const path = direct ? url.pathname : markdownPathFor(url.pathname);
     if (TEXT_PATH.test(path)) {
-      // These two routes also have exact Accept header rules at the edge.
-      // Never serve an HTML fallback labeled as a Markdown response.
-      const required = direct || path === "/enterprise.md" || path === "/index.md";
+      // Keep exact Accept requests aligned with the edge's HEAD type rules.
+      // Only the local careers landing page lacks a corresponding document.
+      const required = direct || path !== "/careers.md";
       const markdown = await agentMarkdown(request, url, path, required);
       if (markdown || !page) return markdown;
     }
@@ -354,7 +354,8 @@ export default async function middleware(request) {
     if (page && responseHeaders.get("content-type")?.includes("text/html")) {
       responseHeaders.delete("etag");
       responseHeaders.delete("last-modified");
-      responseHeaders.append("Vary", "Accept");
+      const vary = (responseHeaders.get("Vary") || "").split(",").map(value => value.trim().toLowerCase());
+      if (!vary.includes("accept") && !vary.includes("*")) responseHeaders.append("Vary", "Accept");
       if (request.method === "HEAD") return new Response(null, { status: upstream.status, headers: responseHeaders });
       responseHeaders.set("Speculation-Rules", '"/site/prefetch.json"');
       const html = layoutPage(correctCopy(await upstream.text(), url.pathname), url.pathname);

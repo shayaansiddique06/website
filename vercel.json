@@ -32,9 +32,22 @@
       "headers": [{ "key": "Content-Type", "value": "text/markdown; charset=utf-8" }]
     },
     {
-      "source": "/enterprise",
+      "source": "/(enterprise|contact|about|financial-services|provable-guardrails|guides|guides/[a-z0-9-]+|fellowship/|yolo/|careers/[a-z0-9-]+/)",
       "has": [{ "type": "header", "key": "accept", "value": "text/markdown" }],
       "headers": [{ "key": "Content-Type", "value": "text/markdown; charset=utf-8" }]
+    },
+    {
+      "source": "/(enterprise|contact|about|financial-services|provable-guardrails|guides|guides/[a-z0-9-]+)",
+      "missing": [{ "type": "header", "key": "accept", "value": ".*text/markdown.*" }],
+      "headers": [{ "key": "Content-Type", "value": "text/html; charset=utf-8" }]
+    },
+    {
+      "source": "/(index|enterprise|contact|about|financial-services|provable-guardrails|guides|guides/[a-z0-9-]+|fellowship|yolo|careers/[a-z0-9-]+|agents|auth).md",
+      "headers": [{ "key": "Content-Type", "value": "text/markdown; charset=utf-8" }]
+    },
+    {
+      "source": "/(llms|llms-full).txt",
+      "headers": [{ "key": "Content-Type", "value": "text/plain; charset=utf-8" }]
     },
     {
       "source": "/site/fonts/(.*)",

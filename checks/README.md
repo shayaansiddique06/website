@@ -29,4 +29,4 @@ The HTML, Markdown, text and Astro modules belong to the same Ploy snapshot. The
 
 When the content changes, update the affected sitemap dates. For edits shared across all guides, set the date in `lib/site-layout.js` as well. Bump the asset revision if scripts or styles change. Regenerate the YOLO pages with `python3 -B yolo-src/build.py` after editing the sources.
 
-On an approved deployment, verify the public domain and edge redirects, the Markdown GET and HEAD responses, standard Python client access, cookie filtering, consent and keyboard behavior. Check the security page and security.txt. HSTS preload requires confirmation that every subdomain supports HTTPS and a separate domain-owner decision.
+On an approved deployment, run `python3 -B checks/headers.py` to verify the public HTML, text and Markdown HEAD responses. The edge needs explicit response types for bodyless middleware responses. Also verify redirects, Markdown GETs, standard Python client access, cookie filtering, consent, keyboard behavior, the security page and security.txt. HSTS preload requires confirmation that every subdomain supports HTTPS and a separate domain-owner decision.
