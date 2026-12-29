@@ -7,7 +7,11 @@
 // forwards the request without it, and keeps the privacy choice consistent.
 // See https://docs.ploy.ai/custom-domains/behind-your-own-proxy
 
+import { correctCopy, correctPageModule } from "./lib/site-copy.js";
+import { REVISION, layoutDocument, layoutModule, layoutPage, originalModule } from "./lib/site-layout.js";
+
 const PLOY_ORIGIN = "https://my-site-ad5ba772.ploy.build";
+const PAGE_CLIENT = "MillenniumResearch-Site/1.0 (+https://www.millenniumresearch.ai/)";
 
 export const config = {
   matcher: [
@@ -16,6 +20,20 @@ export const config = {
     "/_p/:path*",
     "/_ploy_static/:path*",
     "/site/privacy-region.js",
+    "/index.md",
+    "/enterprise.md",
+    "/contact.md",
+    "/about.md",
+    "/financial-services.md",
+    "/provable-guardrails.md",
+    "/guides.md",
+    "/yolo.md",
+    "/fellowship.md",
+    "/careers.md",
+    "/agents.md",
+    "/auth.md",
+    "/llms.txt",
+    "/llms-full.txt",
     "/",
     "/yolo",
     "/yolo/",
@@ -61,29 +79,41 @@ function markdownPathFor(pathname) {
   return trimmed === "" ? "/index.md" : `${trimmed}.md`;
 }
 
-async function agentMarkdown(request, url) {
+const TEXT_PATH = /^\/(?:(?:index|enterprise|contact|about|financial-services|provable-guardrails|guides|yolo|fellowship|careers|agents|auth|(?:guides|careers)\/[a-z0-9-]+)\.md|llms(?:-full)?\.txt)$/;
+
+// Use an allowlist in both directions. No visitor identity, query parameters,
+// cookies or conditional cache validators are needed for public documents.
+async function agentMarkdown(request, url, path, direct) {
+  const plain = path.endsWith(".txt");
   try {
-    const upstream = await fetch(PLOY_ORIGIN + markdownPathFor(url.pathname), {
-      headers: { accept: "text/markdown", "x-forwarded-host": url.host },
+    const upstream = await fetch(PLOY_ORIGIN + path, {
+      headers: { accept: plain ? "text/plain" : "text/markdown", "user-agent": PAGE_CLIENT },
       redirect: "manual",
       signal: AbortSignal.timeout(4000),
     });
     const type = upstream.headers.get("content-type") || "";
-    if (!upstream.ok || !type.includes("text/markdown")) return undefined;
-    // Keep the body for HEAD too: the server drops it, but a null body loses Content-Type.
-    return new Response(await upstream.text(), {
+    if (!upstream.ok || !/^text\/(?:plain|markdown)\b/i.test(type)) {
+      if (!direct) return undefined;
+      return new Response(null, {status: upstream.status === 404 ? 404 : 502, headers: {"Cache-Control": "no-store"}});
+    }
+    const content = layoutDocument(correctCopy(await upstream.text(), path), path);
+    const canonical = path === "/index.md" ? "/" : path.replace(/\.md$/, "").replace(/^\/(?:yolo|fellowship|careers\/[^/]+)$/, "$&/");
+    return new Response(request.method === "HEAD" ? null : content, {
       status: 200,
       headers: {
-        "Content-Type": "text/markdown; charset=utf-8",
+        "Content-Type": plain ? "text/plain; charset=utf-8" : "text/markdown; charset=utf-8",
+        "X-Content-Type-Options": "nosniff",
         Vary: "Accept",
         "Cache-Control": "public, max-age=300",
-        "X-Robots-Tag": "noindex",
-        Link: `<${url.origin}${url.pathname}>; rel="canonical"`,
+        ...(!plain && !["/auth.md", "/agents.md"].includes(path) ? {
+          "X-Robots-Tag": "noindex",
+          Link: "<" + url.origin + canonical + '>; rel="canonical"',
+        } : {}),
         "Access-Control-Allow-Origin": "*",
       },
     });
   } catch {
-    return undefined; // the HTML page is served as usual
+    return direct ? new Response(null, {status: 503, headers: {"Cache-Control": "no-store"}}) : undefined;
   }
 }
 
@@ -128,7 +158,11 @@ function visitorIp(request) {
 }
 
 function installSharedPrivacy(html, privacy) {
-  const script = `<script src="/site/consent.js?v=form-audit-3" data-ploy-page data-opt-in="${Number(privacy.optIn)}" data-gpc="${Number(privacy.gpc)}"></script>`;
+  const script = '<script src="/site/consent.js?v=' + REVISION + '" data-ploy-page data-opt-in="' + Number(privacy.optIn) + '" data-gpc="' + Number(privacy.gpc) + '"></script>';
+  // Denying the analytics SDK's cookies alone still records a visit. Boot
+  // the SDK only after our first-party script has read the browser's choice.
+  html = html.replace(/(<script\b[^>]*\bdata-ploy-analytics\b[^>]*>)([\s\S]*?)(<\/script>)/gi,
+    (_, start, body, end) => start + "if(window.mrPloyAnalytics===true){" + body + "\n}" + end);
   let replaced = false;
   const page = html.replace(/<script\b[^>]*\bdata-mr-(?:google-tag|consent)(?:="")?(?=\s|>)[^>]*>[\s\S]*?<\/script>/gi, () => {
     if (replaced) return "";
@@ -239,18 +273,34 @@ export default async function middleware(request) {
   const intake = url.pathname === "/api/mr-inbound";
   const action = intake || url.pathname.startsWith("/_ploy/");
   if (intake) return forwardInbound(request, url);
+  const direct = TEXT_PATH.test(url.pathname);
+  if (direct && !isRead) return new Response(null, {status: 405, headers: {Allow: "GET, HEAD"}});
   const file = isRead && PLOY_FILE.test(url.pathname);
   const page = isRead && PLOY_HTML.test(url.pathname);
-  if (!action && !file && isRead && prefersMarkdown(request.headers.get("accept"))) {
-    const markdown = await agentMarkdown(request, url);
-    if (markdown || !page) return markdown;
+  if (!action && !file && isRead && (direct || prefersMarkdown(request.headers.get("accept")))) {
+    const path = direct ? url.pathname : markdownPathFor(url.pathname);
+    if (TEXT_PATH.test(path)) {
+      // These two routes also have exact Accept header rules at the edge.
+      // Never serve an HTML fallback labeled as a Markdown response.
+      const required = direct || path === "/enterprise.md" || path === "/index.md";
+      const markdown = await agentMarkdown(request, url, path, required);
+      if (markdown || !page) return markdown;
+    }
   }
   if (!page && !action && !file) return undefined;
 
   const privacy = privacyFor(request);
+  if (/^\/_ploy\/ingest\/?$/.test(url.pathname) && (!privacy.analytics || url.searchParams.get("c") === "denied")) {
+    return new Response(null, {status: 204, headers: {"Cache-Control": "private, no-store"}});
+  }
+  const modulePath = file && originalModule(url.pathname);
   const headers = new Headers(request.headers);
   for (const name of [...headers.keys()]) {
     if (DROP_REQUEST_HEADERS.has(name) || name.startsWith("x-vercel-") || name.startsWith("cf-") || name.startsWith("x-forwarded-")) headers.delete(name);
+  }
+  if (page || modulePath) {
+    headers.set("user-agent", PAGE_CLIENT);
+    for (const key of ["if-none-match", "if-modified-since", "range", "if-range"]) headers.delete(key);
   }
   // Assets need no visitor identifiers. Preserve the referrer for pages/events
   // and send only the documented Ploy cookies, never login or Google cookies.
@@ -268,7 +318,7 @@ export default async function middleware(request) {
   }
 
   try {
-    const upstream = await fetch(PLOY_ORIGIN + url.pathname + url.search, {
+    const upstream = await fetch(PLOY_ORIGIN + (modulePath || url.pathname) + url.search, {
       method: request.method,
       headers,
       body: isRead ? undefined : await request.arrayBuffer(),
@@ -277,6 +327,13 @@ export default async function middleware(request) {
     });
     const responseHeaders = new Headers(upstream.headers);
     for (const name of DROP_RESPONSE_HEADERS) responseHeaders.delete(name);
+    if (modulePath && upstream.ok && /(?:java|ecma)script/i.test(responseHeaders.get("content-type") || "")) {
+      responseHeaders.delete("etag");
+      responseHeaders.delete("last-modified");
+      responseHeaders.set("Cache-Control", "public, max-age=3600");
+      const body = request.method === "HEAD" ? null : layoutModule(correctPageModule(await upstream.text(), modulePath), modulePath);
+      return new Response(body, {status: upstream.status, headers: responseHeaders});
+    }
     // Some runtimes expose only a combined header. Expires dates contain a
     // comma, but a comma before another cookie name starts a new cookie.
     const splitCookies = () => (upstream.headers.get("set-cookie") || "").split(/,(?=\s*[^;,=\s]+=)/);
@@ -297,9 +354,11 @@ export default async function middleware(request) {
     if (page && responseHeaders.get("content-type")?.includes("text/html")) {
       responseHeaders.delete("etag");
       responseHeaders.delete("last-modified");
+      responseHeaders.append("Vary", "Accept");
       if (request.method === "HEAD") return new Response(null, { status: upstream.status, headers: responseHeaders });
       responseHeaders.set("Speculation-Rules", '"/site/prefetch.json"');
-      return new Response(installSiteFont(installSharedPrivacy(await upstream.text(), privacy)), { status: upstream.status, headers: responseHeaders });
+      const html = layoutPage(correctCopy(await upstream.text(), url.pathname), url.pathname);
+      return new Response(installSiteFont(installSharedPrivacy(html, privacy)), { status: upstream.status, headers: responseHeaders });
     }
     return new Response(upstream.body, { status: upstream.status, headers: responseHeaders });
   } catch {

@@ -2,3 +2,5 @@
 supabase
 # Nor are the sources and checks the /yolo/ pages are built from.
 yolo-src
+# Development-only public page checks.
+checks

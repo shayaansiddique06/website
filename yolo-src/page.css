@@ -116,11 +116,15 @@ button, input, textarea { font: inherit; color: inherit; }
 .nav__links a { font-size: 1.04rem; text-underline-offset: .18em; text-decoration-thickness: .06em; }
 .nav__links a:hover { text-decoration: underline; text-decoration-thickness: .09em; }
 .nav__links a[aria-current="page"] { text-decoration: underline; text-underline-offset: .42em; }
-@media (max-width: 550px) {
+@media (max-width: 860px) {
   :root { --nav: 115px; }
-  .nav .wrap { flex-direction: column; justify-content: center; padding-block: 20px 14px; }
-  .nav__links { width: 100%; justify-content: space-between; gap: 2px 6px; }
+  .nav .wrap { flex-direction: column; align-items: center; justify-content: center; padding-block: 20px 14px; }
+  .nav__links { width: 100%; justify-content: center; gap: 2px clamp(14px, 3vw, 24px); }
   .nav__links a { padding-block: 9px; font-size: .97rem; }
+}
+@media (max-width: 620px) {
+  :root { --nav: 153px; }
+  .nav__links { max-width: 17rem; }
 }
 /* Changing pages, as in site/home.css. */
 html { scrollbar-gutter: stable; }
@@ -211,6 +215,7 @@ html { scrollbar-gutter: stable; }
   @keyframes permission-in { from { opacity: .45; transform: translateY(3px); } }
 }
 .session { padding: clamp(52px, 7vw, 100px) 0 var(--section); }
+.demo__mode { margin: var(--s4) auto 0; color: var(--ink-2); font-size: .9375rem; line-height: 1.5; text-align: center; text-wrap: balance; }
 .session__lead { max-width: 46rem; font-family: var(--serif); margin: 0 auto clamp(20px, 3.4vh, 40px); color: var(--ink-2); font-size: clamp(1.2rem, 1.7vw, 1.5rem); line-height: 1.45; text-align: center; text-wrap: balance; }
 .section-title { font-size: clamp(2rem, 4.6vw, 4rem); line-height: 1.05; letter-spacing: -.05em; }
 /* ---------- the signup ---------- */
@@ -287,6 +292,10 @@ html.intro-skip .intro { transition: none; }
 /* The held push goes last, so the eye ends on it; then a moment of black before the name. */
 .intro.is-ending .intro__line--held { transition: opacity .8s ease-in-out .25s; }
 @media (max-width: 560px) { .intro__line { grid-template-columns: 4ch minmax(0, 1fr) 9ch; column-gap: 2ch; } .intro__who { display: none; } }
+@media (max-width: 440px) {
+  .intro__line { column-gap: 1ch; }
+  .intro__line--held .intro__path { white-space: normal; line-height: 1.35; }
+}
 
 .section-title--more { margin-top: clamp(80px, 10vw, 140px); margin-bottom: clamp(8px, 1.5vw, 16px); font-size: clamp(1.75rem, 3.6vw, 3rem); }
 
@@ -476,7 +485,7 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 @media (min-width: 860px) { .win > .win__bar { padding: 0 20px; } }
 .win__dots i { width: 12px; height: 12px; border-radius: 50%; background: #303030; }
 .win__title { position: absolute; left: 50%; transform: translateX(-50%); font-weight: 500; color: var(--ink-3); white-space: nowrap; }
-.win__role { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: .6875rem; line-height: 1.2; color: var(--ink-4); }
+.win__role { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: .75rem; line-height: 1.2; color: var(--ink-4); }
 .busy { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--line-2); border-top-color: var(--ink-3); opacity: 0; }
 .win__body { display: grid; grid-template-columns: 184px minmax(0, 1fr); min-height: 528px; }
 .win__side { padding: 14px 10px; box-shadow: inset -1px 0 0 var(--line); background: #121212; }
@@ -574,7 +583,7 @@ html:not(.js) body:has(#joined:target) .join { display: none; }
 .plan__body { display: flex; flex-direction: column; gap: var(--s2); min-height: 116px; padding: 12px; }
 .plan__in, .plan__out { max-width: 92%; padding: 8px 11px; font-size: .8125rem; line-height: 1.4; }
 .plan__in { align-self: flex-end; border-radius: 10px 10px 4px 10px; background: var(--bg-5); color: var(--ink-2); transform-origin: 100% 100%; }
-.plan__in small, .plan__out small { display: block; margin-bottom: 2px; font-size: .6875rem; }
+.plan__in small, .plan__out small { display: block; margin-bottom: 2px; font-size: .75rem; }
 .plan__out { align-self: flex-start; padding-left: 0; color: var(--ink-3); }
 .plan__box { display: none; align-items: center; gap: 10px; height: 40px; margin: 0 12px 12px; padding: 0 6px 0 12px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line-2); color: var(--ink-4); }
 .plan__box span { flex: 1; }
@@ -764,10 +773,11 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   .get__line { font-size: 1.0625rem; }
 }
 @media (max-width: 399px) {
+  .stage { margin-inline: -12px; }
   .held .cl { display: none; }
 }
 /* the smallest phones: a little tighter, so no command in the picture is cut short */
-@media (max-width: 359px) {
+@media (max-width: 374px) {
   .ask__btns i:first-child { display: none; }
   .chat { padding-inline: 10px; }
   .tool { gap: 8px; font-size: .75rem; }
@@ -1043,7 +1053,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
   html.js .scene:not(.is-playing) .skill-result { opacity: 0; transform: translateY(12px); }
   html.js .scene--spend:not(.is-playing) .spend__line { stroke-dashoffset: 1; }
   html.js .scene--spend:not(.is-reached-stop) .spend__state, html.js .scene--spend:not(.is-reached-stop) .spend__end { opacity: 0; }
-  html.js .scene--spend:not(.is-reached-warn) .spend__label--warn { color: var(--line-3); }
+  html.js .scene--spend:not(.is-reached-warn) .spend__label--warn { color: var(--ink-3); }
   html.js .scene--spend:not(.is-reached-stop) .spend__label--limit { color: var(--ink-3); }
   html.js .scene:not(.is-playing) .takeback__btn { opacity: 1; }
   html.js .scene.is-playing .takeback__btn { background: var(--ink); color: #000; }
@@ -1148,8 +1158,7 @@ html:not(.js) body:has(.demo__auto:focus-visible)::after { content: "Whole sessi
    runs past one screen: like a phone held upright, the page scrolls freely, so a section taller than the
    screen is never held at a snap stop. */
 @media (max-height: 499px), (max-width: 859px) { html { scroll-snap-type: none; } }
-/* A short wide window (a tablet held sideways): the session scene is kept at 85% or more, so it can run past
-   one screen; the page then scrolls freely rather than holding the section at a snap stop. */
+/* On short screens the demo stays at full size and the page scrolls freely. */
 html.stage-tall { scroll-snap-type: none; }
 
 /* The closing screen: the agents YOLO works with (their logos come from part-agents.html). */
