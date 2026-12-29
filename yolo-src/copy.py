@@ -15,8 +15,8 @@ SESSION_LEAD = "With protection on, YOLO blocks recognized credential files, suc
 # address is saved. YOLO stays a product for one developer, so neither line offers YOLO for teams.
 TEAM_NOTE = "Running coding agents across a team? <a class=\"ulink\" href=\"/enterprise\">See how a shared rulebook works.</a>"
 JOINED_TEAM_NOTE = "Use coding agents at work? <a class=\"ulink\" href=\"/enterprise\">See Enterprise.</a>"
-# The price model: no Pro price or opening date yet, so state neither.
-PRICE_NOTE = "Free, with a paid Pro version"
+# Only the free edition is launching.
+PRICE_NOTE = "Free"
 SUCCESS_HEADING = "You’re on the list."
 SUCCESS_BODY = "We’ll send you one more email when YOLO opens up."
 SUCCESS_MORE = "<a class=\"ulink\" href=\"{again}\" data-add-another>Add another address</a><span class=\"js-only\"><button class=\"ulink\" type=\"button\" data-copy=\"https://www.millenniumresearch.ai/yolo/?utm_source=share\" data-copied=\"Link copied\">Copy the link for a friend</button></span>"
@@ -38,7 +38,7 @@ UNDO_TITLE = "Reverse file edits"
 CLOSING_HEADING = "Keep control of your code."
 CLOSING_LINE = "Join the YOLO for Mac waitlist."
 META_TITLE = "YOLO · More control in auto mode"
-META_DESCRIPTION = "YOLO for Mac gives you more control over supported coding agents in auto mode. It blocks reads of recognized credential files, approves routine project work and pauses risky requests for you. Free, with a paid Pro version. Join the waitlist."
+META_DESCRIPTION = f"YOLO for Mac gives you more control over supported coding agents in auto mode. It blocks reads of recognized credential files, approves routine project work and pauses risky requests for you. {PRICE_NOTE}. Join the waitlist."
 OG_ALT = "YOLO. More control in auto mode. In an agent's session, reads of a private SSH key, an .env file and cloud credentials are blocked, the tests and a commit are approved, and a force push waits for you."
 
 # ---- the remove-me page

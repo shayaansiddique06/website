@@ -80,6 +80,7 @@ Deno.serve({ port: 54399, onListen: () => {} }, async (req) => {
     state.signups.set(key, s);
     return j({ status: "joined", send: !state.hold, signup: s, alert: state.alertDue ? { through_id: s.id, count: 1, total: state.signups.size, last_today: state.lastToday, signups: [{ id: s.id, email: s.email, created_at: "2026-12-06T17:00:00+00:00", source: body.p_meta.source, ref_host: body.p_meta.ref_host || null, utm_source: body.p_meta.utm_source || null, utm_medium: null, utm_campaign: body.p_meta.utm_campaign || null }] } : null });
   }
+  if (fn === "waitlist_first_visit") return new Response(null, { status: 204 });
   if (fn === "waitlist_answer_key" || fn === "waitlist_answer") return state.answersDown ? new Response("{}", { status: 503 }) : new Response(null, { status: 204 });
   if (fn === "waitlist_claim") return j({ confirms: state.hold ? [] : state.pending.splice(0), alert: null, hold_until: state.hold ? "2026-12-06T18:00:00Z" : null });
   if (fn === "waitlist_report") { state.reports.push(body); if (body.p_hold) state.hold = true; return new Response(null, { status: 204 }); }
@@ -146,6 +147,7 @@ const firstAnswer = JSON.stringify([r.status, r.data]);
 check("join stores the address and answers ok, nothing more", r.status === 200 && JSON.stringify(r.data) === '{"ok":true}' && state.signups.has("dev@example.com"), r);
 await bg();
 const mail = state.sentMail[0];
+const confirmationToken = state.signups.get("dev@example.com")!.token;
 check("confirmation goes to the address, from the sender, with reply-to", mail?.to?.[0] === "dev@example.com" && mail.from === "YOLO <yolo@test.example>" && mail.reply_to?.[0] === "owner@test.example", mail);
 check("confirmation has text and html and a leave link", /leave\/\?t=[0-9a-f-]{36}/.test(mail.text) && /leave\/\?t=[0-9a-f-]{36}/.test(mail.html) && mail.subject.includes("YOLO"), mail?.text);
 check("confirmation carries one-click unsubscribe headers", /\?leave=[0-9a-f-]{36}>$/.test(mail.headers["List-Unsubscribe"]) && mail.headers["List-Unsubscribe-Post"] === "List-Unsubscribe=One-Click", mail.headers);
@@ -516,12 +518,21 @@ function noReplyPrompt(message: { text: string; html: string }) {
   );
 }
 check("default confirmation omits the reply prompt in both formats", noReplyPrompt(mail) && !/Example Street/.test(mail.text), mail.text);
-check("confirmation says what happens next and what YOLO is", /one more email/i.test(mail.text) && /Mac menu-bar app/.test(mail.text) && /Apple silicon/.test(mail.text) && /joined the YOLO waitlist/.test(mail.text) && /Remove this address/.test(mail.html), mail.text);
+const removeLink = `${GOOD}/yolo/leave/?t=${confirmationToken}`;
+check("signup subject and plain text match the free edition", mail.subject === "You're on the YOLO waitlist" &&
+  mail.text === `You're on the list.\n\nYour agent's best friend.\n\nYOLO is free to use.\n\nRemove this address: ${removeLink}\n\nMillennium Research\n${GOOD}/yolo/`, mail.text);
+check("signup HTML uses the responsive YOLO picture and a dark background", mail.html.includes(`src="${GOOD}/yolo/mail/nap.png" alt="YOLO" width="150"`) &&
+  mail.html.includes("width:150px;max-width:100%;height:auto;") && mail.html.includes('bgcolor="#0b0a09"'), mail.html.slice(0, 1500));
+check("both formats and the one-click header remove the same signup", mail.html.includes(`href="${removeLink}"`) &&
+  mail.text.includes(removeLink) && mail.headers["List-Unsubscribe"] === `<http://127.0.0.1:54399/functions/v1/waitlist?leave=${confirmationToken}>`, mail.headers);
+check("the confirmation keeps both delivery tags", mail.tags.some((t: any) => t.name === "app" && t.value === "yolo-waitlist") &&
+  mail.tags.some((t: any) => t.name === "kind" && t.value === "confirmation"), mail.tags);
 check("confirmation text has no stray template marks", !/undefined|null|\$\{|\{\{/.test(mail.text + mail.html), mail.text);
 check("confirmation has a real heading and no hidden text", /<h1 [^>]*>You&#39;re on the list\.<\/h1>/.test(mail.html) && !/display:\s*none|max-height:\s*0|opacity:\s*0/.test(mail.html), mail.html.slice(0, 1500));
-check("confirmation column has a fixed width where max-width is ignored", mail.html.includes('<!--[if mso]><table role="presentation" width="520" align="center"') && (mail.html.match(/<!--\[if mso\]>/g) ?? []).length === 2 && mail.html.indexOf("<!--[if mso]></td></tr></table><![endif]-->") > mail.html.indexOf("Remove this address"), mail.html.slice(0, 1500));
+check("confirmation column has a fixed width where max-width is ignored", mail.html.includes('<!--[if mso]><table role="presentation" width="420" align="center"') && (mail.html.match(/<!--\[if mso\]>/g) ?? []).length === 2 && mail.html.indexOf("<!--[if mso]></td></tr></table><![endif]-->") > mail.html.indexOf("Remove this address"), mail.html.slice(0, 1500));
 const firstWords = mail.html.replace(/<head>[\s\S]*<\/head>/, "").replace(/<!--[\s\S]*?-->/g, "").replace(/<[^>]+>/g, " ").replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
-check("what an inbox shows as the preview does not say the same thing twice", firstWords.startsWith("yolo You're on the list. You'll get one more email from us when YOLO opens up. Nothing before that. YOLO is a Mac menu-bar app") && (firstWords.match(/Nothing before that/g) ?? []).length === 1, firstWords.slice(0, 240));
+check("preview starts with the signup and free message once", firstWords.startsWith("You're on the list. Your agent's best friend. YOLO is free to use. Millennium Research") &&
+  firstWords.split("YOLO is free to use.").length === 2, firstWords.slice(0, 240));
 
 // --- more sending problems
 state.hold = false; state.rate.clear(); state.reports.length = 0;
@@ -546,7 +557,7 @@ r = await post({ email: "race@example.com" }); await bg();
 check("a racing duplicate is retried later, without a hold, and keeps its key", state.reports.at(-1).p_confirms[0].outcome === "retry" && !state.reports.at(-1).p_hold && !state.reports.at(-1).p_confirms[0].refused, state.reports.at(-1));
 state.rate.clear();
 state.resend.push({ status: 400, body: { name: "validation_error", message: "API key is invalid" } });
-r = await post({ email: "badkey@example.com" }); await bg();
+r = await post({ email: "bad-provider-key@example.com" }); await bg();
 check("a bad key is a hold, never a dead address", state.reports.at(-1).p_confirms[0].outcome === "hold" && state.reports.at(-1).p_hold?.minutes === 20, state.reports.at(-1));
 state.hold = false; state.rate.clear();
 state.resend.push({ status: 403, body: { name: "validation_error", message: "You can only send testing emails to your own email address. To send emails to other recipients, please verify a domain." } });
@@ -572,8 +583,8 @@ state.config = { ...state.config, reply_question: "Which coding agent\n do you r
 state.rate.clear(); state.hold = false;
 child = await start();
 n0 = state.sentMail.length;
-r = await post({ email: "asked@example.com" }); await bg();
-let m2 = state.sentMail.slice(n0).find((m) => m.to[0] === "asked@example.com");
+r = await post({ email: "postal-address@example.com" }); await bg();
+let m2 = state.sentMail.slice(n0).find((m) => m.to[0] === "postal-address@example.com");
 check("legacy question is ignored in both formats and replies still reach the owner", !!m2 && noReplyPrompt(m2) && m2.reply_to?.[0] === "owner@test.example", m2?.text);
 check("a configured postal address closes the email, escaped in html", !!m2 && m2.text.trim().endsWith("Millennium Research, 1 Example Street <b>, Springfield") && m2.html.includes("1 Example Street &lt;b&gt;, Springfield") && !m2.html.includes("Street <b>"), m2?.text);
 
