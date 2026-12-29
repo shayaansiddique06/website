@@ -2,7 +2,7 @@
 # Each product claim here is taken from the owner's description of the app (work/yolo-facts.md).
 PRODUCT_NAME = "YOLO"
 TAGLINE = "You only live once. Don’t spend it blindly clicking “Approve.”"
-VALUE = "With supported sessions, YOLO can approve tests, block recognized credential reads and hold a force push for you."
+VALUE = "YOLO for Mac blocks reads of recognized credential files in supported sessions when protection is on."
 REQUIREMENTS = "Apple silicon · macOS 14 or later"
 # The line under the name in the hero (the owner, 2026-12-11), the same words as the link preview's title.
 HERO_LINE = "More control in auto mode"
@@ -10,7 +10,7 @@ HERO_LINE = "More control in auto mode"
 # same limits, as SESSION_LEAD and the key protection step below.
 HERO_PROMISE = "With protection on, YOLO for Mac blocks Claude Code from reading recognized key files in supported sessions."
 # One plain sentence on what YOLO does. It opens the section below the hero (the owner, 2026-12-21).
-SESSION_LEAD = "With protection on, YOLO blocks recognized credential files, such as keys and SSH files, in supported sessions. You can set a limit based on reported usage."
+SESSION_LEAD = "With protection on, YOLO blocks reads of recognized credential files, such as keys and SSH files, in supported sessions."
 # Two quiet ways from this page to Enterprise (the owner, 2026-12-25): one under the demo, one once an
 # address is saved. YOLO stays a product for one developer, so neither line offers YOLO for teams.
 TEAM_NOTE = "Running coding agents across a team? <a class=\"ulink\" href=\"/enterprise\">See how a shared rulebook works.</a>"
@@ -23,23 +23,23 @@ SUCCESS_MORE = "<a class=\"ulink\" href=\"{again}\" data-add-another>Add another
 ERROR_INVALID = "Check your email address for typos, including the part after @, and try again."
 ERROR_RATE = "Too many attempts right now. Try again later."
 ERROR_FAILED = "Something went wrong. Try again in a moment."
-STAGE_LABEL = "An illustration of one session while the developer is away. A coding agent asks to run npm test and YOLO approves it. The agent asks to read .env and YOLO blocks it. The task finishes, YOLO sends the result to a planning chat and brings the next prompt back to the same Claude chat. The agent then asks to force-push, and YOLO leaves that for the developer. Two hours later the developer is back: YOLO lists the two files the agent edited, each with an Undo button."
+STAGE_LABEL = "An example Claude Code session with Standard Auto-Approve and key protection on. YOLO approves npm test and blocks a recognized credential read. The simulated chat handoff is outside the Free edition. When Claude asks to force-push, YOLO waits for the developer. YOLO lists both edited files with Undo buttons."
 DEMO_OVERVIEW = "Whole session"
 STEPS = [
   # (label, bold line, sentence, radio aria-label)
-  ("Approvals", "Run the project tests.", "With routine approvals on, YOLO lets Claude run npm test in this project.", "Approvals: show a routine command being approved"),
+  ("Approvals", "Run the project tests.", "With Standard Auto-Approve on, YOLO lets Claude run npm test in this project.", "Approvals: show a routine command being approved"),
   ("Key protection", "Block the credential read.", "Claude asks to open .env. YOLO blocks it and records the request. YOLO blocks access to recognized credential files in supported sessions while protection is active.", "Key protection: show a blocked credential read"),
-  ("Chat handoff", "Keep the work in one chat.", "The planner suggests a retry test. YOLO returns that prompt to the Claude chat you paired. You choose which chats can exchange replies.", "Chat handoff: follow a result out and the next prompt back"),
+  ("Chat handoff", "Preview a chat handoff.", "In this simulation, a planning chat suggests a retry test and passes the prompt back to Claude. Free does not include chat handoff.", "Chat handoff: follow a simulated reply back to Claude"),
   ("Review and Undo", "See the edits YOLO recorded", "Inspect the two files Claude edited. Undo an edit if the file still matches the version YOLO recorded.", "Review and Undo: show the two edited files"),
 ]
-SPENDING_TITLE = "Set a spending limit for your agent"
+SPENDING_TITLE = "Simulated spending limit"
 SCANNER_TITLE = "Spot hidden instructions in a skill"
 UNDO_TITLE = "Reverse file edits"
 CLOSING_HEADING = "Keep control of your code."
 CLOSING_LINE = "Join the YOLO for Mac waitlist."
-META_TITLE = "YOLO · More control in auto mode"
-META_DESCRIPTION = f"YOLO for Mac gives you more control over supported coding agents in auto mode. It blocks reads of recognized credential files, approves routine project work and pauses risky requests for you. {PRICE_NOTE}. Join the waitlist."
-OG_ALT = "YOLO. More control in auto mode. In an agent's session, reads of a private SSH key, an .env file and cloud credentials are blocked, the tests and a commit are approved, and a force push waits for you."
+META_TITLE = "YOLO for Mac: more control in auto mode"
+META_DESCRIPTION = f"{VALUE} {PRICE_NOTE}. Join the waitlist."
+OG_ALT = "YOLO for Mac. In this Standard Auto-Approve example, YOLO blocks recognized credential reads, approves tests and a commit, and asks before a force push."
 
 # ---- the remove-me page
 # The one optional question, shown only once the address is saved. The agents are in alphabetical

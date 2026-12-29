@@ -41,10 +41,14 @@ const LINES = [
       mark.querySelector('.vh')?.remove();
       const line = document.createElement('p');
       line.className = 'og-line';
-      line.textContent = 'Auto mode, made safe';
+      line.textContent = 'More control in auto mode';
       name.append(mark, line);
       const log = document.createElement('div');
       log.className = 'og-log';
+      const mode = document.createElement('p');
+      mode.textContent = 'Standard Auto-Approve example';
+      mode.style.cssText = 'padding: 18px 0; color: var(--ink-2); border-bottom: 1px solid #2a2a2a';
+      log.append(mode);
       for (const [verb, path, outcome] of lines) {
         const row = document.createElement('div');
         row.className = 'intro__line';

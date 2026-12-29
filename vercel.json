@@ -4,43 +4,38 @@
     { "source": "/contact.html", "destination": "/contact", "permanent": true },
     { "source": "/(team|dataset|thesis|verification|leanscreen|millennium-research)(\\.html)?", "destination": "/", "permanent": false },
     { "source": "/cookies(/)?", "destination": "/privacy/#cookies", "permanent": false },
-    { "source": "/security(/)?", "destination": "/.well-known/security.txt", "permanent": false },
     { "source": "/yolo/privacy(/)?", "destination": "/privacy/", "permanent": false }
   ],
   "rewrites": [
+    { "source": "/security", "destination": "/security/index.html" },
     { "source": "/enterprise", "destination": "https://my-site-ad5ba772.ploy.build/enterprise" },
-    { "source": "/enterprise.md", "destination": "https://my-site-ad5ba772.ploy.build/enterprise.md" },
     { "source": "/contact", "destination": "https://my-site-ad5ba772.ploy.build/contact" },
-    { "source": "/contact.md", "destination": "https://my-site-ad5ba772.ploy.build/contact.md" },
     { "source": "/guides", "destination": "https://my-site-ad5ba772.ploy.build/guides" },
-    { "source": "/guides.md", "destination": "https://my-site-ad5ba772.ploy.build/guides.md" },
-    { "source": "/guides/:path*", "destination": "https://my-site-ad5ba772.ploy.build/guides/:path*" },
     { "source": "/provable-guardrails", "destination": "https://my-site-ad5ba772.ploy.build/provable-guardrails" },
-    { "source": "/provable-guardrails.md", "destination": "https://my-site-ad5ba772.ploy.build/provable-guardrails.md" },
     { "source": "/financial-services", "destination": "https://my-site-ad5ba772.ploy.build/financial-services" },
-    { "source": "/financial-services.md", "destination": "https://my-site-ad5ba772.ploy.build/financial-services.md" },
     { "source": "/about", "destination": "https://my-site-ad5ba772.ploy.build/about" },
-    { "source": "/about.md", "destination": "https://my-site-ad5ba772.ploy.build/about.md" },
-    { "source": "/llms.txt", "destination": "https://my-site-ad5ba772.ploy.build/llms.txt" },
-    { "source": "/llms-full.txt", "destination": "https://my-site-ad5ba772.ploy.build/llms-full.txt" },
-    { "source": "/agents.md", "destination": "https://my-site-ad5ba772.ploy.build/agents.md" },
-    { "source": "/index.md", "destination": "https://my-site-ad5ba772.ploy.build/index.md" },
     { "source": "/.well-known/api-catalog", "destination": "https://my-site-ad5ba772.ploy.build/.well-known/api-catalog" },
     { "source": "/ploy-ai/:path*", "destination": "https://my-site-ad5ba772.ploy.build/ploy-ai/:path*" },
-    { "source": "/auth.md", "destination": "https://my-site-ad5ba772.ploy.build/auth.md" },
     { "source": "/.well-known/ai-catalog.json", "destination": "https://my-site-ad5ba772.ploy.build/.well-known/ai-catalog.json" },
     { "source": "/.well-known/ard.json", "destination": "https://my-site-ad5ba772.ploy.build/.well-known/ard.json" },
     { "source": "/.well-known/agent-card.json", "destination": "https://my-site-ad5ba772.ploy.build/.well-known/agent-card.json" },
     { "source": "/.well-known/agent-skills/:path*", "destination": "https://my-site-ad5ba772.ploy.build/.well-known/agent-skills/:path*" },
     { "source": "/.well-known/poppy.json", "destination": "https://my-site-ad5ba772.ploy.build/.well-known/poppy.json" },
     { "source": "/.well-known/search", "destination": "https://my-site-ad5ba772.ploy.build/.well-known/search" },
-    { "source": "/yolo.md", "destination": "https://my-site-ad5ba772.ploy.build/yolo.md" },
-    { "source": "/fellowship.md", "destination": "https://my-site-ad5ba772.ploy.build/fellowship.md" },
-    { "source": "/careers/:slug.md", "destination": "https://my-site-ad5ba772.ploy.build/careers/:slug.md" },
     { "source": "/_ploy_static/:path*", "destination": "https://my-site-ad5ba772.ploy.build/_ploy_static/:path*" },
     { "source": "/_p/:path*", "destination": "https://my-site-ad5ba772.ploy.build/_p/:path*" }
   ],
   "headers": [
+    {
+      "source": "/",
+      "has": [{ "type": "header", "key": "accept", "value": "text/markdown" }],
+      "headers": [{ "key": "Content-Type", "value": "text/markdown; charset=utf-8" }]
+    },
+    {
+      "source": "/enterprise",
+      "has": [{ "type": "header", "key": "accept", "value": "text/markdown" }],
+      "headers": [{ "key": "Content-Type", "value": "text/markdown; charset=utf-8" }]
+    },
     {
       "source": "/site/fonts/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
@@ -80,7 +75,7 @@
         { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" },
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains" },
-        { "key": "Content-Security-Policy-Report-Only", "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://googleads.g.doubleclick.net https://www.googleadservices.com https://cdn.ploy.ai; style-src 'self' 'unsafe-inline' https://cdn.ploy.ai; font-src 'self' data: https://cdn.ploy.ai; img-src 'self' data: blob: https://cdn.ploy.ai https://storage.googleapis.com https://*.google-analytics.com https://*.googletagmanager.com https://www.google.com https://googleads.g.doubleclick.net https://ad.doubleclick.net https://www.googleadservices.com; media-src 'self' https://cdn.ploy.ai https://storage.googleapis.com; connect-src 'self' https://dhwpmfcxmvignksdsssk.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.google.com https://ad.doubleclick.net https://googleads.g.doubleclick.net https://www.googleadservices.com; frame-src https://td.doubleclick.net https://www.googletagmanager.com; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; object-src 'none'; base-uri 'self'" },
+        { "key": "Content-Security-Policy-Report-Only", "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://googleads.g.doubleclick.net https://www.googleadservices.com https://cdn.ploy.ai; style-src 'self' 'unsafe-inline' https://cdn.ploy.ai; font-src 'self' data: https://cdn.ploy.ai; img-src 'self' data: blob: https://cdn.ploy.ai https://storage.googleapis.com https://*.google-analytics.com https://*.googletagmanager.com https://www.google.com https://googleads.g.doubleclick.net https://ad.doubleclick.net https://www.googleadservices.com; media-src 'self' https://cdn.ploy.ai https://storage.googleapis.com; connect-src 'self' https://dhwpmfcxmvignksdsssk.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://analytics.google.com https://stats.g.doubleclick.net https://*.googletagmanager.com https://www.google.com https://ad.doubleclick.net https://googleads.g.doubleclick.net https://www.googleadservices.com; frame-src https://td.doubleclick.net https://www.googletagmanager.com; form-action 'self' https://dhwpmfcxmvignksdsssk.supabase.co; object-src 'none'; base-uri 'self'" },
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()" }
       ]
     },

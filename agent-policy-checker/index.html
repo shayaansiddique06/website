@@ -217,10 +217,11 @@ dialog h2{font-size:2rem}dialog p{margin-block:16px 22px}dialog .buttons{justify
  .metrics{grid-template-columns:1fr 1fr}.stat{padding-block:13px}.stat:nth-child(3){border-left:0;padding-left:0}.stat:nth-child(n+3){border-top:1px solid var(--rule)}
  .buttons{width:100%}.buttons button{flex:1}.inbound a{width:100%}.question{display:block}.question .selectBox{margin-top:6px}
 }
-@media(max-width:550px){
+@media(max-width:860px){
  .footer{flex-direction:column;align-items:flex-start}.footer__legal{justify-content:flex-start}
- .masthead{flex-direction:column;justify-content:center;padding-block:20px 14px}.masthead nav{width:100%;justify-content:space-between;gap:2px 6px}.masthead nav a{padding-block:9px;font-size:.97rem}
+ .masthead{flex-direction:column;align-items:center;justify-content:center;padding-block:20px 14px}.masthead nav{width:100%;justify-content:center;gap:2px clamp(14px,3vw,24px)}.masthead nav a{padding-block:9px;font-size:.97rem}
 }
+@media(max-width:620px){.masthead nav{max-width:17rem}}
 @media print{
  @page{size:auto;margin:13mm 14mm}
  body{font-size:10pt;background:white;line-height:1.28;color:#0b0b0b}
@@ -243,7 +244,7 @@ dialog h2{font-size:2rem}dialog p{margin-block:16px 22px}dialog .buttons{justify
 <a class="skip" href="#main">Skip to checker</a>
 <header class="masthead wrap">
 <a class="masthead__name" href="/">Millennium Research</a>
-<nav aria-label="Main"><a href="/yolo/">YOLO</a><a href="/enterprise">Enterprise</a><a href="/careers/">Careers</a><a href="/fellowship/">Fellowship</a><a href="/contact">Contact</a></nav>
+<nav aria-label="Main"><a href="/yolo/">YOLO</a><a href="/enterprise">Enterprise</a><a href="/guides">Guides</a><a href="/#research">Research</a><a href="/careers/">Careers</a><a href="/fellowship/">Fellowship</a><a href="/contact">Contact</a></nav>
 </header>
 <main id="main" class="wrap">
 <div id="editor">
@@ -304,7 +305,7 @@ dialog h2{font-size:2rem}dialog p{margin-block:16px 22px}dialog .buttons{justify
 </section>
 </main>
 <footer class="wrap footer"><p>&copy; 2026 Millennium Research</p>
-<nav class="footer__legal" aria-label="Footer"><a href="/about">About</a><a href="/guides">Guides</a><a href="/provable-guardrails">Provable guardrails</a><a href="/financial-services">Financial services</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></nav></footer>
+<nav class="footer__legal" aria-label="Footer"><a href="/about">About</a><a href="/guides">Guides</a><a href="/provable-guardrails">Provable guardrails</a><a href="/financial-services">Financial services</a><a href="/security">Security</a><a href="/privacy/">Privacy</a><a href="/privacy/#cookies">Cookie choice</a><a href="/terms/">Terms</a></nav></footer>
 <dialog id="dialog" aria-labelledby="clearTitle">
 <h2 id="clearTitle">Start a new review?</h2><p>Your current entries will be cleared. Reports already saved on your device will stay there.</p>
 <div class="buttons"><button type="button" id="cancel" class="secondary" autofocus>Keep editing</button><button type="button" id="confirm" class="primary">Clear entries</button></div></dialog>

@@ -40,7 +40,10 @@ button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
 .wrap { width: min(1184px, 100% - 2 * var(--gutter)); margin-inline: auto; }
 .nav { height: var(--nav); }
-.nav .wrap { height: 100%; display: flex; align-items: center; }
+.nav .wrap { height: 100%; display: flex; align-items: center; justify-content: space-between; }
+.nav nav, .footer { display: flex; gap: var(--s4); font-size: 1rem; color: var(--ink-2); }
+.nav nav a, .footer a { padding-block: 10px; }
+.footer { padding-block: var(--s4); border-top: 1px solid var(--rule); }
 .brand { display: inline-flex; align-items: center; gap: 9px; margin-left: -2px; text-decoration: none; }
 .brand__tile { display: grid; place-items: center; width: 24px; height: 28px; }
 .brand__tile svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
@@ -97,6 +100,7 @@ html:not([data-state]) [data-when="plain"] { display: block; }
         <span class="brand__tile">{{MARK}}</span>
         <span class="brand__word" aria-hidden="true">yolo</span>
       </a>
+      <nav aria-label="Main"><a href="/guides">Guides</a><a href="/#research">Research</a></nav>
     </div>
   </header>
   <main class="leave">
@@ -123,5 +127,6 @@ html:not([data-state]) [data-when="plain"] { display: block; }
       </div>
     </div>
   </main>
+  <footer class="footer wrap"><a href="/privacy/">Privacy</a><a href="/privacy/#cookies">Cookie choice</a></footer>
 </body>
 </html>

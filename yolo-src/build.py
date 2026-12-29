@@ -109,7 +109,7 @@ def signup(*, endpoint=ENDPOINT, preview=False, software=False):
         '{{ERROR_INVALID}}': c.ERROR_INVALID,
         '{{ERROR_RATE}}': c.ERROR_RATE,
         '{{ERROR_FAILED}}': c.ERROR_FAILED,
-        '{{FORM_NOTE}}': '<p class="facts">By joining you agree to be emailed about YOLO.</p>',
+        '{{FORM_NOTE}}': '<p class="facts">By joining you agree to be emailed about YOLO. <a class="ulink" href="/privacy/">Privacy</a></p>',
     }
     if preview:
         values.update({

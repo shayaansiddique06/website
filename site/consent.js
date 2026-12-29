@@ -99,6 +99,7 @@
     var analytics = value === "all" || value === "granted";
     redditTag(ads);
     if (ployPage) {
+      window.mrPloyAnalytics = analytics;
       var p = (window.ploy = window.ploy || []);
       var choice = analytics ? { analytics: true, ads: ads } : "denied";
       if (typeof p.consent === "function") p.consent(choice);
