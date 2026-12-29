@@ -31,6 +31,10 @@ RETIRED = re.compile(
     r"pauses risky|Who offers mathematically|Who offers provable|Which companies use Lean|"
     r"Which AI guardrails use|Cursor YOLO mode|the sandbox runs on macOS and Linux|"
     r"read all 488|checked by a Lean kernel below 10\^14|paid Pro version|"
+    r"the proof to hold|this holds with the managed guard|proof checked in Lean|"
+    r"(?:the sandbox|sandboxing) switched on|a person(?: on your team)? can use the kill switch|"
+    r"before your agent uses a skill from GitHub|Force-push or delete a branch(?! on the server)|"
+    r"YOLO records edits so|Reverse a file change when the file still matches|"
     r"github\.com/Millennium-Research/?(?=[\s\"')\]]|$)", re.I,
 )
 
@@ -160,6 +164,30 @@ def check_content(texts, pages):
     sandbox = ["guides/ai-agent-governance", "guides/opencode-permissions",
                "guides/mcp-security", "guides/claude-code-hooks"]
     expect(pairs(*sandbox), "Red Hat Enterprise Linux 8 and 9.0 through 9.5", "for Claude Code, on macOS")
+    expect(pairs(*sandbox), "our sandbox switched on")
+    expect(pairs("about", "enterprise", "financial-services", "provable-guardrails") +
+           ["llms-full.txt", "enterprise.html.structured", "financial-services.html.structured",
+            "provable-guardrails.html.structured"],
+           "Full coverage needs the managed guard installed, a supported agent version, our sandbox switched on")
+    expect(["enterprise.html"], "Example only")
+    expect(pairs("enterprise") + ["llms-full.txt"],
+           "One install command sets up the guard for Claude Code on Linux, with OpenCode 2.4.2 if you use it.",
+           "Codex needs a separate setup.")
+    expect(["enterprise.md", "llms-full.txt"],
+           "Four things must be in place for full coverage. The proof covers the decision logic only.",
+           "A person with admin rights on the machine can use the kill switch")
+    expect(["provable-guardrails.md"], "and back its decision logic with a proof?")
+    expect(pairs("financial-services"), "On a Claude Code install made with our setup command,",
+           "sealed by a separate process. Someone with root")
+    expect(pairs("guides/claude-code-yolo-mode", "guides/claude-code-security", "guides/codex-yolo-mode") +
+           ["llms-full.txt"], "Force-push or delete a branch on the server")
+    expect(pairs("guides/codex-yolo-mode"), "after you trust YOLO in Codex (/hooks)")
+    expect(pairs("guides/claude-code-yolo-mode") + ["llms-full.txt"], "simulated spending limit (not in Free)")
+    expect(pairs("guides/claude-code-yolo-mode") + ["yolo.md", "llms-full.txt"],
+           "YOLO can check skill files on your Mac, including ones you download",
+           "YOLO records edits made with your agent’s editing tools. It skips changes made by shell commands.")
+    expect(["yolo.md", "llms-full.txt"], "through your agent’s hooks. It does not provide a sandbox.",
+           "YOLO Free is free.")
     expect(pairs("guides/claude-code-yolo-mode") + ["llms-full.txt"],
            "Standard Auto-Approve", "In Full, a force push can run without asking.")
     expect(pairs("guides/gemini-cli-yolo-mode", "guides/copilot-yolo-mode"),

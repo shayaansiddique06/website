@@ -82,6 +82,21 @@ function inspect(analytics) {
   const one = selector => document.querySelector(selector);
   const all = selector => [...document.querySelectorAll(selector)];
   const errors = [];
+  // The HTML and the React modules both carry copy. Check the text a visitor
+  // gets after hydration, including the examples rendered by separate islands.
+  const copy = document.body.innerText.replace(/\s+/g, " ");
+  function requireCopy(...phrases) {
+    for (const phrase of phrases) if (!copy.includes(phrase)) errors.push("missing after hydration: " + phrase);
+  }
+  if (path === "/enterprise") requireCopy("Example only", "Codex needs a separate setup.", "our sandbox switched on");
+  if (path === "/financial-services") requireCopy("On a Claude Code install made with our setup command");
+  if (/^\/guides\/(claude-code-yolo-mode|claude-code-security|codex-yolo-mode)$/.test(path)) {
+    requireCopy("Force-push or delete a branch on the server");
+  }
+  if (path === "/guides/codex-yolo-mode") requireCopy("after you trust YOLO in Codex (/hooks)");
+  if (path === "/guides/claude-code-yolo-mode") {
+    requireCopy("skill files on your Mac", "editing tools", "simulated spending limit (not in Free)");
+  }
   if (document.documentElement.scrollWidth > innerWidth + 1) errors.push("horizontal overflow");
   if (!one('header.mr-masthead a[href="/guides"]') || !one('header.mr-masthead a[href="/#research"]') ||
       !one('footer a[href="/security"]') || !one('footer a[href="/privacy/#cookies"]')) errors.push("missing navigation link");

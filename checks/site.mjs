@@ -4,7 +4,7 @@ import { readFileSync as read, existsSync, mkdirSync, readdirSync, writeFileSync
 import { dirname, extname, join, resolve } from "node:path";
 import { Script } from "node:vm";
 import middleware, {config} from "../middleware.js";
-import {REVISION, EDITED} from "../lib/site-layout.js";
+import {REVISION, EDITED, originalModule} from "../lib/site-layout.js";
 import {correctCopy, correctPageModule} from "../lib/site-copy.js";
 
 const [input,output] = process.argv.slice(2);
@@ -36,6 +36,10 @@ globalThis.fetch = async (url, opts) => {
 };
 
 const counts = {};
+for(const version of [REVISION, "20261229a"]) {
+  assert.equal(originalModule("/_ploy_static/"+version+"/_astro/page.example.js"),"/_ploy_static/_astro/page.example.js");
+}
+assert.equal(originalModule("/_ploy_static/unknown/_astro/page.example.js"), null);
 for(const file of readdirSync(input,{recursive:true}).sort()) {
   const ext = extname(file);
   if(!mime[ext]) continue;
@@ -129,6 +133,10 @@ for(const file of ["yolo/index.html","software/yolo/index.html"]) {
   assert(!html.includes("pauses risky requests"));
   assert(html.includes("This example uses Standard Auto-Approve. In Full, a force push can run without asking."));
   assert(html.includes("Free does not include monthly spending limits."));
+  assert(html.includes("through your agent’s hooks. It does not provide a sandbox."));
+  assert(html.includes("YOLO can check skill files on your Mac, including ones you download"));
+  assert(!html.includes("Before your agent uses a skill from GitHub"));
+  assert(html.includes("editing tools. It skips changes made by shell commands."));
   assert(html.includes("By joining you agree to be emailed about YOLO. <a"));
 }
 console.log("PASS: request filtering, Markdown, analytics consent, mock receipt, routes, sitemap and YOLO examples");

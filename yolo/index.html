@@ -1882,7 +1882,7 @@ html.stage-tall { scroll-snap-type: none; }
 
     <section class="session snap" aria-label="YOLO in a session">
       <div class="wrap">
-        <p class="session__lead">With protection on, YOLO blocks reads of recognized credential files, such as keys and SSH files, in supported sessions.</p>
+        <p class="session__lead">YOLO adds a guardrail through your agent’s hooks. It does not provide a sandbox.</p>
         <div class="demo" role="group" aria-label="What YOLO does, as an illustration">
 
           <div class="stage" role="img" aria-label="An example Claude Code session with Standard Auto-Approve and key protection on. YOLO approves npm test and blocks a recognized credential read. The simulated chat handoff is outside the Free edition. When Claude asks to force-push, YOLO waits for the developer. YOLO lists both edited files with Undo buttons.">
@@ -1991,7 +1991,7 @@ html.stage-tall { scroll-snap-type: none; }
             </div>
             <div class="dstep dstep--4" style="--i:3">
               <input class="demo__r" type="radio" name="demo" id="demo-4" aria-label="Review and Undo: show the two edited files">
-              <label class="dstep__body" for="demo-4"><i>Review and Undo</i><b>See the edits YOLO recorded</b><span>Inspect the two files Claude edited. Undo an edit if the file still matches the version YOLO recorded.</span></label>
+              <label class="dstep__body" for="demo-4"><i>Review and Undo</i><b>See the edits YOLO recorded</b><span>Claude used its Edit tool on two files. You can undo an edit if the file still matches the version YOLO recorded.</span></label>
               <label class="dstep__off" for="demo-auto"></label>
             </div>
           </div>
@@ -2007,7 +2007,7 @@ html.stage-tall { scroll-snap-type: none; }
       <div class="wrap scene__grid">
           <div class="scene__say">
             <h2 id="scanner-title">Spot hidden instructions in a skill</h2>
-            <p>Before your agent uses a skill from GitHub, YOLO checks it for instructions hidden from you, like the ones <a class="ulink" href="https://arxiv.org/html/2601.10338v1#S4.SS5.SSS2">researchers found in a code review skill</a>.</p>
+            <p>YOLO can check skill files on your Mac, including ones you download, for patterns such as <a class="ulink" href="https://arxiv.org/html/2601.10338v1#S4.SS5.SSS2">hidden instructions</a>.</p>
           </div>
           <div class="scene__stage">
               <div class="skill" aria-hidden="true">
@@ -2066,7 +2066,7 @@ html.stage-tall { scroll-snap-type: none; }
       <div class="wrap scene__grid">
           <div class="scene__say">
             <h2 id="undo-title">Reverse file edits</h2>
-            <p>Undo an edit when the file still matches the version YOLO recorded. The rest of the session&rsquo;s work stays.</p>
+            <p>YOLO records edits made with your agent&rsquo;s editing tools. It skips changes made by shell commands. You can undo an edit if the file still matches the version YOLO recorded.</p>
           </div>
           <div class="scene__stage">
             <div class="takeback" aria-hidden="true">
