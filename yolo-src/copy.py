@@ -9,7 +9,7 @@ HERO_LINE = "More control in auto mode"
 # The first screen of a phone makes the same qualified claim as the key protection step below.
 HERO_PROMISE = "With protection on, YOLO for Mac blocks Claude Code from reading recognized key files in supported sessions."
 # Explain the scope of protection just above the example session.
-SESSION_LEAD = "YOLO adds a guardrail through your agent’s hooks. It does not provide a sandbox."
+SESSION_LEAD = "YOLO is a guard rail, not a sandbox around your agent. It checks the requests your agent shows it."
 # Two quiet ways from this page to Enterprise (the owner, 2026-12-25): one under the demo, one once an
 # address is saved. YOLO stays a product for one developer, so neither line offers YOLO for teams.
 TEAM_NOTE = "Running coding agents across a team? <a class=\"ulink\" href=\"/enterprise\">See how a shared rulebook works.</a>"

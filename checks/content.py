@@ -153,6 +153,7 @@ def check_content(texts, pages):
                   name, "social descriptions differ from page description")
 
     expect(["about.md"], "not to be confused")
+    expect(["about.md"], "The first release, YOLO Free, is free.", "YOLO Free opens to its waitlist first.")
     expect(["llms-full.txt", "index.md"], "checked all 488 Lean", "checked by a proof kernel below 10^14")
     expect(["yolo.md", "llms-full.txt"], "YOLO for Mac: more control in auto mode", "[Privacy]")
     expect(pairs("enterprise") + ["llms-full.txt"], "model key stays outside", "stand-ins")
@@ -174,7 +175,7 @@ def check_content(texts, pages):
            "One install command sets up the guard for Claude Code on Linux, with OpenCode 2.4.2 if you use it.",
            "Codex needs a separate setup.")
     expect(["enterprise.md", "llms-full.txt"],
-           "Four things must be in place for full coverage. The proof covers the decision logic only.",
+           "The proof covers the decision logic only. Full coverage needs four things in place:",
            "A person with admin rights on the machine can use the kill switch")
     expect(["provable-guardrails.md"], "and back its decision logic with a proof?")
     expect(pairs("financial-services"), "On a Claude Code install made with our setup command,",
@@ -186,8 +187,8 @@ def check_content(texts, pages):
     expect(pairs("guides/claude-code-yolo-mode") + ["yolo.md", "llms-full.txt"],
            "YOLO can check skill files on your Mac, including ones you download",
            "YOLO records edits made with your agent’s editing tools. It skips changes made by shell commands.")
-    expect(["yolo.md", "llms-full.txt"], "through your agent’s hooks. It does not provide a sandbox.",
-           "YOLO Free is free.")
+    expect(["yolo.md", "llms-full.txt"], "not a sandbox around your agent.",
+           "The first release, YOLO Free, is free.")
     expect(pairs("guides/claude-code-yolo-mode") + ["llms-full.txt"],
            "Standard Auto-Approve", "In Full, a force push can run without asking.")
     expect(pairs("guides/gemini-cli-yolo-mode", "guides/copilot-yolo-mode"),

@@ -133,7 +133,7 @@ for(const file of ["yolo/index.html","software/yolo/index.html"]) {
   assert(!html.includes("pauses risky requests"));
   assert(html.includes("This example uses Standard Auto-Approve. In Full, a force push can run without asking."));
   assert(html.includes("Free does not include monthly spending limits."));
-  assert(html.includes("through your agent’s hooks. It does not provide a sandbox."));
+  assert(html.includes("not a sandbox around your agent."));
   assert(html.includes("YOLO can check skill files on your Mac, including ones you download"));
   assert(!html.includes("Before your agent uses a skill from GitHub"));
   assert(html.includes("editing tools. It skips changes made by shell commands."));
