@@ -6,11 +6,10 @@ VALUE = "YOLO for Mac blocks reads of recognized credential files in supported s
 REQUIREMENTS = "Apple silicon · macOS 14 or later"
 # The line under the name in the hero (the owner, 2026-12-11), the same words as the link preview's title.
 HERO_LINE = "More control in auto mode"
-# Under it, the thing the ads promise, so the first screen of a phone says it too. The same claim, with the
-# same limits, as SESSION_LEAD and the key protection step below.
+# The first screen of a phone makes the same qualified claim as the key protection step below.
 HERO_PROMISE = "With protection on, YOLO for Mac blocks Claude Code from reading recognized key files in supported sessions."
-# One plain sentence on what YOLO does. It opens the section below the hero (the owner, 2026-12-21).
-SESSION_LEAD = "With protection on, YOLO blocks reads of recognized credential files, such as keys and SSH files, in supported sessions."
+# Explain the scope of protection just above the example session.
+SESSION_LEAD = "YOLO is a guard rail, not a sandbox around your agent. It checks the requests your agent shows it."
 # Two quiet ways from this page to Enterprise (the owner, 2026-12-25): one under the demo, one once an
 # address is saved. YOLO stays a product for one developer, so neither line offers YOLO for teams.
 TEAM_NOTE = "Running coding agents across a team? <a class=\"ulink\" href=\"/enterprise\">See how a shared rulebook works.</a>"
@@ -30,7 +29,7 @@ STEPS = [
   ("Approvals", "Run the project tests.", "With Standard Auto-Approve on, YOLO lets Claude run npm test in this project.", "Approvals: show a routine command being approved"),
   ("Key protection", "Block the credential read.", "Claude asks to open .env. YOLO blocks it and records the request. YOLO blocks access to recognized credential files in supported sessions while protection is active.", "Key protection: show a blocked credential read"),
   ("Chat handoff", "Preview a chat handoff.", "In this simulation, a planning chat suggests a retry test and passes the prompt back to Claude. Free does not include chat handoff.", "Chat handoff: follow a simulated reply back to Claude"),
-  ("Review and Undo", "See the edits YOLO recorded", "Inspect the two files Claude edited. Undo an edit if the file still matches the version YOLO recorded.", "Review and Undo: show the two edited files"),
+  ("Review and Undo", "See the edits YOLO recorded", "Claude used its Edit tool on two files. You can undo an edit if the file still matches the version YOLO recorded.", "Review and Undo: show the two edited files"),
 ]
 SPENDING_TITLE = "Simulated spending limit"
 SCANNER_TITLE = "Spot hidden instructions in a skill"
