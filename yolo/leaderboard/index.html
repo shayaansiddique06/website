@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Growth Challenge Leaderboard | Millennium Research</title>
+  <link rel="icon" href="/site/icon.png">
+  <link rel="stylesheet" href="/site/home.css">
+  <link rel="stylesheet" href="/yolo/leaderboard/board.css">
+</head>
+<body>
+  <a href="#main" class="skip">Skip to standings</a>
+  <header class="masthead folio">
+    <a class="masthead__name" href="/">Millennium Research</a>
+    <nav aria-label="Main">
+      <a href="/yolo/">YOLO</a>
+      <a href="/enterprise">Enterprise</a>
+      <a href="/guides">Guides</a>
+      <a href="/#research">Research</a>
+      <a href="/careers/">Careers</a>
+      <a href="/fellowship/">Fellowship</a>
+      <a href="/contact">Contact</a>
+    </nav>
+  </header>
+  <main class="folio" id="main">
+    <div class="intro">
+      <div class="intro-copy">
+        <div class="label">Growth Challenge</div>
+        <h1>Leaderboard</h1>
+        <p>Earn points for verified signups, likes and views.</p>
+      </div>
+      <div class="landscape" aria-hidden="true"></div>
+    </div>
+    <section aria-label="Standings">
+      <div class="controls">
+        <div class="meta"><span>Refreshes hourly</span><span id="stamp"></span></div>
+        <button id="how" aria-controls="rules" aria-expanded="false" type="button"><span>How scoring works</span></button>
+      </div>
+      <div id="rules" hidden>
+        <div><h2>100 points per signup</h2><p>Each new person who joins the waitlist through your link counts once. Your own signups, tests, bots, paid referrals and incentives don’t count.</p></div>
+        <div><h2>1 point per like</h2><p>Each verified like on an eligible post adds one point. Only organic engagement counts.</p></div>
+        <div><h2>0.01 points per view</h2><p>Every 100 verified views on an eligible post add one point. Even a single view can break a tie.</p></div>
+        <p class="calculation">One signup, 20 likes and 500 views earn 125 points. Scores accumulate throughout the challenge. Equal scores share a rank.</p>
+      </div>
+      <div class="sr" role="status" id="notice"></div>
+      <div id="message"><noscript>Turn on JavaScript to view the standings.</noscript></div>
+      <table hidden aria-label="Growth Challenge standings" role="table">
+        <colgroup><col class="pos"><col class="who"><col class="score"><col class="signups"><col class="likes"><col class="views"></colgroup>
+        <thead role="rowgroup"><tr role="row">
+          <th scope="col" role="columnheader">Rank</th>
+          <th scope="col" role="columnheader">Alias</th>
+          <th scope="col" role="columnheader" class="key" aria-sort="descending">Points</th>
+          <th scope="col" role="columnheader">Signups</th>
+          <th scope="col" role="columnheader">Likes</th>
+          <th scope="col" role="columnheader">Views</th>
+        </tr></thead>
+        <tbody role="rowgroup"></tbody>
+      </table>
+    </section>
+  </main>
+  <footer class="folio footer">
+    <p>© 2026 Millennium Research</p>
+    <nav class="footer__legal" aria-label="Footer">
+      <a href="/about">About</a>
+      <a href="/guides">Guides</a>
+      <a href="/provable-guardrails">Provable guardrails</a>
+      <a href="/financial-services">Financial services</a>
+      <a href="/security">Security</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="/privacy/#cookies">Cookie choice</a>
+      <a href="/terms/">Terms</a>
+    </nav>
+  </footer>
+  <!-- Enable only after the approved aggregate endpoint has passed staging checks. -->
+  <script src="/yolo/leaderboard/board.js" data-source="static"></script>
+</body>
+</html>

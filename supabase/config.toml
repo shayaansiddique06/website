@@ -10,3 +10,7 @@ verify_jwt = false
 # It checks the caller's origin itself and stores nothing.
 [functions.apply]
 verify_jwt = false
+
+# GET serves only the opt-in public snapshot. POST requires the private cron header.
+[functions.growth-challenge]
+verify_jwt = false
